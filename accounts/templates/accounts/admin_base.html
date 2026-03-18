@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Hôtel - Tableau de Bord{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root {
+            --primary-color: #1a237e;
+            --secondary-color: #283593;
+            --accent-color: #536dfe;
+            --success-color: #00c853;
+            --warning-color: #ff9100;
+            --danger-color: #ff1744;
+            --info-color: #00b0ff;
+            --dark-color: #121858;
+            --light-color: #f8f9fe;
+            --sidebar-width: 280px;
+            --sidebar-collapsed-width: 80px;
+            --header-height: 70px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-color);
+            overflow-x: hidden;
+        }
+        
+        /* ===== TOP NAVIGATION ===== */
+        .top-navigation {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: white;
+            padding: 0.8rem 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1100;
+            backdrop-filter: blur(10px);
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .top-nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .top-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .top-nav-link {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .top-nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .top-nav-link i {
+            font-size: 1.1rem;
+        }
+
+        .admin-wrapper {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            margin-top: 70px; /* Compensation pour la top navigation */
+        }
+        
+        /* ===== SIDEBAR IMPROVED ===== */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: white;
+            position: fixed;
+            height: calc(100vh - 70px); /* Ajustement pour la top navigation */
+            overflow-y: auto;
+            z-index: 1000;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.1);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            top: 70px; /* Position sous la top navigation */
+        }
+        
+        .admin-sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .admin-sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .admin-sidebar::-webkit-scrollbar-thumb {
+            background: var(--accent-color);
+            border-radius: 3px;
+        }
+        
+        .admin-main {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: calc(100vh - 70px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .sidebar-collapsed .admin-sidebar {
+            width: var(--sidebar-collapsed-width);
+        }
+        
+        .sidebar-collapsed .admin-main {
+            margin-left: var(--sidebar-collapsed-width);
+        }
+        
+        /* Brand Section */
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sidebar-collapsed .sidebar-brand {
+            padding: 20px 10px;
+        }
+        
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-collapsed .brand-logo {
+            margin-bottom: 0;
+        }
+        
+        .brand-text {
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-collapsed .brand-text {
+            display: none;
+        }
+        
+        /* Navigation */
+        .sidebar-nav {
+            padding: 20px 0;
+        }
+        
+        .sidebar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 20px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            position: relative;
+            margin: 2px 10px;
+            border-radius: 8px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+        }
+        
+        .sidebar-nav .nav-link::before {
+            content: '';
+            position: absolute;
+            left: -4px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 0;
+            background: var(--accent-color);
+            border-radius: 0 4px 4px 0;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-nav .nav-link:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        
+        .sidebar-nav .nav-link:hover::before {
+            height: 60%;
+        }
+        
+        .sidebar-nav .nav-link.active {
+            color: white;
+            background: linear-gradient(135deg, var(--accent-color), var(--primary-color));
+            box-shadow: 0 4px 15px rgba(83, 109, 254, 0.3);
+            border-left-color: var(--accent-color);
+        }
+        
+        .sidebar-nav .nav-link.active::before {
+            height: 80%;
+        }
+        
+        .sidebar-collapsed .nav-link span {
+            display: none;
+        }
+        
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            margin-right: 15px;
+            text-align: center;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+        
+        .sidebar-collapsed .nav-link i {
+            margin-right: 0;
+            font-size: 1.3em;
+        }
+        
+        /* Badges */
+        .nav-badge {
+            transition: all 0.3s ease;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        
+        .sidebar-collapsed .nav-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            font-size: 0.6rem;
+            padding: 2px 5px;
+        }
+        
+        /* Toggle Button */
+        .sidebar-toggle {
+            position: absolute;
+            top: 25px;
+            right: -12px;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1001;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(83, 109, 254, 0.3);
+            font-size: 0.8rem;
+        }
+        
+        .sidebar-toggle:hover {
+            background: var(--primary-color);
+            transform: scale(1.1);
+        }
+        
+        /* User Info */
+        .user-info {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .sidebar-collapsed .user-info .user-details {
+            display: none;
+        }
+        
+        /* ===== MAIN CONTENT IMPROVED ===== */
+        /* Header */
+        .admin-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fe 100%);
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            height: var(--header-height);
+            position: sticky;
+            top: 70px; /* Position sous la top navigation */
+            z-index: 999;
+            backdrop-filter: blur(10px);
+        }
+        
+        .breadcrumb {
+            background: transparent;
+            padding: 0;
+            margin-bottom: 0.5rem;
+        }
+        
+        .breadcrumb-item a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .breadcrumb-item.active {
+            color: var(--accent-color);
+        }
+        
+        .page-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .header-badges .badge {
+            font-size: 0.8rem;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .quick-action-btn {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fe 100%);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .quick-action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+        
+        .quick-action-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .quick-action-btn:hover::before {
+            left: 100%;
+        }
+        
+        .quick-action-btn i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        /* Cards */
+        .stat-card {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            border-left: 5px solid transparent;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fe 100%);
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Notifications */
+        .alert-container {
+            position: fixed;
+            top: 90px;
+            right: 30px;
+            z-index: 9999;
+            min-width: 350px;
+        }
+        
+        .notification-alert {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(10px);
+            border-left: 4px solid;
+        }
+        
+        /* Animations */
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-slide-in {
+            animation: slideInRight 0.5s ease-out;
+        }
+        
+        .animate-fade-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 100%;
+                position: fixed;
+                height: 100vh;
+                transform: translateX(-100%);
+                z-index: 10000;
+            }
+            
+            .admin-sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            
+            .admin-main {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .sidebar-toggle {
+                display: none;
+            }
+            
+            .mobile-menu-toggle {
+                display: block !important;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .top-nav-container {
+                padding: 0 1rem;
+            }
+
+            .top-nav-links {
+                gap: 0.5rem;
+            }
+
+            .top-nav-link span {
+                display: none;
+            }
+
+            .top-nav-link {
+                padding: 0.5rem;
+            }
+        }
+        
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: var(--accent-color);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 15px;
+            margin-right: 15px;
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Spinner -->
+    <div class="loading-spinner" id="loadingSpinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="top-navigation">
+        <div class="top-nav-container">
+            <ul class="top-nav-links">
+                <li>
+                    <a href="{% url 'rooms:home' %}" class="top-nav-link">
+                        <i class="fas fa-home"></i>
+                        <span>Accueil Public</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <ul class="top-nav-links ms-auto">
+                <li>
+                    <a href="{% url 'accounts:login' %}" class="top-nav-link">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span>Connexion</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'accounts:register' %}" class="top-nav-link">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Inscription</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="admin-wrapper" id="adminWrapper">
+        <!-- Sidebar -->
+        <nav class="admin-sidebar" id="adminSidebar">
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <i class="fas fa-chevron-left" id="sidebarToggleIcon"></i>
+            </button>
+            
+            <div class="sidebar-brand">
+                <div class="brand-logo">
+                    <i class="fas fa-hotel"></i>
+                </div>
+                <h4 class="mb-1 brand-text">Hôtel Admin</h4>
+                <small class="text-muted brand-text">Panel d'administration</small>
+            </div>
+            
+            <ul class="nav flex-column sidebar-nav">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" 
+                    href="{% url 'accounts:admin_dashboard' %}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Tableau de Bord</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'reservation' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'reservations:reservation_list' %}">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Gestion des Réservations</span>
+                        {% if reservation_stats.pending > 0 %}
+                        <span class="badge bg-warning nav-badge">{{ reservation_stats.pending }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'room' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'rooms:room_dashboard' %}">
+                        <i class="fas fa-bed"></i>
+                        <span>Gestion des Chambres</span>
+                        {% if cleaning_rooms_count > 0 or maintenance_rooms_count > 0 %}
+                        <span class="badge bg-danger nav-badge">{{ cleaning_rooms_count|add:maintenance_rooms_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                
+                <!-- Nouveau : Services -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'services' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'services:services_dashboard' %}">
+                        <i class="fas fa-concierge-bell"></i>
+                        <span>Services Hôtel</span>
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'user' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'accounts:user_list' %}">
+                        <i class="fas fa-users"></i>
+                        <span>Gestion des Clients</span>
+                        <span class="badge bg-info nav-badge">{{ total_clients }}</span>
+                    </a>
+                </li>
+                
+                <!-- ==== AJOUT MESSAGERIE WHATSAPP ==== -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'messaging' in request.resolver_match.url_name %}active{% endif %}" 
+                       href="{% url 'messaging:conversation_list' %}">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>Messagerie WhatsApp</span>
+                        {% if unread_conversations_count > 0 %}
+                        <span class="badge bg-danger nav-badge">{{ unread_conversations_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                <!-- ==== FIN AJOUT MESSAGERIE ==== -->
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'payment' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'payments:payment_history' %}">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Finances</span>
+                        {% if pending_payments_count > 0 %}
+                        <span class="badge bg-warning nav-badge">{{ pending_payments_count }}</span>
+                        {% endif %}
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link {% if 'analytics' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="{% url 'analytics:dashboard' %}">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Rapports</span>
+                    </a>
+                </li>
+                
+                <!-- Séparateur pour les paramètres -->
+                <li class="nav-item mt-3">
+                    <hr class="sidebar-divider">
+                </li>
+                
+                <!-- Nouveau : Paramètres -->
+                <li class="nav-item">
+                    <a class="nav-link {% if 'settings' in request.resolver_match.url_name %}active{% endif %}" 
+                    href="#">
+                        <i class="fas fa-cogs"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="user-info">
+                <div class="d-flex align-items-center">
+                    <div class="user-avatar">
+                        {{ user.get_full_name|default:user.username|first|upper }}
+                    </div>
+                    <div class="user-details">
+                        <small class="text-muted d-block">Connecté en tant que:</small>
+                        <strong class="text-white">{{ user.get_full_name|default:user.username }}</strong>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="px-3 py-2">
+                <a class="nav-link text-danger" href="{% url 'accounts:logout' %}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Déconnexion</span>
+                </a>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="container-fluid h-100">
+                    <div class="row align-items-center h-100">
+                        <div class="col">
+                            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                                <i class="fas fa-bars"></i>
+                            </button>
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb mb-0">
+                                    <li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}"><i class="fas fa-home"></i></a></li>
+                                    {% block breadcrumb %}
+                                    <li class="breadcrumb-item active">Tableau de Bord</li>
+                                    {% endblock %}
+                                </ol>
+                            </nav>
+                            <h1 class="page-title mb-0">
+                                {% block page_title %}Tableau de Bord en Temps Réel{% endblock %}
+                            </h1>
+                            <small class="page-subtitle">{% block page_subtitle %}Données actualisées en temps réel{% endblock %}</small>
+                        </div>
+                        <div class="col-auto header-badges">
+                            <span class="badge bg-primary me-2">
+                                <i class="fas fa-calendar me-1"></i>
+                                <span id="current-date">{{ today_date|date:"d/m/Y" }}</span>
+                            </span>
+                            <span class="badge bg-success">
+                                <i class="fas fa-clock me-1"></i>
+                                <span id="current-time">{{ current_time }}</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Page Content -->
+            <div class="container-fluid p-4">
+                {% block content %}
+                <!-- Le contenu spécifique à chaque page sera inséré ici -->
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Container pour les notifications -->
+    <div id="notification-container" class="alert-container"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Gestion de la sidebar
+        function toggleSidebar() {
+            const wrapper = document.getElementById('adminWrapper');
+            const toggleIcon = document.getElementById('sidebarToggleIcon');
+            
+            wrapper.classList.toggle('sidebar-collapsed');
+            
+            if (wrapper.classList.contains('sidebar-collapsed')) {
+                toggleIcon.classList.remove('fa-chevron-left');
+                toggleIcon.classList.add('fa-chevron-right');
+                localStorage.setItem('sidebarCollapsed', 'true');
+            } else {
+                toggleIcon.classList.remove('fa-chevron-right');
+                toggleIcon.classList.add('fa-chevron-left');
+                localStorage.setItem('sidebarCollapsed', 'false');
+            }
+        }
+
+        // Gestion du menu mobile
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Restaurer l'état de la sidebar au chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            const isSidebarCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+            if (isSidebarCollapsed) {
+                document.getElementById('adminWrapper').classList.add('sidebar-collapsed');
+                document.getElementById('sidebarToggleIcon').classList.remove('fa-chevron-left');
+                document.getElementById('sidebarToggleIcon').classList.add('fa-chevron-right');
+            }
+            
+            updateDateTime();
+            setInterval(updateDateTime, 1000);
+            
+            // Ajouter des animations aux éléments
+            animateElements();
+        });
+
+        // Mise à jour de la date et heure
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = 
+                now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('current-date').textContent = 
+                now.toLocaleDateString('fr-FR');
+        }
+
+        // Animation des éléments
+        function animateElements() {
+            const elements = document.querySelectorAll('.stat-card, .quick-action-btn');
+            elements.forEach((element, index) => {
+                element.style.animationDelay = `${index * 0.1}s`;
+                element.classList.add('animate-fade-up');
+            });
+        }
+
+        // Gestion du chargement
+        function showLoading() {
+            document.getElementById('loadingSpinner').style.display = 'flex';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+
+        // Intercepter les clics sur les liens pour afficher le loading
+        document.addEventListener('click', function(e) {
+            if (e.target.matches('a') && e.target.href && !e.target.href.includes('#')) {
+                const link = e.target;
+                if (link.target !== '_blank' && !link.hasAttribute('download')) {
+                    showLoading();
+                }
+            }
+        });
+
+        // Notification améliorée
+        function showNotification(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('notification-container');
+            const alertId = 'alert-' + Date.now();
+            
+            const alert = document.createElement('div');
+            alert.id = alertId;
+            alert.className = `alert alert-${type} notification-alert alert-dismissible fade show`;
+            alert.innerHTML = `
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-${getNotificationIcon(type)} me-3 fs-5"></i>
+                    <div class="flex-grow-1">${message}</div>
+                    <button type="button" class="btn-close btn-close-white" onclick="closeNotification('${alertId}')"></button>
+                </div>
+            `;
+            
+            container.appendChild(alert);
+            
+            // Auto-fermeture
+            setTimeout(() => {
+                closeNotification(alertId);
+            }, duration);
+        }
+
+        function getNotificationIcon(type) {
+            const icons = {
+                'success': 'check-circle',
+                'danger': 'exclamation-triangle',
+                'warning': 'exclamation-circle',
+                'info': 'info-circle'
+            };
+            return icons[type] || 'info-circle';
+        }
+
+        function closeNotification(alertId) {
+            const alert = document.getElementById(alertId);
+            if (alert) {
+                alert.style.opacity = '0';
+                alert.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 300);
+            }
+        }
+
+        // Raccourcis clavier améliorés
+        document.addEventListener('keydown', function(e) {
+            // Ctrl + H : Accueil
+            if (e.ctrlKey && e.key === 'h') {
+                e.preventDefault();
+                navigateTo("{% url 'accounts:admin_dashboard' %}");
+            }
+            // Ctrl + R : Réservations
+            if (e.ctrlKey && e.key === 'r') {
+                e.preventDefault();
+                navigateTo("{% url 'reservations:reservation_list' %}");
+            }
+            // Ctrl + C : Chambres
+            if (e.ctrlKey && e.key === 'c') {
+                e.preventDefault();
+                navigateTo("{% url 'rooms:room_list' %}");
+            }
+            // Ctrl + U : Clients
+            if (e.ctrlKey && e.key === 'u') {
+                e.preventDefault();
+                navigateTo("{% url 'accounts:user_list' %}");
+            }
+            // Ctrl + M : Messagerie (NOUVEAU)
+            if (e.ctrlKey && e.key === 'm') {
+                e.preventDefault();
+                navigateTo("{% url 'messaging:conversation_list' %}");
+            }
+            // Ctrl + / : Aide
+            if (e.ctrlKey && e.key === '/') {
+                e.preventDefault();
+                showKeyboardShortcuts();
+            }
+            // Échap : Fermer le menu mobile
+            if (e.key === 'Escape') {
+                const sidebar = document.getElementById('adminSidebar');
+                sidebar.classList.remove('mobile-open');
+            }
+        });
+
+        function navigateTo(url) {
+            showLoading();
+            setTimeout(() => {
+                window.location.href = url;
+            }, 300);
+        }
+
+        // Afficher les raccourcis clavier
+        function showKeyboardShortcuts() {
+            const shortcuts = `
+                <div class="mb-2"><strong>Raccourcis clavier:</strong></div>
+                <div class="row g-2">
+                    <div class="col-6"><kbd>Ctrl + H</kbd> Tableau de bord</div>
+                    <div class="col-6"><kbd>Ctrl + R</kbd> Réservations</div>
+                    <div class="col-6"><kbd>Ctrl + C</kbd> Chambres</div>
+                    <div class="col-6"><kbd>Ctrl + U</kbd> Clients</div>
+                    <div class="col-6"><kbd>Ctrl + M</kbd> Messagerie</div>
+                    <div class="col-6"><kbd>Ctrl + /</kbd> Aide</div>
+                    <div class="col-6"><kbd>Échap</kbd> Fermer menu</div>
+                </div>
+            `;
+            showNotification(shortcuts, 'info', 8000);
+        }
+
+        // Gestion des erreurs globales
+        window.addEventListener('error', function(e) {
+            console.error('Erreur globale:', e.error);
+            showNotification('Une erreur est survenue. Veuillez rafraîchir la page.', 'danger');
+        });
+
+        // Rafraîchissement automatique des données
+        function startAutoRefresh(interval = 300000) { // 5 minutes par défaut
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    refreshPageData();
+                }
+            }, interval);
+        }
+
+        function refreshPageData() {
+            // Implémentez le rafraîchissement des données spécifiques à la page
+            console.log('Rafraîchissement des données...');
+        }
+
+        // Démarrer le rafraîchissement automatique
+        startAutoRefresh();
+    </script>
+    
+    {% block extra_js %}
+    <!-- Scripts spécifiques aux pages enfants -->
+    {% endblock %}
+</body>
+</html>

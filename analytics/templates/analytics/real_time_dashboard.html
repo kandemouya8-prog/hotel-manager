@@ -1,0 +1,355 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord Temps Réel - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-tachometer-alt text-success me-2"></i>
+            Tableau de Bord Temps Réel
+        </h1>
+        <div class="d-flex">
+            <a href="{% url 'analytics:dashboard' %}" class="btn btn-primary me-2">
+                <i class="fas fa-chart-line me-1"></i>Vue Analytics
+            </a>
+            <a href="{% url 'analytics:kpi_dashboard' %}" class="btn btn-info">
+                <i class="fas fa-chart-bar me-1"></i>Indicateurs KPIs
+            </a>
+        </div>
+    </div>
+
+    <!-- Période -->
+    <div class="alert alert-success mb-4">
+        <i class="fas fa-sync-alt me-2"></i>
+        <strong>Données en temps réel</strong> - Mise à jour automatique toutes les 5 minutes
+        <span class="badge bg-success ms-2">{{ period }}</span>
+    </div>
+
+    <!-- Messages d'erreur -->
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Erreur:</strong> {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Statistiques du jour -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                Revenu Aujourd'hui
+                            </div>
+                            <div class="h2 mb-0 font-weight-bold">
+                                {{ today_revenue|floatformat:0 }} XOF
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-white-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-white-50 text-uppercase mb-1">
+                                Occupation Aujourd'hui
+                            </div>
+                            <div class="h2 mb-0 font-weight-bold">
+                                {{ today_occupancy|floatformat:1 }}%
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bed fa-2x text-white-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cartes principales -->
+    <div class="row">
+        <!-- Revenu mensuel -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Revenu Mensuel
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ current_revenue|floatformat:0 }} XOF
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupation mensuelle -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Occupation Mensuelle
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ current_occupancy|floatformat:1 }}%
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bed fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Réservations totales -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Réservations
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ booking_stats.total_bookings }}
+                            </div>
+                            <div class="text-xs text-muted">
+                                Confirmées: {{ booking_stats.confirmed_bookings }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Durée moyenne -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Durée Moyenne
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ booking_stats.average_stay_duration }} jours
+                            </div>
+                            <div class="text-xs text-muted">
+                                Par réservation
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques opérationnelles -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Répartition des Revenus par Type de Chambre
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if revenue_by_room_type %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Type de Chambre</th>
+                                    <th>Revenu</th>
+                                    <th>Pourcentage</th>
+                                    <th>Progression</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in revenue_by_room_type %}
+                                <tr>
+                                    <td>
+                                        <i class="fas fa-circle me-2" style="color: {{ item.color }}"></i>
+                                        {{ item.room_type }}
+                                    </td>
+                                    <td class="font-weight-bold text-success">
+                                        {{ item.revenue|floatformat:0 }} XOF
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar" 
+                                                 style="width: {{ item.percentage }}%; background-color: {{ item.color }}">
+                                                {{ item.percentage }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-arrow-up me-1"></i>
+                                            {{ item.percentage }}%
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucune donnée de revenu disponible</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Activité du jour -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-calendar-day me-2"></i>
+                        Activité du Jour
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="h4 text-primary">{{ real_time_stats.today_checkins }}</div>
+                        <div class="text-sm font-weight-bold text-primary text-uppercase">
+                            Check-ins Programmés
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <div class="h4 text-warning">{{ real_time_stats.today_checkouts }}</div>
+                        <div class="text-sm font-weight-bold text-warning text-uppercase">
+                            Check-outs Programmés
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-4">
+                        <div class="h4 text-info">{{ real_time_stats.current_guests }}</div>
+                        <div class="text-sm font-weight-bold text-info text-uppercase">
+                            Clients en Séjour
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="h4 text-secondary">{{ real_time_stats.pending_reservations }}</div>
+                        <div class="text-sm font-weight-bold text-secondary text-uppercase">
+                            Réservations en Attente
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertes et notifications -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-bell me-2"></i>
+                        Alertes et Notifications
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="alert {% if booking_stats.cancellation_rate > 15 %}alert-danger{% else %}alert-success{% endif %}">
+                                <i class="fas fa-{% if booking_stats.cancellation_rate > 15 %}exclamation-triangle{% else %}check-circle{% endif %} me-2"></i>
+                                <strong>Taux d'annulation:</strong> {{ booking_stats.cancellation_rate }}%
+                                {% if booking_stats.cancellation_rate > 15 %}
+                                <br><small>Attention: taux élevé d'annulations</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert {% if current_occupancy < 30 %}alert-warning{% else %}alert-info{% endif %}">
+                                <i class="fas fa-{% if current_occupancy < 30 %}exclamation-circle{% else %}info-circle{% endif %} me-2"></i>
+                                <strong>Occupation mensuelle:</strong> {{ current_occupancy }}%
+                                {% if current_occupancy < 30 %}
+                                <br><small>Occupation faible ce mois-ci</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="alert {% if real_time_stats.pending_reservations > 10 %}alert-info{% else %}alert-secondary{% endif %}">
+                                <i class="fas fa-{% if real_time_stats.pending_reservations > 10 %}clock{% else %}check{% endif %} me-2"></i>
+                                <strong>Réservations en attente:</strong> {{ real_time_stats.pending_reservations }}
+                                {% if real_time_stats.pending_reservations > 10 %}
+                                <br><small>Plusieurs réservations à traiter</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mise à jour automatique toutes les 5 minutes
+    setTimeout(function() {
+        window.location.reload();
+    }, 300000); // 5 minutes
+
+    // Animation des compteurs
+    function animateValue(element, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            const value = Math.floor(progress * (end - start) + start);
+            element.textContent = value.toLocaleString();
+            if (progress < 1) {
+                window.requestAnimationFrame(step);
+            }
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    // Animer les valeurs principales
+    const revenueElement = document.querySelector('.card.bg-primary .h2');
+    if (revenueElement) {
+        const revenueValue = parseFloat('{{ today_revenue }}') || 0;
+        animateValue(revenueElement, 0, revenueValue, 2000);
+    }
+});
+</script>
+{% endblock %}

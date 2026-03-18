@@ -1,0 +1,208 @@
+<!-- services/templates/services/room_service/dashboard.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord Services Chambre - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item active">Tableau de Bord Services</li>
+{% endblock %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}{{ page_subtitle }}{% endblock %}
+
+{% block content %}
+<!-- Cartes de statistiques -->
+<div class="row mb-4">
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+            <div class="card-body text-center">
+                <h2 class="fw-bold">{{ stats.total_today }}</h2>
+                <small>Demandes aujourd'hui</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-warning text-white">
+            <div class="card-body text-center">
+                <h2 class="fw-bold">{{ stats.pending }}</h2>
+                <small>En attente</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-info text-white">
+            <div class="card-body text-center">
+                <h2 class="fw-bold">{{ stats.in_progress }}</h2>
+                <small>En cours</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-success text-white">
+            <div class="card-body text-center">
+                <h2 class="fw-bold">{{ stats.completed_today }}</h2>
+                <small>Terminées aujourd'hui</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-danger text-white">
+            <div class="card-body text-center">
+                <h2 class="fw-bold">{{ stats.urgent }}</h2>
+                <small>Urgentes</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Demandes urgentes -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-exclamation-triangle text-danger me-2"></i>Demandes Urgentes
+                    {% if urgent_requests %}<span class="badge bg-danger ms-2">{{ urgent_requests.count }}</span>{% endif %}
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if urgent_requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in urgent_requests %}
+                    <div class="list-group-item border-0 py-3">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                <div class="bg-danger bg-opacity-10 rounded-2 p-2">
+                                    <i class="fas fa-exclamation text-danger"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">Chambre {{ req.room_number }}</h6>
+                                        <small class="text-muted">{{ req.service_type.name }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ req.status }}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </div>
+                                <p class="text-muted small mb-2 mt-1">{{ req.description|truncatewords:10 }}</p>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>{{ req.created_at|timesince }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-check-circle fa-3x mb-3 opacity-25"></i>
+                    <p class="mb-0">Aucune demande urgente</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Demandes récentes -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-clock text-primary me-2"></i>Dernières Demandes
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if recent_requests %}
+                <div class="list-group list-group-flush">
+                    {% for req in recent_requests %}
+                    <div class="list-group-item border-0 py-3">
+                        <div class="d-flex align-items-start">
+                            <div class="flex-shrink-0">
+                                <div class="bg-{{ req.priority }} bg-opacity-10 rounded-2 p-2">
+                                    <i class="{{ req.service_type.icon }} text-{{ req.priority }}"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="mb-0 fw-semibold">#{{ req.id }} - Ch.{{ req.room_number }}</h6>
+                                        <small class="text-muted">{{ req.service_type.name }}</small>
+                                    </div>
+                                    <span class="badge bg-{{ req.status }}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-1">
+                                    <small class="text-muted">{{ req.guest_name }}</small>
+                                    <small class="text-muted">{{ req.created_at|timesince }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                    <p class="mb-0">Aucune demande récente</p>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white border-0">
+                <a href="{% url 'services:room_service' %}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="fas fa-list me-1"></i>Voir toutes les demandes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions rapides -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-bolt text-warning me-2"></i>Actions Rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{% url 'services:create_room_service' %}" class="btn btn-primary w-100 h-100 py-3">
+                            <i class="fas fa-plus fa-2x mb-2"></i>
+                            <div>Nouvelle Demande</div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'services:room_service' %}?status=pending" class="btn btn-warning w-100 h-100 py-3">
+                            <i class="fas fa-clock fa-2x mb-2"></i>
+                            <div>En Attente</div>
+                            <small class="opacity-75">{{ stats.pending }} demandes</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'services:room_service' %}?status=in_progress" class="btn btn-info w-100 h-100 py-3">
+                            <i class="fas fa-sync-alt fa-2x mb-2"></i>
+                            <div>En Cours</div>
+                            <small class="opacity-75">{{ stats.in_progress }} demandes</small>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{% url 'services:room_service' %}?priority=urgent" class="btn btn-danger w-100 h-100 py-3">
+                            <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                            <div>Urgentes</div>
+                            <small class="opacity-75">{{ stats.urgent }} demandes</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

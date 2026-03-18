@@ -1,0 +1,12 @@
+<div class="alert alert-danger">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>Stock faible</strong>
+            <span class="badge bg-dark ms-2">{{ low_stock_items }}</span>
+        </div>
+        <a href="{% url 'inventory:list' %}" class="btn btn-sm btn-outline-danger">
+            Gérer le stock
+        </a>
+    </div>
+</div>

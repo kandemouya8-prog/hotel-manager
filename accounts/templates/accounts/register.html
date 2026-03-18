@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inscription - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="hero-section py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="card">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fd/Flag_of_Senegal.svg" 
+                                 alt="Sénégal" width="60" class="mb-3">
+                            <h2 class="card-title text-primary">Créer un compte</h2>
+                            <p class="text-muted">Rejoignez-nous pour réserver votre séjour</p>
+                        </div>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="first_name" class="form-label">
+                                            <i class="fas fa-user me-1"></i>Prénom
+                                        </label>
+                                        <input type="text" name="first_name" class="form-control" 
+                                               placeholder="Votre prénom" required 
+                                               value="{{ first_name_value|default:'' }}">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="last_name" class="form-label">
+                                            Nom
+                                        </label>
+                                        <input type="text" name="last_name" class="form-control" 
+                                               placeholder="Votre nom" required
+                                               value="{{ last_name_value|default:'' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="fas fa-envelope me-1"></i>Adresse email
+                                </label>
+                                <input type="email" name="email" class="form-control" 
+                                       placeholder="votre@email.com" required
+                                       value="{{ email_value|default:'' }}">
+                                <div class="form-text">Une adresse email valide est requise</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">
+                                    <i class="fas fa-phone me-1"></i>Numéro de téléphone
+                                </label>
+                                <input type="tel" name="phone" class="form-control" 
+                                       placeholder="771234567" pattern="77[0-9]{7}" required
+                                       value="{{ phone_value|default:'' }}">
+                                <div class="form-text">Numéro de téléphone sénégalais (ex: 771234567)</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="password" class="form-label">
+                                    <i class="fas fa-lock me-1"></i>Mot de passe
+                                </label>
+                                <input type="password" name="password" class="form-control" 
+                                       placeholder="Votre mot de passe" required minlength="8">
+                                <div class="form-text">
+                                    <small>
+                                        <ul class="mb-0 ps-3">
+                                            <li>Votre mot de passe doit contenir au minimum 8 caractères</li>
+                                            <li>Votre mot de passe ne peut pas être trop simple</li>
+                                        </ul>
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password_confirm" class="form-label">
+                                    <i class="fas fa-lock me-1"></i>Confirmation du mot de passe
+                                </label>
+                                <input type="password" name="password_confirm" class="form-control" 
+                                       placeholder="Confirmez votre mot de passe" required>
+                                <div class="form-text">Saisissez le même mot de passe que précédemment</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 mb-3">
+                                <i class="fas fa-user-plus me-2"></i>Créer mon compte
+                            </button>
+
+                            <div class="text-center">
+                                <p class="mb-0">Déjà inscrit ? 
+                                    <a href="{% url 'accounts:login' %}" class="text-decoration-none">
+                                        Se connecter
+                                    </a>
+                                </p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

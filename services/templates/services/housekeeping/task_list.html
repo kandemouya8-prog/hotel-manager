@@ -1,0 +1,66 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="m-0 fw-bold text-dark">
+            <i class="fas fa-broom me-2"></i>Gestion des Tâches de Ménage
+        </h5>
+        <a href="{% url 'services:create_housekeeping_task' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nouvelle Tâche
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="bg-light">
+                    <tr>
+                        <th>Chambre</th>
+                        <th>Type de Tâche</th>
+                        <th>Priorité</th>
+                        <th>Statut</th>
+                        <th>Assigné à</th>
+                        <th>Créée le</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for task in tasks %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">{{ task.room_number }}</span>
+                        </td>
+                        <td>{{ task.task_type }}</td>
+                        <td>
+                            <span class="badge bg-{{ task.priority }}">
+                                {{ task.get_priority_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-{{ task.status }}">
+                                {{ task.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if task.assigned_to %}
+                                {{ task.assigned_to.get_full_name }}
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ task.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'services:housekeeping_task_detail' task.id %}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

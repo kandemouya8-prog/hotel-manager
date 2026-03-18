@@ -1,0 +1,255 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">{{ title }}</h1>
+        <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Retour à la liste
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Informations de l'utilisateur</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.first_name.id_for_label }}">Prénom *</label>
+                                    {% render_field form.first_name class="form-control" %}
+                                    {% for error in form.first_name.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.last_name.id_for_label }}">Nom *</label>
+                                    {% render_field form.last_name class="form-control" %}
+                                    {% for error in form.last_name.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.email.id_for_label }}">Email *</label>
+                            {% render_field form.email class="form-control" %}
+                            {% for error in form.email.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group">
+                            <label for="{{ form.phone_number.id_for_label }}">Téléphone *</label>
+                            {% render_field form.phone_number class="form-control" %}
+                            {% for error in form.phone_number.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- NOUVEAU : Champ user_type -->
+                        <div class="form-group">
+                            <label for="{{ form.user_type.id_for_label }}">Type d'utilisateur *</label>
+                            {% render_field form.user_type class="form-control" %}
+                            {% for error in form.user_type.errors %}
+                                <div class="invalid-feedback d-block">{{ error }}</div>
+                            {% endfor %}
+                            <small class="form-text text-muted">
+                                Client: Accès public seulement<br>
+                                Personnel de Réception: Accès administration limité<br>
+                                Direction: Accès administration complet
+                            </small>
+                        </div>
+
+                        {% if form.password1 and form.password2 %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ form.password1.id_for_label }}">Mot de passe</label>
+                                        {% render_field form.password1 class="form-control" %}
+                                        {% for error in form.password1.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                        <small class="form-text text-muted">
+                                            Laissez vide pour conserver le mot de passe actuel.
+                                        </small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ form.password2.id_for_label }}">Confirmation du mot de passe</label>
+                                        {% render_field form.password2 class="form-control" %}
+                                        {% for error in form.password2.errors %}
+                                            <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.is_staff.id_for_label }}">Statut personnel</label>
+                                    <div class="form-check">
+                                        {% render_field form.is_staff class="form-check-input" %}
+                                        <label class="form-check-label" for="{{ form.is_staff.id_for_label }}">
+                                            Membre du personnel
+                                        </label>
+                                    </div>
+                                    <small class="form-text text-muted">Donne accès à l'interface d'administration</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="{{ form.is_active.id_for_label }}">Statut du compte</label>
+                                    <div class="form-check">
+                                        {% render_field form.is_active class="form-check-input" %}
+                                        <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                            Compte actif
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Section Administrateur (seulement pour les superusers) -->
+                        {% if request.user.is_superuser %}
+                        <div class="form-group">
+                            <label for="{{ form.is_superuser.id_for_label }}">Statut administrateur</label>
+                            <div class="form-check">
+                                {% render_field form.is_superuser class="form-check-input" %}
+                                <label class="form-check-label" for="{{ form.is_superuser.id_for_label }}">
+                                    Superutilisateur (accès complet)
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                Les superutilisateurs ont tous les droits sur le système
+                            </small>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Enregistrer
+                            </button>
+                            <a href="{% if user %}{% url 'accounts:user_detail' user.pk %}{% else %}{% url 'accounts:user_list' %}{% endif %}" 
+                               class="btn btn-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aide -->
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle"></i> Informations importantes
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Type d'utilisateur :</strong></p>
+                    <ul class="mb-3">
+                        <li><strong>Client :</strong> Accès public seulement</li>
+                        <li><strong>Personnel de Réception :</strong> Accès administration limité</li>
+                        <li><strong>Direction :</strong> Accès administration complet</li>
+                    </ul>
+                    
+                    <p><strong>Statut personnel :</strong></p>
+                    <ul class="mb-3">
+                        <li>Cochez pour donner accès à l'interface d'administration</li>
+                        <li>Recommandé pour le personnel de réception et la direction</li>
+                    </ul>
+                    
+                    <p><strong>Superutilisateur :</strong></p>
+                    <ul>
+                        <li>Accès complet à toutes les fonctionnalités</li>
+                        <li>Peut gérer tous les utilisateurs et paramètres</li>
+                        <li>Visible seulement pour les superutilisateurs actuels</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Informations de l'utilisateur actuel -->
+            {% if user %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-user"></i> Utilisateur actuel
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nom :</strong> {{ user.get_full_name }}</p>
+                    <p><strong>Email :</strong> {{ user.email }}</p>
+                    <p><strong>Téléphone :</strong> {{ user.phone_number }}</p>
+                    <p><strong>Type :</strong> 
+                        <span class="badge bg-primary text-white">{{ user.get_user_type_display }}</span>
+                    </p>
+                    <p><strong>Inscrit le :</strong> {{ user.date_joined|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Synchronisation automatique entre user_type et is_staff/is_superuser
+    $('#id_user_type').change(function() {
+        const userType = $(this).val();
+        
+        if (userType === 'client') {
+            $('#id_is_staff').prop('checked', false);
+            $('#id_is_superuser').prop('checked', false);
+        } else if (userType === 'reception') {
+            $('#id_is_staff').prop('checked', true);
+            $('#id_is_superuser').prop('checked', false);
+        } else if (userType === 'management') {
+            $('#id_is_staff').prop('checked', true);
+            $('#id_is_superuser').prop('checked', true);
+        }
+    });
+
+    // Validation du formulaire
+    $('form').on('submit', function() {
+        const firstName = $('#id_first_name').val();
+        const lastName = $('#id_last_name').val();
+        const email = $('#id_email').val();
+        const phone = $('#id_phone_number').val();
+        
+        if (!firstName || !lastName || !email || !phone) {
+            alert('Veuillez remplir tous les champs obligatoires.');
+            return false;
+        }
+        
+        return true;
+    });
+});
+</script>
+{% endblock %}

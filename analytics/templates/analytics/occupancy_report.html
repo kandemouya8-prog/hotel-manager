@@ -1,0 +1,281 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Rapport d'Occupation - Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Rapport d'Occupation</h1>
+                <div>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="year" class="form-label">Année</label>
+                            <select name="year" id="year" class="form-select">
+                                {% for year in available_years %}
+                                <option value="{{ year }}" {% if year == year %}selected{% endif %}>{{ year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="month" class="form-label">Mois</label>
+                            <select name="month" id="month" class="form-select">
+                                {% for i in "123456789101112" %}
+                                <option value="{{ i }}" {% if i == month %}selected{% endif %}>
+                                    {{ i }} - {{ i|date:"F" }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter"></i> Appliquer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Statistiques Principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ monthly_occupancy }}%</h3>
+                    <p class="text-muted">Taux d'Occupation Moyen</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ peak_occupancy }}%</h3>
+                    <p class="text-muted">Pic d'Occupation</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ occupied_days_count }}/{{ total_days }}</h3>
+                    <p class="text-muted">Jours Occupés</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">{{ total_rooms }}</h3>
+                    <p class="text-muted">Chambres Disponibles</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique d'Occupation Quotidienne -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Occupation Quotidienne - {{ month_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="dailyOccupancyChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau d'Occupation Quotidienne -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Détail de l'Occupation Quotidienne</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Jour</th>
+                                    <th>Taux d'Occupation</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in daily_occupancy %}
+                                <tr>
+                                    <td>{{ day.date|date:"d/m/Y" }}</td>
+                                    <td>{{ day.day_name }}</td>
+                                    <td class="fw-bold">{{ day.occupancy_rate }}%</td>
+                                    <td>
+                                        <span class="badge {% if day.occupancy_rate > 70 %}bg-success{% elif day.occupancy_rate > 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {% if day.occupancy_rate > 70 %}
+                                                Élevé
+                                            {% elif day.occupancy_rate > 40 %}
+                                                Moyen
+                                            {% else %}
+                                                Faible
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Aucune donnée disponible</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyse des Performances -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Analyse des Performances d'Occupation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Répartition des Jours</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Jours à occupation élevée (>70%)
+                                    <span class="badge bg-success">
+                                        {% with high_occupancy=daily_occupancy|length %}
+                                            {{ daily_occupancy|length }}
+                                        {% endwith %}
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Jours à occupation moyenne (40-70%)
+                                    <span class="badge bg-warning">
+                                        {% with mid_occupancy=daily_occupancy|length %}
+                                            {{ daily_occupancy|length }}
+                                        {% endwith %}
+                                    </span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    Jours à occupation faible (<40%)
+                                    <span class="badge bg-danger">
+                                        {% with low_occupancy=daily_occupancy|length %}
+                                            {{ daily_occupancy|length }}
+                                        {% endwith %}
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Recommandations</h6>
+                            <div class="alert alert-info">
+                                <small>
+                                    <i class="fas fa-lightbulb"></i>
+                                    <strong>Conseils d'optimisation :</strong><br>
+                                    • Périodes creuses: {{ avg_occupancy|floatformat:1 }}% d'occupation moyenne<br>
+                                    • Pic d'occupation: {{ peak_occupancy }}%<br>
+                                    • Objectif recommandé: >75% d'occupation moyenne
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dailyOccupancyCtx = document.getElementById('dailyOccupancyChart');
+    if (dailyOccupancyCtx) {
+        const labels = [{% for day in daily_occupancy %}'{{ day.day_number }}',{% endfor %}];
+        const data = [{% for day in daily_occupancy %}{{ day.occupancy_rate }},{% endfor %}];
+        
+        new Chart(dailyOccupancyCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Taux d\'Occupation (%)',
+                    data: data,
+                    borderColor: '#FF6384',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Évolution du Taux d\'Occupation Quotidien'
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Taux d\'Occupation (%)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Jours du mois'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+</style>
+{% endblock %}

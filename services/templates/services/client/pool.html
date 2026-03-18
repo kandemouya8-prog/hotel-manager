@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Piscine - Hôtel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-swimming-pool fa-2x text-primary me-3"></i>
+                        <div>
+                            <h4 class="mb-0">Accès à la Piscine</h4>
+                            <p class="text-sm text-muted mb-0">Profitez de notre piscine exceptionnelle</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations sur la piscine -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Informations de la Piscine</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item mb-3">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                <strong>Horaires d'ouverture :</strong>
+                                <p class="mb-0">7h00 - 22h00</p>
+                            </div>
+                            
+                            <div class="info-item mb-3">
+                                <i class="fas fa-temperature-high text-primary me-2"></i>
+                                <strong>Température de l'eau :</strong>
+                                <p class="mb-0">28°C</p>
+                            </div>
+                            
+                            <div class="info-item mb-3">
+                                <i class="fas fa-ruler text-primary me-2"></i>
+                                <strong>Dimensions :</strong>
+                                <p class="mb-0">25m × 12m</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="info-item mb-3">
+                                <i class="fas fa-water text-primary me-2"></i>
+                                <strong>Profondeur :</strong>
+                                <p class="mb-0">1.2m - 2.0m</p>
+                            </div>
+                            
+                            <div class="info-item mb-3">
+                                <i class="fas fa-users text-primary me-2"></i>
+                                <strong>Capacité maximale :</strong>
+                                <p class="mb-0">30 personnes</p>
+                            </div>
+                            
+                            <div class="info-item mb-3">
+                                <i class="fas fa-life-ring text-primary me-2"></i>
+                                <strong>Surveillance :</strong>
+                                <p class="mb-0">Maître-nageur présent</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Services disponibles -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Services Disponibles</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="service-card p-3 border rounded">
+                                <i class="fas fa-umbrella-beach fa-2x text-warning mb-2"></i>
+                                <h6>Transats et Parasols</h6>
+                                <p class="small text-muted mb-0">Disponibles gratuitement</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="service-card p-3 border rounded">
+                                <i class="fas fa-towel fa-2x text-info mb-2"></i>
+                                <h6>Serviettes de bain</h6>
+                                <p class="small text-muted mb-0">Fournies à la réception</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="service-card p-3 border rounded">
+                                <i class="fas fa-cocktail fa-2x text-success mb-2"></i>
+                                <h6>Service au bord de la piscine</h6>
+                                <p class="small text-muted mb-0">Boissons et snacks</p>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <div class="service-card p-3 border rounded">
+                                <i class="fas fa-lock fa-2x text-primary mb-2"></i>
+                                <h6>Casiers sécurisés</h6>
+                                <p class="small text-muted mb-0">Pour vos effets personnels</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar - Règlements et réservation -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Règlements de la Piscine</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Douche obligatoire avant la baignade</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Bonnet de bain recommandé</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Interdit aux enfants non accompagnés</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Pas de nourriture dans le bassin</small>
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            <small>Respecter les consignes de sécurité</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Statut actuel -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Statut Actuel</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Occupation :</span>
+                        <span class="badge bg-success">Faible</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span>Température air :</span>
+                        <span class="badge bg-info">26°C</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Qualité eau :</span>
+                        <span class="badge bg-success">Excellente</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Actions Rapides</h6>
+                </div>
+                <div class="card-body">
+                    <button class="btn btn-primary w-100 mb-2">
+                        <i class="fas fa-towel me-2"></i>Demander des serviettes
+                    </button>
+                    <button class="btn btn-outline-primary w-100 mb-2">
+                        <i class="fas fa-cocktail me-2"></i>Commander au bord de la piscine
+                    </button>
+                    <button class="btn btn-outline-info w-100">
+                        <i class="fas fa-question-circle me-2"></i>Signaler un problème
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.info-item {
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.service-card {
+    transition: transform 0.2s;
+    height: 100%;
+}
+
+.service-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}

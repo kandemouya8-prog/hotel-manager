@@ -1,0 +1,22 @@
+Requirement already satisfied: weasyprint in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (58.0)
+Collecting weasyprint
+  Using cached weasyprint-66.0-py3-none-any.whl.metadata (3.7 kB)
+Requirement already satisfied: pydyf>=0.11.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (0.11.0)
+Requirement already satisfied: cffi>=0.6 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (1.17.1)
+Requirement already satisfied: tinyhtml5>=2.0.0b1 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (2.0.0)
+Requirement already satisfied: tinycss2>=1.4.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (1.4.0)
+Requirement already satisfied: cssselect2>=0.8.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (0.8.0)
+Requirement already satisfied: Pyphen>=0.9.1 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (0.17.2)
+Requirement already satisfied: Pillow>=9.1.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from weasyprint) (11.2.1)
+Requirement already satisfied: fonttools>=4.0.0 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from fonttools[woff]>=4.0.0->weasyprint) (4.59.0)
+Requirement already satisfied: pycparser in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from cffi>=0.6->weasyprint) (2.22)
+Requirement already satisfied: webencodings in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from cssselect2>=0.8.0->weasyprint) (0.5.1)
+Requirement already satisfied: brotli>=1.0.1 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from fonttools[woff]>=4.0.0->weasyprint) (1.1.0)
+Requirement already satisfied: zopfli>=0.1.4 in c:\users\hp\appdata\local\programs\python\python313\lib\site-packages (from fonttools[woff]>=4.0.0->weasyprint) (0.2.3.post1)
+Using cached weasyprint-66.0-py3-none-any.whl (301 kB)
+Installing collected packages: weasyprint
+  Attempting uninstall: weasyprint
+    Found existing installation: weasyprint 58.0
+    Uninstalling weasyprint-58.0:
+      Successfully uninstalled weasyprint-58.0
+Successfully installed weasyprint-66.0

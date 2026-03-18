@@ -1,0 +1,99 @@
+<!-- services/templates/services/test_modal.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Modal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container mt-5">
+        <h1>Test du Modal</h1>
+        
+        <!-- Bouton de test -->
+        <button class="btn btn-primary test-btn" 
+                data-item-id="1"
+                data-item-name="Pizza Test"
+                data-item-price="5000">
+            <i class="fas fa-cart-plus me-2"></i>TESTER LE MODAL
+        </button>
+
+        <!-- Modal de test -->
+        <div class="modal fade" id="testModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Test Modal</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Ceci est un test!</p>
+                        <div class="input-group mb-3">
+                            <button class="btn btn-outline-secondary" id="testMinus">-</button>
+                            <input type="number" class="form-control text-center" id="testQuantity" value="1" min="1">
+                            <button class="btn btn-outline-secondary" id="testPlus">+</button>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        <button type="button" class="btn btn-primary" id="testConfirm">Confirmer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // CODE TEST ULTRA-SIMPLE
+    console.log('=== TEST SCRIPT LOADED ===');
+
+    // Éléments
+    const testBtn = document.querySelector('.test-btn');
+    const testModal = new bootstrap.Modal(document.getElementById('testModal'));
+    const testPlus = document.getElementById('testPlus');
+    const testMinus = document.getElementById('testMinus');
+    const testQuantity = document.getElementById('testQuantity');
+    const testConfirm = document.getElementById('testConfirm');
+
+    // Ouvrir modal
+    testBtn.addEventListener('click', function() {
+        console.log('Bouton test cliqué!');
+        testModal.show();
+    });
+
+    // Bouton +
+    testPlus.addEventListener('click', function() {
+        let qty = parseInt(testQuantity.value) || 1;
+        if (qty < 10) {
+            testQuantity.value = qty + 1;
+            console.log('Quantité:', testQuantity.value);
+        }
+    });
+
+    // Bouton -
+    testMinus.addEventListener('click', function() {
+        let qty = parseInt(testQuantity.value) || 1;
+        if (qty > 1) {
+            testQuantity.value = qty - 1;
+            console.log('Quantité:', testQuantity.value);
+        }
+    });
+
+    // Confirmer
+    testConfirm.addEventListener('click', function() {
+        console.log('Confirmation cliquée!');
+        alert('Modal fonctionne! Quantité: ' + testQuantity.value);
+        testModal.hide();
+    });
+
+    console.log('=== TEST INITIALIZED ===');
+    </script>
+</body>
+</html>

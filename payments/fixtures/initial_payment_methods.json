@@ -1,0 +1,29 @@
+[
+    {
+        "model": "payments.paymentmethod",
+        "fields": {
+            "name": "orange_money",
+            "is_active": true,
+            "description": "Paiement mobile via Orange Money",
+            "commission_rate": 1.5
+        }
+    },
+    {
+        "model": "payments.paymentmethod",
+        "fields": {
+            "name": "wave",
+            "is_active": true,
+            "description": "Paiement mobile via Wave",
+            "commission_rate": 1.0
+        }
+    },
+    {
+        "model": "payments.paymentmethod",
+        "fields": {
+            "name": "cash",
+            "is_active": true,
+            "description": "Paiement en espèces à l'arrivée",
+            "commission_rate": 0.0
+        }
+    }
+]

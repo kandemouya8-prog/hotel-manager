@@ -1,0 +1,465 @@
+<!-- templates/services/restaurant/create_menu_item.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Ajouter un Plat - Menu Restaurant{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:menu_management' %}">Menu Restaurant</a></li>
+<li class="breadcrumb-item active">Ajouter un Plat</li>
+{% endblock %}
+
+{% block page_title %}Ajouter un Nouveau Plat{% endblock %}
+{% block page_subtitle %}Complétez le formulaire pour ajouter un plat au menu{% endblock %}
+
+{% block content %}
+<!-- Système de messages d'alerte Django -->
+{% if messages %}
+<div class="container-fluid mb-4">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            {% if message.tags == 'success' %}
+            <i class="fas fa-check-circle me-3 fs-5"></i>
+            {% elif message.tags == 'error' %}
+            <i class="fas fa-exclamation-triangle me-3 fs-5"></i>
+            {% elif message.tags == 'warning' %}
+            <i class="fas fa-exclamation-circle me-3 fs-5"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-3 fs-5"></i>
+            {% endif %}
+            <div class="flex-grow-1">
+                <strong class="d-block">
+                    {% if message.tags == 'success' %}
+                    Succès !
+                    {% elif message.tags == 'error' %}
+                    Erreur !
+                    {% elif message.tags == 'warning' %}
+                    Attention !
+                    {% else %}
+                    Information
+                    {% endif %}
+                </strong>
+                {{ message }}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-plus-circle text-success me-2"></i>
+                    Informations du Plat
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" novalidate id="menu-item-form">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-exclamation-triangle me-3 fs-5"></i>
+                            <div>
+                                <strong class="d-block">Erreurs de formulaire</strong>
+                                {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <!-- Informations de base -->
+                        <div class="col-md-8">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Informations principales</h6>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="name" class="form-label fw-semibold">
+                                                    Nom du plat <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="text" name="name" id="name" 
+                                                       class="form-control" 
+                                                       value="{{ request.POST.name|default:'' }}" 
+                                                       placeholder="Ex: Poulet Braisé aux Herbes" 
+                                                       required>
+                                                <div class="invalid-feedback">
+                                                    Veuillez saisir le nom du plat.
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="category" class="form-label fw-semibold">
+                                                    Catégorie <span class="text-danger">*</span>
+                                                </label>
+                                                <select name="category" id="category" 
+                                                        class="form-select" required>
+                                                    <option value="">Sélectionnez une catégorie</option>
+                                                    {% for category in categories %}
+                                                    <option value="{{ category.id }}" 
+                                                            {% if request.POST.category == category.id|stringformat:"i" %}selected{% endif %}>
+                                                        {{ category.name }}
+                                                    </option>
+                                                    {% endfor %}
+                                                </select>
+                                                <div class="invalid-feedback">
+                                                    Veuillez sélectionner une catégorie.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="description" class="form-label fw-semibold">
+                                            Description <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea name="description" id="description" 
+                                                  class="form-control" 
+                                                  rows="4" 
+                                                  placeholder="Décrivez le plat de manière appétissante..." 
+                                                  required>{{ request.POST.description|default:'' }}</textarea>
+                                        <div class="form-text">Décrivez le plat de manière attrayante pour les clients.</div>
+                                        <div class="invalid-feedback">
+                                            Veuillez saisir une description du plat.
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="ingredients" class="form-label fw-semibold">
+                                            Ingrédients
+                                        </label>
+                                        <textarea name="ingredients" id="ingredients" 
+                                                  class="form-control" 
+                                                  rows="3" 
+                                                  placeholder="Poulet, herbes, épices, oignons...">{{ request.POST.ingredients|default:'' }}</textarea>
+                                        <div class="form-text">Listez les principaux ingrédients, séparés par des virgules.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Prix et informations techniques -->
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Détails techniques</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label for="price" class="form-label fw-semibold">
+                                            Prix (XOF) <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" name="price" id="price" 
+                                                   class="form-control" 
+                                                   value="{{ request.POST.price|default:'' }}" 
+                                                   step="0.01" min="0" 
+                                                   placeholder="5000" 
+                                                   required>
+                                            <span class="input-group-text">XOF</span>
+                                        </div>
+                                        <div class="invalid-feedback">
+                                            Veuillez saisir un prix valide.
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="preparation_time" class="form-label fw-semibold">
+                                            Temps de préparation
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" name="preparation_time" id="preparation_time" 
+                                                   class="form-control" 
+                                                   value="{{ request.POST.preparation_time|default:'20' }}" 
+                                                   min="5" max="120" 
+                                                   placeholder="20">
+                                            <span class="input-group-text">min</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="calories" class="form-label fw-semibold">
+                                            Calories
+                                        </label>
+                                        <div class="input-group">
+                                            <input type="number" name="calories" id="calories" 
+                                                   class="form-control" 
+                                                   value="{{ request.POST.calories|default:'' }}" 
+                                                   min="0" 
+                                                   placeholder="350">
+                                            <span class="input-group-text">kcal</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image et options -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Image du plat</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label for="image" class="form-label fw-semibold">
+                                            Image
+                                        </label>
+                                        <input type="file" name="image" id="image" 
+                                               class="form-control" 
+                                               accept="image/*">
+                                        <div class="form-text">
+                                            Formats supportés: JPG, PNG, WEBP. Taille max: 5MB.
+                                        </div>
+                                    </div>
+
+                                    <!-- Aperçu de l'image -->
+                                    <div id="image-preview" class="mt-3 text-center d-none">
+                                        <img id="preview" class="img-thumbnail" style="max-height: 200px;">
+                                        <button type="button" id="remove-image" class="btn btn-sm btn-danger mt-2">
+                                            <i class="fas fa-times me-1"></i>Supprimer l'image
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Options du plat</h6>
+                                    
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <div class="form-check form-switch mb-3">
+                                                <input type="checkbox" name="available" id="available" 
+                                                       class="form-check-input" 
+                                                       {% if request.POST.available or not request.POST %}checked{% endif %}>
+                                                <label class="form-check-label fw-semibold" for="available">
+                                                    Disponible à la commande
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check form-switch mb-3">
+                                                <input type="checkbox" name="is_vegetarian" id="is_vegetarian" 
+                                                       class="form-check-input" 
+                                                       {% if request.POST.is_vegetarian %}checked{% endif %}>
+                                                <label class="form-check-label fw-semibold" for="is_vegetarian">
+                                                    Végétarien
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check form-switch mb-3">
+                                                <input type="checkbox" name="is_spicy" id="is_spicy" 
+                                                       class="form-check-input" 
+                                                       {% if request.POST.is_spicy %}checked{% endif %}>
+                                                <label class="form-check-label fw-semibold" for="is_spicy">
+                                                    Épicé
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="alert alert-info mt-3">
+                                        <small>
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Les options "Végétarien" et "Épicé" aident les clients à faire leur choix selon leurs préférences.
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <a href="{% url 'services:menu_management' %}" class="btn btn-light">
+                                    <i class="fas fa-arrow-left me-2"></i>Retour au menu
+                                </a>
+                                <div>
+                                    <button type="reset" class="btn btn-outline-secondary me-2">
+                                        <i class="fas fa-undo me-2"></i>Réinitialiser
+                                    </button>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-save me-2"></i>Créer le plat
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('menu-item-form');
+    
+    // Validation du formulaire avant soumission
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+
+    // Validation en temps réel
+    const fields = form.querySelectorAll('input, textarea, select');
+    fields.forEach(field => {
+        field.addEventListener('blur', function() {
+            if (this.checkValidity()) {
+                this.classList.add('is-valid');
+                this.classList.remove('is-invalid');
+            } else {
+                this.classList.add('is-invalid');
+                this.classList.remove('is-valid');
+            }
+        });
+        
+        field.addEventListener('input', function() {
+            if (this.checkValidity()) {
+                this.classList.add('is-valid');
+                this.classList.remove('is-invalid');
+            }
+        });
+    });
+
+    // Prévisualisation de l'image
+    const imageInput = document.getElementById('image');
+    const imagePreview = document.getElementById('image-preview');
+    const previewImg = document.getElementById('preview');
+    const removeBtn = document.getElementById('remove-image');
+
+    if (imageInput) {
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validation de la taille (5MB max)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('Le fichier est trop volumineux. Taille maximum: 5MB.');
+                    this.value = '';
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    imagePreview.classList.remove('d-none');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    if (removeBtn) {
+        removeBtn.addEventListener('click', function() {
+            imageInput.value = '';
+            previewImg.src = '';
+            imagePreview.classList.add('d-none');
+        });
+    }
+
+    // Auto-dismiss des alertes après 5 secondes
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }, 5000);
+    });
+});
+</script>
+
+<style>
+.form-control, .form-select {
+    border: 1px solid #dee2e6;
+    border-radius: 0.375rem;
+    padding: 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+
+.form-control.is-valid, .form-select.is-valid {
+    border-color: #198754;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.form-control.is-invalid, .form-select.is-invalid {
+    border-color: #dc3545;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4'/%3e%3cpath d='M6 7v2'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.form-check-input:checked {
+    background-color: #198754;
+    border-color: #198754;
+}
+
+.alert {
+    border: none;
+    border-left: 4px solid;
+}
+
+.alert-success {
+    border-left-color: #198754;
+    background-color: #f8fff9;
+}
+
+.alert-danger {
+    border-left-color: #dc3545;
+    background-color: #fff8f8;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+    background-color: #fffef8;
+}
+
+.alert-info {
+    border-left-color: #0dcaf0;
+    background-color: #f8fdff;
+}
+</style>
+{% endblock %}

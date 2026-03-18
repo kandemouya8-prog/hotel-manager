@@ -1,0 +1,202 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Commande - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:restaurant_dashboard' %}">Restauration</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:restaurant_orders' %}">Commandes</a></li>
+<li class="breadcrumb-item active">Nouvelle Commande</li>
+{% endblock %}
+
+{% block page_title %}Nouvelle Commande{% endblock %}
+{% block page_subtitle %}Créer une nouvelle commande restaurant{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Informations de la Commande
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                <div class="messages mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" id="add-order-form">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="room_number" class="form-label fw-semibold">
+                                Numéro de Chambre <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control {% if messages and not room_number %}is-invalid{% endif %}" 
+                                   id="room_number" 
+                                   name="room_number" 
+                                   value="{{ request.POST.room_number }}"
+                                   required
+                                   placeholder="Ex: 101, 205..."
+                                   maxlength="10">
+                            <div class="invalid-feedback">
+                                Veuillez saisir un numéro de chambre.
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="guest_phone" class="form-label fw-semibold">Téléphone du Client</label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="guest_phone" 
+                                   name="guest_phone" 
+                                   value="{{ request.POST.guest_phone }}"
+                                   placeholder="Ex: 01 23 45 67 89"
+                                   maxlength="20">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="guest_name" class="form-label fw-semibold">
+                            Nom du Client <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" 
+                               class="form-control {% if messages and not guest_name %}is-invalid{% endif %}" 
+                               id="guest_name" 
+                               name="guest_name" 
+                               value="{{ request.POST.guest_name }}"
+                               required
+                               placeholder="Nom complet du client"
+                               maxlength="100">
+                        <div class="invalid-feedback">
+                            Veuillez saisir le nom du client.
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info border-0">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-3 fs-5 text-primary"></i>
+                            <div>
+                                <h6 class="alert-heading mb-1">Information</h6>
+                                <p class="mb-0 small">
+                                    Un numéro de commande unique sera automatiquement généré après la création.
+                                    Vous pourrez ensuite ajouter les articles de la commande.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'services:restaurant_orders' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Retour aux commandes
+                        </a>
+                        
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-check me-2"></i>Créer la Commande
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('add-order-form');
+    const roomNumberInput = document.getElementById('room_number');
+    const guestNameInput = document.getElementById('guest_name');
+    
+    // Validation côté client
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        
+        // Validation du numéro de chambre
+        if (!roomNumberInput.value.trim()) {
+            roomNumberInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            roomNumberInput.classList.remove('is-invalid');
+        }
+        
+        // Validation du nom du client
+        if (!guestNameInput.value.trim()) {
+            guestNameInput.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            guestNameInput.classList.remove('is-invalid');
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            
+            // Afficher une alerte
+            const alertDiv = document.createElement('div');
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show mt-3';
+            alertDiv.innerHTML = `
+                <strong>Erreur !</strong> Veuillez remplir tous les champs obligatoires.
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            
+            // Insérer l'alerte après les messages existants
+            const messagesContainer = document.querySelector('.messages');
+            if (messagesContainer) {
+                messagesContainer.appendChild(alertDiv);
+            } else {
+                form.insertBefore(alertDiv, form.firstChild);
+            }
+            
+            // Scroll vers le haut pour voir l'erreur
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+    
+    // Format automatique du numéro de téléphone
+    const phoneInput = document.getElementById('guest_phone');
+    phoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 0) {
+            // Format français : 01 23 45 67 89
+            let formatted = '';
+            for (let i = 0; i < value.length; i++) {
+                if (i === 2 || i === 4 || i === 6 || i === 8) {
+                    formatted += ' ';
+                }
+                formatted += value[i];
+            }
+            e.target.value = formatted.substring(0, 14); // Limite à 14 caractères
+        }
+    });
+    
+    // Retirer la validation en temps réel quand l'utilisateur tape
+    roomNumberInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+            this.classList.remove('is-invalid');
+        }
+    });
+    
+    guestNameInput.addEventListener('input', function() {
+        if (this.value.trim()) {
+            this.classList.remove('is-invalid');
+        }
+    });
+    
+    // Focus sur le premier champ
+    roomNumberInput.focus();
+});
+</script>
+{% endblock %}

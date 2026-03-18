@@ -1,0 +1,333 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Offres - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item active">Offres Spéciales</li>
+{% endblock %}
+
+{% block page_title %}<i class="fas fa-percentage me-2"></i>Gestion des Offres Spéciales{% endblock %}
+
+{% block page_subtitle %}Créez et gérez les offres promotionnelles de votre hôtel{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-filter me-2"></i>Filtres et Recherche
+                </h5>
+                <div>
+                    <a href="{% url 'offers:dashboard_offer_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Nouvelle Offre
+                    </a>
+                    <a href="{% url 'offers:dashboard_offer_analytics' %}" class="btn btn-outline-primary ms-2">
+                        <i class="fas fa-chart-bar me-2"></i>Analytics
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="search" class="form-label">Rechercher</label>
+                        <input type="text" class="form-control" id="search" name="search" 
+                               value="{{ search_query }}" placeholder="Rechercher par titre...">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="status" class="form-label">Statut</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="">Tous les statuts</option>
+                            {% for status_value, status_label in status_choices %}
+                            <option value="{{ status_value }}" {% if status_filter == status_value %}selected{% endif %}>
+                                {{ status_label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="offer_type" class="form-label">Type d'offre</label>
+                        <select class="form-select" id="offer_type" name="offer_type">
+                            <option value="">Tous les types</option>
+                            {% for type_value, type_label in offer_type_choices %}
+                            <option value="{{ type_value }}" {% if offer_type_filter == type_value %}selected{% endif %}>
+                                {{ type_label }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="period" class="form-label">Période</label>
+                        <select class="form-select" id="period" name="period">
+                            <option value="">Toutes</option>
+                            <option value="active" {% if period_filter == 'active' %}selected{% endif %}>Actives</option>
+                            <option value="expired" {% if period_filter == 'expired' %}selected{% endif %}>Expirées</option>
+                            <option value="upcoming" {% if period_filter == 'upcoming' %}selected{% endif %}>À venir</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search me-2"></i>Filtrer
+                        </button>
+                        <a href="{% url 'offers:dashboard_offer_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Réinitialiser
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques -->
+<div class="row mb-4">
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-primary mb-2">
+                    <i class="fas fa-tags fa-2x"></i>
+                </div>
+                <h3 class="text-primary">{{ stats.total }}</h3>
+                <p class="text-muted mb-0">Total Offres</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-success mb-2">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+                <h3 class="text-success">{{ stats.active }}</h3>
+                <p class="text-muted mb-0">Offres Actives</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-warning mb-2">
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+                <h3 class="text-warning">{{ stats.upcoming }}</h3>
+                <p class="text-muted mb-0">Offres à Venir</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card text-center border-0 shadow-sm">
+            <div class="card-body">
+                <div class="text-danger mb-2">
+                    <i class="fas fa-times-circle fa-2x"></i>
+                </div>
+                <h3 class="text-danger">{{ stats.expired }}</h3>
+                <p class="text-muted mb-0">Offres Expirées</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des offres -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>Liste des Offres
+                    <span class="badge bg-primary ms-2">{{ offers.paginator.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if offers %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Offre</th>
+                                <th>Type & Réduction</th>
+                                <th>Période</th>
+                                <th>Conditions</th>
+                                <th>Statut</th>
+                                <th>Création</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for offer in offers %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        {% if offer.image %}
+                                        <img src="{{ offer.image.url }}" alt="{{ offer.title }}" 
+                                             class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                        {% else %}
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" 
+                                             style="width: 60px; height: 60px;">
+                                            <i class="fas fa-percentage text-muted"></i>
+                                        </div>
+                                        {% endif %}
+                                        <div>
+                                            <h6 class="mb-1">{{ offer.title }}</h6>
+                                            <p class="text-muted small mb-0">{{ offer.description|truncatewords:10 }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info mb-1">{{ offer.get_offer_type_display }}</span>
+                                    <br>
+                                    <strong class="text-primary">
+                                        -{{ offer.discount_value }}
+                                        {% if offer.discount_type == 'percentage' %}%{% else %} XOF{% endif %}
+                                    </strong>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">Début: {{ offer.start_date|date:"d/m/Y" }}</small>
+                                    <small class="text-muted d-block">Fin: {{ offer.end_date|date:"d/m/Y" }}</small>
+                                    <span class="badge bg-secondary mt-1">
+                                        {{ offer.days_remaining }} jour{{ offer.days_remaining|pluralize:"s" }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">
+                                        Séjour: {{ offer.min_stay_days|default:"1" }} nuit{{ offer.min_stay_days|default:"1"|pluralize:"s" }}
+                                        {% if offer.max_stay_days %} - {{ offer.max_stay_days }}{% endif %}
+                                    </small>
+                                    {% if offer.advance_booking_days > 0 %}
+                                    <small class="text-muted d-block">
+                                        Résa: {{ offer.advance_booking_days }}j à l'avance
+                                    </small>
+                                    {% endif %}
+                                    <small class="text-muted d-block">
+                                        Utilisations: {{ offer.max_uses_per_client|default:"Illimité" }}/client
+                                    </small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if offer.status == 'active' %}success{% else %}secondary{% endif %} mb-1">
+                                        {{ offer.get_status_display }}
+                                    </span>
+                                    <br>
+                                    <small class="text-muted">Priorité: {{ offer.priority }}/10</small>
+                                </td>
+                                <td>
+                                    <small class="text-muted d-block">{{ offer.created_at|date:"d/m/Y" }}</small>
+                                    <small class="text-muted">par {{ offer.created_by.get_full_name|default:offer.created_by.username }}</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'offers:dashboard_offer_edit' offer.pk %}" 
+                                           class="btn btn-outline-primary"
+                                           data-bs-toggle="tooltip" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'offers:visitor_offer_detail' offer.pk %}" 
+                                           class="btn btn-outline-info"
+                                           data-bs-toggle="tooltip" title="Voir détails">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-outline-{% if offer.status == 'active' %}warning{% else %}success{% endif %}"
+                                                data-bs-toggle="tooltip" 
+                                                title="{% if offer.status == 'active' %}Désactiver{% else %}Activer{% endif %}"
+                                                onclick="toggleOfferStatus({{ offer.pk }})">
+                                            <i class="fas fa-power-off"></i>
+                                        </button>
+                                        <a href="{% url 'offers:dashboard_offer_duplicate' offer.pk %}" 
+                                           class="btn btn-outline-secondary"
+                                           data-bs-toggle="tooltip" title="Dupliquer">
+                                            <i class="fas fa-copy"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if offers.has_other_pages %}
+                <nav aria-label="Pagination">
+                    <ul class="pagination justify-content-center">
+                        {% if offers.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ offers.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if offer_type_filter %}&offer_type={{ offer_type_filter }}{% endif %}{% if period_filter %}&period={{ period_filter }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in offers.paginator.page_range %}
+                            {% if offers.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% elif num > offers.number|add:'-3' and num < offers.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if offer_type_filter %}&offer_type={{ offer_type_filter }}{% endif %}{% if period_filter %}&period={{ period_filter }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if offers.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ offers.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if offer_type_filter %}&offer_type={{ offer_type_filter }}{% endif %}{% if period_filter %}&period={{ period_filter }}{% endif %}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-tags fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">Aucune offre trouvée</h4>
+                    <p class="text-muted mb-4">
+                        {% if search_query or status_filter or offer_type_filter or period_filter %}
+                        Aucune offre ne correspond à vos critères de recherche.
+                        {% else %}
+                        Vous n'avez pas encore créé d'offres promotionnelles.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'offers:dashboard_offer_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Créer votre première offre
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleOfferStatus(offerId) {
+    if (confirm('Êtes-vous sûr de vouloir changer le statut de cette offre ?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = "{% url 'offers:dashboard_offer_toggle_status' 0 %}".replace('0', offerId);
+        
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrfmiddlewaretoken';
+        csrfToken.value = '{{ csrf_token }}';
+        form.appendChild(csrfToken);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Initialiser les tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

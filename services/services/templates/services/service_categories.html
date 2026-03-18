@@ -1,0 +1,186 @@
+<!-- templates/services/service_categories.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Catégories de Services - Admin{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item active">Catégories de Services</li>
+{% endblock %}
+
+{% block page_title %}Catégories de Services{% endblock %}
+{% block page_subtitle %}Gérer les types de services disponibles{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-list me-2 text-primary"></i>Liste des Catégories
+                </h5>
+                <a href="{% url 'services:add_service_category' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus me-2"></i>Nouvelle Catégorie
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if categories %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0 ps-4">Icône</th>
+                                <th class="border-0">Nom</th>
+                                <th class="border-0">Description</th>
+                                <th class="border-0 text-center">Services</th>
+                                <th class="border-0 text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2" style="width: 40px; height: 40px;">
+                                        <i class="{{ category.icon }}"></i>
+                                    </div>
+                                </td>
+                                <td>
+                                    <strong class="text-dark">{{ category.name }}</strong>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ category.description|truncatewords:10|default:"Aucune description" }}
+                                    </small>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-secondary">{{ category.roomservicerequest_set.count }}</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a href="{% url 'services:edit_service_category' category.id %}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#deleteModal{{ category.id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <!-- Modal de suppression -->
+                            <div class="modal fade" id="deleteModal{{ category.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Confirmer la suppression</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Êtes-vous sûr de vouloir supprimer la catégorie <strong>"{{ category.name }}"</strong> ?</p>
+                                            {% if category.roomservicerequest_set.exists %}
+                                            <div class="alert alert-warning">
+                                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                                Cette catégorie contient {{ category.roomservicerequest_set.count }} service(s). 
+                                                La suppression n'est pas possible.
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                            {% if not category.roomservicerequest_set.exists %}
+                                            <form method="post" action="{% url 'services:delete_service_category' category.id %}">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                                            </form>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-list fa-3x text-muted opacity-25"></i>
+                    </div>
+                    <h5 class="text-muted">Aucune catégorie de service</h5>
+                    <p class="text-muted mb-4">Commencez par créer votre première catégorie de service.</p>
+                    <a href="{% url 'services:add_service_category' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Créer une catégorie
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Catégories par défaut -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Catégories Recommandées
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 mb-3 mx-auto" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-concierge-bell fa-lg"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Service Chambre</h6>
+                                <p class="text-muted small mb-0">Services en chambre</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 mb-3 mx-auto" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-utensils fa-lg"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Room Service</h6>
+                                <p class="text-muted small mb-0">Restauration en chambre</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 mb-3 mx-auto" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-tools fa-lg"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Maintenance</h6>
+                                <p class="text-muted small mb-0">Réparations et entretien</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card border-0 bg-light h-100">
+                            <div class="card-body text-center p-4">
+                                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 mb-3 mx-auto" style="width: 60px; height: 60px;">
+                                    <i class="fas fa-broom fa-lg"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Ménage</h6>
+                                <p class="text-muted small mb-0">Nettoyage et ménage</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

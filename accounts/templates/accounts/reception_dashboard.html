@@ -1,0 +1,432 @@
+{% extends 'accounts/reception_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord - Réception{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Tableau de Bord</li>
+{% endblock %}
+
+{% block page_title %}Tableau de Bord Réception{% endblock %}
+
+{% block page_subtitle %}Gestion des arrivées, départs et séjours en cours{% endblock %}
+{% block content %}
+<!-- Actions Rapides pour la Réception -->
+<div class="quick-actions">
+    <a href="{% url 'reservations:reservation_create_reception' %}" class="quick-action-btn text-primary">
+        <i class="fas fa-plus-circle"></i>
+        <div>Nouvelle Réservation</div>
+    </a>
+    <a href="{% url 'reservations:checkin_list' %}" class="quick-action-btn text-success">
+        <i class="fas fa-sign-in-alt"></i>
+        <div>Check-in</div>
+        {% if reservation_stats.today_arrivals > 0 %}
+        <span class="badge bg-danger mt-1">{{ reservation_stats.today_arrivals }}</span>
+        {% endif %}
+    </a>
+    <a href="{% url 'reservations:checkout_list' %}" class="quick-action-btn text-warning">
+        <i class="fas fa-sign-out-alt"></i>
+        <div>Check-out</div>
+        {% if reservation_stats.today_departures > 0 %}
+        <span class="badge bg-danger mt-1">{{ reservation_stats.today_departures }}</span>
+        {% endif %}
+    </a>
+    <a href="{% url 'rooms:room_list' %}?status=cleaning" class="quick-action-btn text-info">
+        <i class="fas fa-broom"></i>
+        <div>Chambres à Nettoyer</div>
+        {% if cleaning_rooms_count > 0 %}
+        <span class="badge bg-danger mt-1">{{ cleaning_rooms_count }}</span>
+        {% endif %}
+    </a>
+    <a href="{% url 'reservations:reservation_list_reception' %}?status=confirmed" class="quick-action-btn text-secondary">
+        <i class="fas fa-list"></i>
+        <div>Réservations Confirmées</div>
+    </a>
+</div>
+
+<!-- Alertes Spécifiques Réception -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div id="alerts-container">
+            {% if reservation_stats.today_arrivals > 0 %}
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="fas fa-calendar-day me-2"></i>
+                <strong>{{ reservation_stats.today_arrivals }} arrivée(s)</strong> prévue(s) aujourd'hui
+                <a href="{% url 'reservations:checkin_list' %}" class="alert-link ms-2">Voir les arrivées</a>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            {% if reservation_stats.today_departures > 0 %}
+            <div class="alert alert-warning alert-dismissible fade show">
+                <i class="fas fa-sign-out-alt me-2"></i>
+                <strong>{{ reservation_stats.today_departures }} départ(s)</strong> prévu(s) aujourd'hui
+                <a href="{% url 'reservations:checkout_list' %}" class="alert-link ms-2">Voir les départs</a>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+            
+            {% if urgent_pending_reservations_count > 0 %}
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>{{ urgent_pending_reservations_count }} réservation(s) urgente(s)</strong> en attente
+                <a href="{% url 'reservations:reservation_list' %}?status=pending" 
+                class="alert-link ms-2">Traiter maintenant</a>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+            
+            {% if cleaning_rooms_count > 0 %}
+            <div class="alert alert-info alert-dismissible fade show">
+                <i class="fas fa-broom me-2"></i>
+                <strong>{{ cleaning_rooms_count }} chambre(s)</strong> nécessitent un nettoyage
+                <a href="{% url 'rooms:room_list' %}?status=cleaning" 
+                class="alert-link ms-2">Voir</a>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques Principales Réception -->
+<div class="row">
+    <!-- Arrivées du Jour -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-left-success">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-success font-weight-bold">Arrivées Aujourd'hui</div>
+                        <div class="stat-number text-success">{{ reservation_stats.today_arrivals }}</div>
+                        <small class="text-muted">À accueillir</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-sign-in-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Départs du Jour -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-left-warning">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-warning font-weight-bold">Départs Aujourd'hui</div>
+                        <div class="stat-number text-warning">{{ reservation_stats.today_departures }}</div>
+                        <small class="text-muted">À libérer</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-sign-out-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Séjours en Cours -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-left-primary">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-primary font-weight-bold">Séjours en Cours</div>
+                        <div class="stat-number text-primary">{{ reservation_stats.checked_in }}</div>
+                        <small class="text-muted">Clients présents</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-bed fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chambres Disponibles -->
+    <div class="col-xl-3 col-md-6">
+        <div class="card stat-card border-left-info">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-info font-weight-bold">Chambres Disponibles</div>
+                        <div class="stat-number text-info">{{ available_rooms_count }}</div>
+                        <small class="text-muted">Sur {{ total_rooms }} total</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-door-open fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Arrivées du Jour -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card stat-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-sign-in-alt me-2"></i>Arrivées du Jour
+                    <span class="badge bg-success">{{ today_arrivals|length }}</span>
+                </h5>
+                <a href="{% url 'reservations:checkin_list' %}" class="btn btn-sm btn-outline-success">
+                    Gérer les arrivées
+                </a>
+            </div>
+            <div class="card-body">
+                {% if today_arrivals %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Client</th>
+                                <th>Chambre</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Statut</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in today_arrivals %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ reservation.client.get_full_name|default:reservation.client.username }}</div>
+                                    <small class="text-muted">{{ reservation.client.phone_number|default:"Non renseigné" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">Chambre {{ reservation.room.number }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ reservation.room.room_type.name }}</small>
+                                </td>
+                                <td>{{ reservation.check_in|date:"d/m/Y" }}</td>
+                                <td>{{ reservation.check_out|date:"d/m/Y" }}</td>
+                                <td>
+                                    {% if reservation.status == 'checked_in' %}
+                                    <span class="badge bg-success">Déjà check-in</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        {% if reservation.status != 'checked_in' %}
+                                        <a href="{% url 'reservations:checkin_reservation' reservation.id %}" 
+                                           class="btn btn-success"
+                                           data-bs-toggle="tooltip" title="Check-in">
+                                            <i class="fas fa-sign-in-alt"></i> Check-in
+                                        </a>
+                                        {% endif %}
+                                        <a href="{% url 'reservations:reservation_detail_staff' reservation.id %}" 
+                                           class="btn btn-outline-primary"
+                                           data-bs-toggle="tooltip" title="Détails">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucune arrivée prévue aujourd'hui</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Départs du Jour -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card stat-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-sign-out-alt me-2"></i>Départs du Jour
+                    <span class="badge bg-warning">{{ today_departures|length }}</span>
+                </h5>
+                <a href="{% url 'reservations:checkout_list' %}" class="btn btn-sm btn-outline-warning">
+                    Gérer les départs
+                </a>
+            </div>
+            <div class="card-body">
+                {% if today_departures %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Client</th>
+                                <th>Chambre</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Heure de départ</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in today_departures %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ reservation.client.get_full_name|default:reservation.client.username }}</div>
+                                    <small class="text-muted">{{ reservation.client.phone_number|default:"Non renseigné" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">Chambre {{ reservation.room.number }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ reservation.room.room_type.name }}</small>
+                                </td>
+                                <td>{{ reservation.check_in|date:"d/m/Y" }}</td>
+                                <td>{{ reservation.check_out|date:"d/m/Y" }}</td>
+                                <td>
+                                    <small class="text-muted">Avant 12:00</small>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'reservations:checkout_reservation' reservation.id %}" 
+                                           class="btn btn-warning"
+                                           data-bs-toggle="tooltip" title="Check-out">
+                                            <i class="fas fa-sign-out-alt"></i> Check-out
+                                        </a>
+                                        
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-bed fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucun départ prévu aujourd'hui</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Séjours en Cours -->
+<div class="row">
+    <div class="col-12">
+        <div class="card stat-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Séjours en Cours
+                    <span class="badge bg-primary">{{ current_stays|length }}</span>
+                </h5>
+                <a href="{% url 'reservations:reservation_list' %}?status=checked_in" class="btn btn-sm btn-outline-primary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                {% if current_stays %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Client</th>
+                                <th>Chambre</th>
+                                <th>Check-in</th>
+                                <th>Check-out</th>
+                                <th>Nuités restantes</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in current_stays %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ reservation.client.get_full_name|default:reservation.client.username }}</div>
+                                    <small class="text-muted">{{ reservation.client.phone_number|default:"Non renseigné" }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">Chambre {{ reservation.room.number }}</span>
+                                    <br>
+                                    <small class="text-muted">{{ reservation.room.room_type.name }}</small>
+                                </td>
+                                <td>{{ reservation.check_in|date:"d/m/Y" }}</td>
+                                <td>{{ reservation.check_out|date:"d/m/Y" }}</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ reservation.nights_remaining }} nuit{{ reservation.nights_remaining|pluralize:"s" }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <!-- Détails réception -->
+                                        <a href="{% url 'reservations:reception_reservation_detail' reservation.id %}" 
+                                        class="btn btn-outline-primary"
+                                        data-bs-toggle="tooltip" title="Détails réservation">
+                                            <i class="fas fa-clipboard-list"></i>
+                                        </a>
+                                        
+                                        <!-- Services -->
+                                        <a href="{% url 'services:request_service' %}?reservation={{ reservation.id }}" 
+                                        class="btn btn-outline-success"
+                                        data-bs-toggle="tooltip" title="Services client">
+                                            <i class="fas fa-concierge-bell"></i>
+                                        </a>
+                                        
+                                        
+                                        
+                                        <!-- Contact rapide -->
+                                        <a href="tel:{{ reservation.client.phone_number|default:'' }}" 
+                                        class="btn btn-outline-warning"
+                                        data-bs-toggle="tooltip" title="Appeler le client">
+                                            <i class="fas fa-phone"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-bed fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">Aucun séjour en cours</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser les tooltips Bootstrap
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        // Actualisation automatique toutes les 5 minutes
+        setInterval(function() {
+            window.location.reload();
+        }, 300000); // 5 minutes
+    });
+
+    function showNotification(message, type) {
+        // Simple notification pour le réceptionniste
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type} alert-dismissible fade show`;
+        alert.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.getElementById('alerts-container').prepend(alert);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+<!-- services/templates/services/restaurant/edit_menu_item.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Modifier le Plat - Restaurant{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:menu_management' %}">Menu Restaurant</a></li>
+<li class="breadcrumb-item active">Modifier Plat</li>
+{% endblock %}
+
+{% block page_title %}Modifier le Plat{% endblock %}
+{% block page_subtitle %}Modifiez les informations du plat{% endblock %}
+
+{% block content %}
+<!-- Messages d'alerte -->
+{% if messages %}
+<div class="container-fluid mb-4">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            {% if message.tags == 'success' %}
+            <i class="fas fa-check-circle me-3 fs-5"></i>
+            {% elif message.tags == 'error' %}
+            <i class="fas fa-exclamation-triangle me-3 fs-5"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-3 fs-5"></i>
+            {% endif %}
+            <div class="flex-grow-1">
+                {{ message }}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-edit text-primary me-2"></i>
+                    Modifier "{{ item.name }}"
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Informations principales</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Nom du plat</label>
+                                        <input type="text" name="name" class="form-control" 
+                                               value="{{ item.name }}" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Catégorie</label>
+                                        <select name="category" class="form-select" required>
+                                            <option value="">Sélectionnez une catégorie</option>
+                                            {% for category in categories %}
+                                            <option value="{{ category.id }}" 
+                                                    {% if item.category.id == category.id %}selected{% endif %}>
+                                                {{ category.name }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Description</label>
+                                        <textarea name="description" class="form-control" rows="4" 
+                                                  required>{{ item.description }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="fw-bold text-dark mb-3">Détails</h6>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Prix (XOF)</label>
+                                        <input type="number" name="price" class="form-control" 
+                                               value="{{ item.price }}" step="0.01" required>
+                                    </div>
+
+                                    <div class="form-check form-switch mb-3">
+                                        <input type="checkbox" name="available" class="form-check-input" 
+                                               {% if item.available %}checked{% endif %}>
+                                        <label class="form-check-label fw-semibold">Disponible</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'services:menu_management' %}" class="btn btn-light">
+                            <i class="fas fa-arrow-left me-2"></i>Retour
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Reçu de Paiement - Hôtel Sénégalais</title>
+    <style>
+        /* Styles améliorés pour un reçu professionnel */
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+        
+        body { 
+            font-family: 'DejaVu Sans', Arial, sans-serif; 
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            border: 2px solid #2c5aa0;
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+        }
+        
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            font-size: 80px;
+            color: rgba(44, 90, 160, 0.1);
+            font-weight: bold;
+            z-index: -1;
+        }
+        
+        .header { 
+            text-align: center; 
+            border-bottom: 3px double #2c5aa0; 
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .hotel-name {
+            color: #2c5aa0;
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .receipt-title {
+            color: #d4af37;
+            font-size: 20px;
+            margin: 10px 0;
+        }
+        
+        .receipt-number {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            color: #2c5aa0;
+        }
+        
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 25px 0;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2c5aa0;
+        }
+        
+        .section h4 {
+            color: #2c5aa0;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #dee2e6;
+            padding-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 140px;
+            flex-shrink: 0;
+        }
+        
+        .info-value {
+            font-weight: normal;
+            text-align: right;
+            flex: 1;
+        }
+        
+        /* Styles améliorés pour les informations de paiement */
+        .payment-reference {
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            background: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            word-break: break-all;
+        }
+        
+        .transaction-id {
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 3px;
+            word-break: break-all;
+            color: #6c757d;
+        }
+        
+        .amount-highlight {
+            background: linear-gradient(135deg, #d4edda, #c3e6cb);
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px solid #155724;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-completed { 
+            background: #28a745; 
+            color: white; 
+            box-shadow: 0 2px 4px rgba(40, 167, 69, 0.3);
+        }
+        
+        .status-pending { 
+            background: #ffc107; 
+            color: #212529; 
+            box-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+        }
+        
+        .status-failed { 
+            background: #dc3545; 
+            color: white; 
+            box-shadow: 0 2px 4px rgba(220, 53, 69, 0.3);
+        }
+        
+        .method-badge {
+            display: inline-block;
+            padding: 6px 15px;
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .payment-datetime {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        
+        .validation-success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #dee2e6;
+            text-align: center;
+            color: #6c757d;
+            font-size: 12px;
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: space-around;
+            margin: 15px 0;
+            font-size: 11px;
+        }
+        
+        .signature-area {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .signature-line {
+            border-top: 1px solid #333;
+            width: 200px;
+            text-align: center;
+            padding-top: 5px;
+            font-size: 11px;
+        }
+        
+        /* Styles d'impression */
+        @media print {
+            body { margin: 0; padding: 15px; }
+            .container { border: none; padding: 0; }
+            .watermark { display: none; }
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="watermark">HÔTEL SÉNÉGALAIS</div>
+        
+        <div class="header">
+            <div class="hotel-name">HÔTEL SÉNÉGALAIS</div>
+            <div class="receipt-title">REÇU DE PAIEMENT OFFICIEL</div>
+            <div class="receipt-number">REC-{{ payment.id }}-{{ payment.created_at|date:"Ymd" }}</div>
+        </div>
+
+        <!-- Montant principal bien visible -->
+        <div class="amount-highlight">
+            🎉 PAIEMENT RÉUSSI - {{ payment.amount }} {{ payment.currency|default:"XOF" }}
+        </div>
+
+        <div class="details-grid">
+            <!-- Informations de Paiement - Version améliorée -->
+            <div class="section">
+                <h4>💳 INFORMATIONS DE PAIEMENT</h4>
+                <div class="info-row">
+                    <span class="info-label">Référence:</span>
+                    <span class="info-value payment-reference">{{ payment.payment_id|default:"N/A" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Date & Heure:</span>
+                    <span class="info-value payment-datetime">{{ payment.created_at|date:"d/m/Y à H:i" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Méthode:</span>
+                    <span class="info-value method-badge">
+                        {{ payment.get_method_display|default:payment.method }}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Statut:</span>
+                    <span class="info-value status-badge status-{{ payment.status }}">
+                        {{ payment.get_status_display }}
+                    </span>
+                </div>
+                {% if payment.transaction_id %}
+                <div class="info-row">
+                    <span class="info-label">ID Transaction:</span>
+                    <span class="info-value transaction-id">{{ payment.transaction_id }}</span>
+                </div>
+                {% endif %}
+                {% if payment.paid_at %}
+                <div class="info-row">
+                    <span class="info-label">Validé le:</span>
+                    <span class="info-value validation-success">{{ payment.paid_at|date:"d/m/Y à H:i" }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Informations Client -->
+            <div class="section">
+                <h4>👤 INFORMATIONS CLIENT</h4>
+                <div class="info-row">
+                    <span class="info-label">Nom complet:</span>
+                    <span class="info-value">{{ payment.reservation.client.get_full_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Email:</span>
+                    <span class="info-value">{{ payment.reservation.client.email }}</span>
+                </div>
+                {% if payment.reservation.client.phone %}
+                <div class="info-row">
+                    <span class="info-label">Téléphone:</span>
+                    <span class="info-value">{{ payment.reservation.client.phone }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Détails Réservation -->
+            <div class="section" style="grid-column: 1 / -1;">
+                <h4>🏨 DÉTAILS DE LA RÉSERVATION</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <div class="info-row">
+                            <span class="info-label">N° Réservation:</span>
+                            <span class="info-value">#{{ payment.reservation.id }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Chambre:</span>
+                            <span class="info-value">
+                                {{ payment.reservation.room.number }} 
+                                ({{ payment.reservation.room.get_room_type_display }})
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="info-row">
+                            <span class="info-label">Durée du séjour:</span>
+                            <span class="info-value">{{ payment.reservation.nights_count }} nuit(s)</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Prix total:</span>
+                            <span class="info-value">{{ payment.reservation.total_price }} XOF</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-row" style="margin-top: 10px;">
+                    <span class="info-label">Période:</span>
+                    <span class="info-value">
+                        Du {{ payment.reservation.check_in|date:"d/m/Y" }} 
+                        au {{ payment.reservation.check_out|date:"d/m/Y" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations supplémentaires -->
+        <div class="section">
+            <h4>📝 INFORMATIONS SUPPLÉMENTAIRES</h4>
+            <div class="info-row">
+                <span class="info-label">Devise:</span>
+                <span class="info-value">{{ payment.currency|default:"XOF" }}</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Dernière mise à jour:</span>
+                <span class="info-value">{{ payment.updated_at|date:"d/m/Y à H:i" }}</span>
+            </div>
+        </div>
+
+        <!-- Zone de signature -->
+        <div class="signature-area">
+            <div class="signature-line">
+                Signature du Client
+            </div>
+            <div class="signature-line">
+                Cachet et Signature de l'Hôtel
+            </div>
+        </div>
+
+        <!-- Pied de page -->
+        <div class="footer">
+            <div class="contact-info">
+                <div>📍 Adresse: Dakar, Sénégal</div>
+                <div>📞 Téléphone: +221 33 800 00 00</div>
+                <div>📧 Email: contact@hotelsenegalais.sn</div>
+            </div>
+            <p><em>Ce reçu officiel atteste que le paiement a été traité avec succès.</em></p>
+            <p>Reçu généré électroniquement le {% now "d/m/Y à H:i" %} • Valide sans signature</p>
+        </div>
+    </div>
+</body>
+</html>

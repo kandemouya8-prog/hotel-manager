@@ -1,0 +1,33 @@
+<!-- services/templates/services/restaurant/client_menu.html -->
+<div class="row">
+    {% for category in categories %}
+    <div class="col-12 mb-4">
+        <h4 class="border-bottom pb-2">{{ category.name }}</h4>
+        <div class="row">
+            {% for item in category.menuitem_set.all %}
+            {% if item.is_available %}
+            <div class="col-md-6 mb-3">
+                <div class="card menu-item">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="mb-1">{{ item.name }}</h6>
+                                <p class="text-muted small mb-2">{{ item.description }}</p>
+                                <span class="text-success fw-bold">{{ item.price }} XOF</span>
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary add-to-cart" 
+                                    data-item-id="{{ item.id }}"
+                                    data-item-name="{{ item.name }}"
+                                    data-item-price="{{ item.price }}">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>

@@ -1,0 +1,170 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Types de Chambres - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-bed me-2"></i>
+            Types de Chambres
+        </h1>
+        <a href="{% url 'rooms:roomtype_create' %}" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i>Nouveau Type
+        </a>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body text-center">
+                    <h3>{{ room_types|length }}</h3>
+                    <small>Types de chambres</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-success text-white">
+                <div class="card-body text-center">
+                    <h3>{{ total_rooms }}</h3>
+                    <small>Chambres totales</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-info text-white">
+                <div class="card-body text-center">
+                    <h3>{{ available_types }}</h3>
+                    <small>Types disponibles</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body text-center">
+                    <h3>{{ popular_type.room_count }}</h3>
+                    <small>Plus populaire: {{ popular_type.name }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des types -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Liste des Types de Chambres</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for room_type in room_types %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100">
+                        {% if room_type.image %}
+                        <img src="{{ room_type.image.url }}" class="card-img-top" alt="{{ room_type.name }}" 
+                             style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                             style="height: 200px;">
+                            <i class="fas fa-bed fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ room_type.name }}</h5>
+                            <p class="card-text text-muted small">
+                                {{ room_type.description|truncatewords:20|default:"Aucune description" }}
+                            </p>
+                            
+                            <div class="mb-2">
+                                <span class="badge bg-primary">{{ room_type.price }} XOF/nuit</span>
+                                <span class="badge bg-secondary">{{ room_type.capacity }} pers.</span>
+                                {% if room_type.size %}
+                                <span class="badge bg-info">{{ room_type.size }}</span>
+                                {% endif %}
+                            </div>
+
+                            <!-- Équipements -->
+                            <div class="equipments mb-3">
+                                {% for equipment in room_type.get_equipments|slice:":3" %}
+                                <small class="text-muted">
+                                    <i class="fas fa-check text-success me-1"></i>{{ equipment }}
+                                </small><br>
+                                {% endfor %}
+                                {% if room_type.get_equipments|length > 3 %}
+                                <small class="text-muted">+{{ room_type.get_equipments|length|add:"-3" }} autres</small>
+                                {% endif %}
+                            </div>
+
+                            <!-- Statistiques -->
+                            <div class="d-flex justify-content-between small text-muted">
+                                <span>{{ room_type.room_count }} chambre(s)</span>
+                                <span>
+                                    {% if room_type.is_available %}
+                                    <span class="badge bg-success">Disponible</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Indisponible</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent">
+                            <div class="btn-group w-100">
+                                <a href="{% url 'rooms:roomtype_edit' room_type.pk %}" 
+                                   class="btn btn-outline-warning btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'rooms:roomtype_detail' room_type.pk %}" 
+                                   class="btn btn-outline-info btn-sm">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <button class="btn btn-outline-danger btn-sm" 
+                                        onclick="confirmTypeDelete('{% url 'rooms:roomtype_delete' room_type.pk %}', '{{ room_type.name }}')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center text-muted py-5">
+                    <i class="fas fa-bed fa-3x mb-3"></i>
+                    <h5>Aucun type de chambre trouvé</h5>
+                    <p>Commencez par créer votre premier type de chambre.</p>
+                    <a href="{% url 'rooms:roomtype_create' %}" class="btn btn-success">
+                        <i class="fas fa-plus me-2"></i>Créer un type
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function confirmTypeDelete(url, typeName) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer le type "${typeName}" ?`)) {
+        window.location.href = url;
+    }
+}
+</script>
+
+<style>
+.card {
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+.equipments {
+    max-height: 80px;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Réservations - Hotel Manager{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">Mes Réservations</h1>
+    
+    {% if reservations %}
+        <div class="row">
+            {% for reservation in reservations %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header bg-{% if reservation.status == 'confirmed' %}success{% elif reservation.status == 'pending' %}warning{% elif reservation.status == 'cancelled' %}danger{% else %}info{% endif %} text-white">
+                        <h5 class="card-title mb-0">Réservation #{{ reservation.id }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-subtitle mb-2 text-muted">{{ reservation.room.room_type.name }}</h6>
+                        <p class="card-text">
+                            <strong>Chambre:</strong> {{ reservation.room.number }}<br>
+                            <strong>Arrivée:</strong> {{ reservation.check_in|date:"d/m/Y" }}<br>
+                            <strong>Départ:</strong> {{ reservation.check_out|date:"d/m/Y" }}<br>
+                            <strong>Personnes:</strong> {{ reservation.number_of_guests }}<br>
+                            <strong>Statut:</strong> 
+                            <span class="badge bg-{% if reservation.status == 'confirmed' %}success{% elif reservation.status == 'pending' %}warning{% elif reservation.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                {{ reservation.get_status_display }}
+                            </span>
+                        </p>
+                        
+                        <!-- Informations de paiement -->
+                        {% with payment_info=reservation.get_payment_info %}
+                        <div class="payment-info mt-3 p-2 bg-light rounded">
+                            <small>
+                                <strong>Paiement:</strong> 
+                                <span class="badge bg-{% if payment_info.is_fully_paid %}success{% else %}warning{% endif %}">
+                                    {{ payment_info.payment_status }}
+                                </span><br>
+                                <strong>Total:</strong> {{ reservation.total_price }} XOF<br>
+                                {% if not payment_info.is_fully_paid %}
+                                <strong>Reste:</strong> {{ payment_info.remaining_amount }} XOF
+                                {% endif %}
+                            </small>
+                        </div>
+                        {% endwith %}
+
+                        {% if reservation.special_requests %}
+                        <p class="card-text mt-2">
+                            <strong>Demandes spéciales:</strong><br>
+                            <small>{{ reservation.special_requests }}</small>
+                        </p>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer">
+                        <small class="text-muted">Créée le {{ reservation.created_at|date:"d/m/Y à H:i" }}</small>
+                        <div class="mt-2">
+                            <a href="{% url 'reservations:reservation_detail' reservation.id %}" class="btn btn-primary btn-sm">
+                                Détails
+                            </a>
+                            
+                            {% if reservation.requires_payment %}
+                            <a href="{% url 'payments:payment_method' reservation.id %}" class="btn btn-warning btn-sm">
+                                <i class="fas fa-credit-card me-1"></i>Payer
+                            </a>
+                            {% endif %}
+                            
+                            {% if reservation.status == 'pending' %}
+                            <a href="{% url 'reservations:reservation_cancel' reservation.id %}" class="btn btn-danger btn-sm">
+                                Annuler
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <h4 class="alert-heading">Aucune réservation</h4>
+            <p>Vous n'avez aucune réservation pour le moment.</p>
+            <hr>
+            <a href="{% url 'rooms:room_list' %}" class="btn btn-primary">
+                Voir les chambres disponibles
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

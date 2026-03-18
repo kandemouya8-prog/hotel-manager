@@ -1,0 +1,603 @@
+<!-- services/templates/services/services_dashboard.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord Services - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Services Hôtel</li>
+{% endblock %}
+
+{% block page_title %}Tableau de Bord des Services{% endblock %}
+{% block page_subtitle %}Gestion centralisée des services hôteliers - {{ current_time|date:"d/m/Y H:i" }}{% endblock %}
+
+{% block content %}
+<!-- Alertes urgentes -->
+{% if urgent_requests_count > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <div class="flex-grow-1">
+                    <strong>Attention !</strong> Vous avez <strong>{{ urgent_requests_count }}</strong> demande(s) urgente(s) nécessitant une action immédiate.
+                </div>
+                <a href="{% url 'services:room_service' %}?priority=urgent" class="btn btn-warning btn-sm ms-3">
+                    <i class="fas fa-eye me-1"></i>Voir les urgences
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Cartes de statistiques principales -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-hover border-0 shadow-lg-hover stats-card">
+            <div class="card-body position-relative">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <span class="text-muted small fw-semibold">DEMANDES EN ATTENTE</span>
+                        <h2 class="mt-1 mb-0 fw-bold text-primary">{{ pending_requests }}</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-clock me-1"></i>À traiter
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="bg-primary bg-opacity-10 rounded-3 p-3 pulse-animation">
+                            <i class="fas fa-concierge-bell fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+                {% if pending_requests > 0 %}
+                <div class="position-absolute top-0 end-0 mt-3 me-3">
+                    <span class="badge bg-danger rounded-pill">{{ urgent_requests_count }} urgentes</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-hover border-0 shadow-lg-hover stats-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <span class="text-muted small fw-semibold">COMMANDES ACTIVES</span>
+                        <h2 class="mt-1 mb-0 fw-bold text-success">{{ active_orders }}</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-sync-alt me-1"></i>En préparation
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="bg-success bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-utensils fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+                {% if delayed_orders > 0 %}
+                <div class="position-absolute top-0 end-0 mt-3 me-3">
+                    <span class="badge bg-warning rounded-pill">{{ delayed_orders }} en retard</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-hover border-0 shadow-lg-hover stats-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <span class="text-muted small fw-semibold">TERMINÉS AUJOURD'HUI</span>
+                        <h2 class="mt-1 mb-0 fw-bold text-warning">{{ completed_today }}</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-calendar-day me-1"></i>Ce jour
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="bg-warning bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-check-circle fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="fas fa-trend-up text-success me-1"></i>
+                        {{ completion_rate }}% de taux
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card card-hover border-0 shadow-lg-hover stats-card">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <span class="text-muted small fw-semibold">PLATS DISPONIBLES</span>
+                        <h2 class="mt-1 mb-0 fw-bold text-info">{{ menu_items_count }}</h2>
+                        <div class="mt-2">
+                            <span class="badge bg-info bg-opacity-10 text-info">
+                                <i class="fas fa-list-alt me-1"></i>Menu actif
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="bg-info bg-opacity-10 rounded-3 p-3">
+                            <i class="fas fa-utensil-spoon fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <small class="text-muted">
+                        <i class="fas fa-tags text-info me-1"></i>
+                        {{ categories_count }} catégories
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal en deux colonnes -->
+<div class="row">
+    <!-- Colonne de gauche : Activités récentes -->
+    <div class="col-lg-8">
+        <div class="row">
+            <!-- Dernières demandes de service -->
+            <div class="col-12 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="m-0 fw-bold text-dark">
+                            <i class="fas fa-clock text-primary me-2"></i>Dernières Demandes
+                            {% if recent_requests %}<span class="badge bg-primary ms-2">{{ recent_requests.count }}</span>{% endif %}
+                        </h5>
+                        <div>
+                            <a href="{% url 'services:room_service' %}" class="btn btn-sm btn-light border me-2">
+                                <i class="fas fa-list me-1"></i>Tout voir
+                            </a>
+                            <a href="{% url 'services:add_room_service' %}" class="btn btn-sm btn-primary">
+                                <i class="fas fa-plus me-1"></i>Nouvelle
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for request in recent_requests %}
+                            <div class="list-group-item border-0 py-3 request-item {% if request.priority == 'high' %}border-start border-3 border-warning{% endif %}">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-{{ request.get_priority_display|lower }} bg-opacity-10 rounded-2 p-2">
+                                            <i class="fas fa-{{ request.service_type.icon }} text-{{ request.get_priority_display|lower }} fa-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <div>
+                                                <h6 class="mb-0 fw-semibold text-dark">Chambre {{ request.room_number }}</h6>
+                                                <small class="text-muted">{{ request.service_type.name }} • {{ request.guest_name }}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="badge bg-{% if request.status == 'pending' %}warning{% elif request.status == 'completed' %}success{% else %}info{% endif %} mb-1">
+                                                    {{ request.get_status_display }}
+                                                </span>
+                                                {% if request.priority == 'high' %}
+                                                <span class="badge bg-danger d-block">Urgent</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <p class="text-muted small mb-2">{{ request.description|truncatewords:12|default:"Aucune description" }}</p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>{{ request.created_at|timesince }}
+                                            </small>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'services:update_request_status' request.id %}" class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                {% if request.status == 'pending' %}
+                                                <form method="post" action="{% url 'services:update_request_status' request.id %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <input type="hidden" name="status" value="in_progress">
+                                                    <button type="submit" class="btn btn-outline-success btn-sm" title="Commencer">
+                                                        <i class="fas fa-play"></i>
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                                <p class="mb-2">Aucune demande récente</p>
+                                <a href="{% url 'services:add_room_service' %}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Créer une demande
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Commandes récentes -->
+            <div class="col-12">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                        <h5 class="m-0 fw-bold text-dark">
+                            <i class="fas fa-utensils text-success me-2"></i>Commandes Récentes
+                            {% if recent_orders %}<span class="badge bg-success ms-2">{{ recent_orders.count }}</span>{% endif %}
+                        </h5>
+                        <div>
+                            <a href="{% url 'services:restaurant_orders' %}" class="btn btn-sm btn-light border me-2">
+                                <i class="fas fa-list me-1"></i>Tout voir
+                            </a>
+                            <a href="{% url 'services:add_restaurant_order' %}" class="btn btn-sm btn-success">
+                                <i class="fas fa-plus me-1"></i>Nouvelle
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            {% for order in recent_orders %}
+                            <div class="list-group-item border-0 py-3 order-item">
+                                <div class="d-flex align-items-start">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2">
+                                            <i class="fas fa-receipt fa-lg"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <div class="d-flex justify-content-between align-items-start mb-1">
+                                            <div>
+                                                <h6 class="mb-0 fw-semibold text-dark">#{{ order.order_number }}</h6>
+                                                <small class="text-muted">Chambre {{ order.room_number }} • {{ order.guest_name }}</small>
+                                            </div>
+                                            <div class="text-end">
+                                                <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %} mb-1">
+                                                    {{ order.get_status_display }}
+                                                </span>
+                                                {% if order.is_delayed %}
+                                                <span class="badge bg-danger d-block">En retard</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <small class="text-muted">
+                                                <i class="fas fa-list me-1"></i>{{ order.order_items.count }} article(s)
+                                            </small>
+                                            <strong class="text-success">{{ order.total_amount }} XOF</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <small class="text-muted">
+                                                <i class="fas fa-clock me-1"></i>{{ order.created_at|timesince }}
+                                            </small>
+                                            <div class="btn-group btn-group-sm">
+                                                <a href="{% url 'services:order_detail' order.id %}" class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{% url 'services:update_order_status' order.id %}" class="btn btn-outline-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center text-muted py-5">
+                                <i class="fas fa-utensils fa-3x mb-3 opacity-25"></i>
+                                <p class="mb-2">Aucune commande récente</p>
+                                <a href="{% url 'services:add_restaurant_order' %}" class="btn btn-success btn-sm">
+                                    <i class="fas fa-plus me-1"></i>Créer une commande
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Colonne de droite : Actions rapides et statuts -->
+    <div class="col-lg-4">
+        <!-- Actions rapides -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-bolt text-warning me-2"></i>Actions Rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'services:room_service' %}" class="btn btn-action btn-light border-0 w-100 h-100 text-start p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 me-3">
+                                        <i class="fas fa-concierge-bell"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold text-dark">Services Chambre</div>
+                                    <small class="text-muted">Demandes</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'services:restaurant_orders' %}" class="btn btn-action btn-light border-0 w-100 h-100 text-start p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-success bg-opacity-10 text-success rounded-2 p-2 me-3">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold text-dark">Commandes</div>
+                                    <small class="text-muted">Restaurant</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'services:menu_management' %}" class="btn btn-action btn-light border-0 w-100 h-100 text-start p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-info bg-opacity-10 text-info rounded-2 p-2 me-3">
+                                        <i class="fas fa-utensil-spoon"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold text-dark">Menu</div>
+                                    <small class="text-muted">Gestion</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'services:maintenance' %}" class="btn btn-action btn-light border-0 w-100 h-100 text-start p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <div class="bg-warning bg-opacity-10 text-warning rounded-2 p-2 me-3">
+                                        <i class="fas fa-tools"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="fw-semibold text-dark">Maintenance</div>
+                                    <small class="text-muted">Réparations</small>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-chart-bar text-info me-2"></i>Aperçu du Jour
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center g-3">
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-primary fw-bold fs-4">{{ today_requests }}</div>
+                            <small class="text-muted">Demandes</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-success fw-bold fs-4">{{ today_orders }}</div>
+                            <small class="text-muted">Commandes</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-warning fw-bold fs-4">{{ today_revenue }}k</div>
+                            <small class="text-muted">Revenus (k XOF)</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <div class="text-info fw-bold fs-4">{{ avg_response_time }}min</div>
+                            <small class="text-muted">Temps moyen</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Section configuration en bas -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-cogs text-secondary me-2"></i>Configuration des Services
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{% url 'services:menu_management' %}" class="card config-card h-100 text-decoration-none border-0 shadow-sm-hover">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-success bg-opacity-10 text-success rounded-3 p-3">
+                                            <i class="fas fa-utensils fa-2x"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fw-bold text-dark mb-1">Menu Restaurant</h6>
+                                        <p class="text-muted small mb-0">Gérer les plats et catégories</p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-chevron-right text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'services:service_categories' %}" class="card config-card h-100 text-decoration-none border-0 shadow-sm-hover">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3">
+                                            <i class="fas fa-list fa-2x"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fw-bold text-dark mb-1">Types de Services</h6>
+                                        <p class="text-muted small mb-0">Configurer les services</p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-chevron-right text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'services:staff_management' %}" class="card config-card h-100 text-decoration-none border-0 shadow-sm-hover">
+                            <div class="card-body p-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-info bg-opacity-10 text-info rounded-3 p-3">
+                                            <i class="fas fa-users fa-2x"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="fw-bold text-dark mb-1">Équipe Services</h6>
+                                        <p class="text-muted small mb-0">Assigner le personnel</p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-chevron-right text-muted"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card-hover {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.08) !important;
+}
+
+.stats-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stats-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--bs-primary), transparent);
+}
+
+.stats-card:nth-child(2)::before { background: linear-gradient(90deg, var(--bs-success), transparent); }
+.stats-card:nth-child(3)::before { background: linear-gradient(90deg, var(--bs-warning), transparent); }
+.stats-card:nth-child(4)::before { background: linear-gradient(90deg, var(--bs-info), transparent); }
+
+.pulse-animation {
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.shadow-sm-hover {
+    transition: all 0.3s ease;
+}
+
+.shadow-sm-hover:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
+    transform: translateY(-2px);
+}
+
+.btn-action {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05) !important;
+}
+
+.btn-action:hover {
+    border-color: var(--bs-primary) !important;
+    background-color: rgba(var(--bs-primary-rgb), 0.05) !important;
+    transform: translateY(-1px);
+}
+
+.request-item:hover, .order-item:hover {
+    background-color: rgba(0,0,0,0.02);
+    transform: translateX(2px);
+    transition: all 0.2s ease;
+}
+
+.config-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+.config-card:hover {
+    border-color: var(--bs-primary);
+    transform: translateY(-2px);
+}
+
+.icon-shape {
+    transition: all 0.3s ease;
+}
+
+.config-card:hover .icon-shape {
+    transform: scale(1.1);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .stats-card .d-flex {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .stats-card .flex-shrink-0 {
+        margin-top: 1rem;
+    }
+}
+</style>
+{% endblock %}

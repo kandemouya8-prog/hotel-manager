@@ -1,0 +1,232 @@
+{% extends 'hotel_admin/base.html' %}
+
+{% block title %}Tableau de Bord - Admin Hôtel{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Alertes système -->
+    <div class="col-12 mb-4">
+        {% if alerts %}
+        <div class="row">
+            {% for alert in alerts %}
+            <div class="col-md-4 mb-3">
+                <div class="alert alert-{{ alert.type }} alert-card d-flex align-items-center">
+                    <i class="fas {{ alert.icon }} fa-2x me-3"></i>
+                    <div>
+                        <strong>{{ alert.message }}</strong>
+                        {% if alert.link %}
+                        <br><a href="{{ alert.link }}" class="alert-link">Voir détails</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Chambres Total
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_rooms }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-bed fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Chambres Disponibles
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.available_rooms }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-door-open fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Chambres Occupées
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.occupied_rooms }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-user-friends fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stat-card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Revenu du Mois
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ monthly_revenue }} XOF</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Réservations du jour -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-calendar-day me-2"></i>Réservations du Jour
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <div class="h4 text-success">{{ today_reservations.checkins }}</div>
+                            <small>Check-ins</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <div class="h4 text-info">{{ today_reservations.checkouts }}</div>
+                            <small>Check-outs</small>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="border rounded p-3">
+                            <div class="h4 text-warning">{{ today_reservations.pending }}</div>
+                            <small>En Attente</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Actions Rapides
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6 mb-2">
+                        <a href="{% url 'hotel_admin:reservation_management' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Nouvelle Réservation
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{% url 'hotel_admin:room_management' %}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-bed me-2"></i>Gérer Chambres
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{% url 'hotel_admin:guest_management' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-users me-2"></i>Clients
+                        </a>
+                    </div>
+                    <div class="col-6 mb-2">
+                        <a href="{% url 'hotel_admin:analytics_reports' %}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-chart-bar me-2"></i>Rapports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Prochaines réservations -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-calendar-alt me-2"></i>Prochaines Réservations
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if upcoming_reservations %}
+                <div class="list-group list-group-flush">
+                    {% for reservation in upcoming_reservations %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>#{{ reservation.id }}</strong> - Ch. {{ reservation.room.room_number }}
+                            <br>
+                            <small class="text-muted">{{ reservation.guest.get_full_name }} - {{ reservation.check_in }}</small>
+                        </div>
+                        <span class="badge bg-primary rounded-pill">{{ reservation.get_status_display }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Aucune réservation à venir</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Activités récentes -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-history me-2"></i>Activités Récentes
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if recent_activities %}
+                <div class="timeline">
+                    {% for activity in recent_activities %}
+                    <div class="d-flex mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fas {{ activity.icon }} text-{{ activity.color }}"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <p class="mb-1">{{ activity.message }}</p>
+                            <small class="text-muted">{{ activity.time|timesince }} ago</small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center">Aucune activité récente</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

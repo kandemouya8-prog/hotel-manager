@@ -1,0 +1,263 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Analytics des Offres - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'offers:dashboard_offer_list' %}">Offres Spéciales</a></li>
+<li class="breadcrumb-item active">Analytics</li>
+{% endblock %}
+
+{% block page_title %}<i class="fas fa-chart-bar me-2"></i>Analytics des Offres{% endblock %}
+
+{% block page_subtitle %}Statistiques et performances des offres promotionnelles{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Cartes de statistiques -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-primary border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-primary">Total Offres</h6>
+                            <h3 class="fw-bold">{{ stats.total_offers }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-tags fa-2x text-primary opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-success border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-success">Offres Actives</h6>
+                            <h3 class="fw-bold">{{ stats.active_offers }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-bolt fa-2x text-success opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-info border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-info">Réservations</h6>
+                            <h3 class="fw-bold">{{ stats.total_reservations }}</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-calendar-check fa-2x text-info opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-start border-warning border-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-warning">Revenus</h6>
+                            <h3 class="fw-bold">{{ stats.total_revenue }} XOF</h3>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-euro-sign fa-2x text-warning opacity-25"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Offres populaires -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-fire me-2"></i>
+                        Offres les plus populaires
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if popular_offers %}
+                    <div class="list-group list-group-flush">
+                        {% for offer in popular_offers %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ offer.title }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    {{ offer.get_offer_type_display }} - 
+                                    {{ offer.get_discount_value_display_xof }}
+                                </small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">
+                                {{ offer.reservation_count }} réservations
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">
+                        <i class="fas fa-chart-bar fa-2x mb-3"></i><br>
+                        Aucune donnée disponible
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Réservations récentes -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Réservations récentes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_reservations %}
+                    <div class="list-group list-group-flush">
+                        {% for reservation in recent_reservations %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>{{ reservation.offer.title }}</strong>
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ reservation.client.get_full_name|default:reservation.client.username }} •
+                                        {{ reservation.check_in|date:"d/m/Y" }} - {{ reservation.check_out|date:"d/m/Y" }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-{% if reservation.status == 'confirmed' %}success{% elif reservation.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                    {{ reservation.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="mt-2 text-end">
+                                <small class="text-muted">
+                                    {{ reservation.get_final_price_display_xof }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">
+                        <i class="fas fa-calendar-times fa-2x mb-3"></i><br>
+                        Aucune réservation récente
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques par type d'offre -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Performance par type d'offre
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if offer_type_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Type d'offre</th>
+                                    <th>Nombre d'offres</th>
+                                    <th>Offres actives</th>
+                                    <th>Réservations</th>
+                                    <th>Revenus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in offer_type_stats %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ stat.offer_type|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ stat.count }}</td>
+                                    <td>{{ stat.active_count }}</td>
+                                    <td>{{ stat.total_reservations }}</td>
+                                    <td class="fw-bold text-success">
+                                        {{ stat.total_revenue|default:0 }} XOF
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">
+                        <i class="fas fa-chart-pie fa-2x mb-3"></i><br>
+                        Aucune statistique disponible
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Évolution des réservations -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Évolution des réservations (30 derniers jours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if daily_reservations %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Nombre de réservations</th>
+                                    <th>Revenus</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in daily_reservations %}
+                                <tr>
+                                    <td>{{ day.day|date:"d/m/Y" }}</td>
+                                    <td>{{ day.count }}</td>
+                                    <td class="text-success">{{ day.revenue|default:0 }} XOF</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">
+                        <i class="fas fa-chart-line fa-2x mb-3"></i><br>
+                        Aucune donnée d'évolution disponible
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

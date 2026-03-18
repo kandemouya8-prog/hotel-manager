@@ -1,0 +1,407 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Réservations - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h1 class="display-5 fw-bold text-primary mb-3">Mes Réservations</h1>
+            <p class="lead text-muted">Consultez l'historique de vos réservations d'offres spéciales</p>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="row mb-4">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="fas 
+                    {% if message.tags == 'success' %}fa-check-circle
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}fa-exclamation-circle
+                    {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                    {% else %}fa-info-circle{% endif %}
+                    me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Statistiques client -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-primary text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-calendar-check fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ client_stats.total_reservations }}</h3>
+                    <p class="card-text mb-0">Réservations totales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-success text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-piggy-bank fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ client_stats.total_savings|floatformat:0 }} XOF</h3>
+                    <p class="card-text mb-0">Économies totales</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-info text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-clock fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ client_stats.upcoming_reservations }}</h3>
+                    <p class="card-text mb-0">Réservations à venir</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-0"><i class="fas fa-filter me-2 text-primary"></i>Filtrer par statut</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <form method="get" class="d-flex">
+                                <select name="status" class="form-select me-2" onchange="this.form.submit()">
+                                    <option value="">Tous les statuts</option>
+                                    {% for status_value, status_label in status_choices %}
+                                    <option value="{{ status_value }}" {% if status_filter == status_value %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if status_filter %}
+                                <a href="{% url 'offers:client_reservation_list' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des réservations -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="card-title mb-0 text-primary">
+                        <i class="fas fa-history me-2"></i>
+                        Historique des réservations
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if reservations %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Offre</th>
+                                    <th>Dates & Durée</th>
+                                    <th>Voyageurs</th>
+                                    <th>Prix</th>
+                                    <th>Économie</th>
+                                    <th>Statut</th>
+                                    <th>Date réservation</th>
+                                    <th class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in reservations %}
+                                <tr class="{% if reservation.status == 'cancelled' %}table-secondary{% endif %}">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            {% if reservation.offer.image %}
+                                            <img src="{{ reservation.offer.image.url }}" alt="{{ reservation.offer.title }}" 
+                                                 class="rounded me-3" style="width: 50px; height: 50px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-3" 
+                                                 style="width: 50px; height: 50px;">
+                                                <i class="fas fa-tag text-muted"></i>
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <strong class="d-block">{{ reservation.offer.title }}</strong>
+                                                <small class="text-muted">
+                                                    <span class="badge bg-{% if reservation.offer.offer_type == 'early_booking' %}info{% elif reservation.offer.offer_type == 'last_minute' %}warning{% elif reservation.offer.offer_type == 'seasonal' %}success{% else %}primary{% endif %}">
+                                                        {{ reservation.offer.get_offer_type_display }}
+                                                    </span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <small class="text-nowrap">
+                                                <i class="fas fa-calendar-day text-primary me-1"></i>
+                                                {{ reservation.check_in|date:"d/m/Y" }}
+                                            </small>
+                                            <small class="text-nowrap">
+                                                <i class="fas fa-calendar-day text-success me-1"></i>
+                                                {{ reservation.check_out|date:"d/m/Y" }}
+                                            </small>
+                                            <span class="badge bg-secondary mt-1">
+                                                <i class="fas fa-moon me-1"></i>{{ reservation.nights }} nuit{{ reservation.nights|pluralize }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="fas fa-users me-1"></i>{{ reservation.number_of_guests }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="text-end">
+                                            <strong class="text-success d-block">{{ reservation.get_final_price_display_xof }}</strong>
+                                            <small class="text-muted text-decoration-line-through">
+                                                {{ reservation.get_total_price_display_xof }}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="text-danger fw-bold">
+                                            <i class="fas fa-arrow-down me-1"></i>{{ reservation.get_discount_amount_display_xof }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if reservation.status == 'confirmed' %}success{% elif reservation.status == 'pending' %}warning{% elif reservation.status == 'cancelled' %}danger{% else %}secondary{% endif %} py-2 px-3">
+                                            <i class="fas 
+                                                {% if reservation.status == 'confirmed' %}fa-check-circle
+                                                {% elif reservation.status == 'pending' %}fa-clock
+                                                {% elif reservation.status == 'cancelled' %}fa-times-circle
+                                                {% else %}fa-info-circle{% endif %} me-1"></i>
+                                            {{ reservation.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="text-nowrap">
+                                            <small class="d-block">{{ reservation.created_at|date:"d/m/Y" }}</small>
+                                            <small class="text-muted">{{ reservation.created_at|date:"H:i" }}</small>
+                                        </div>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                                <i class="fas fa-cog me-1"></i>Actions
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                <li>
+                                                    <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#reservationModal{{ reservation.id }}">
+                                                        <i class="fas fa-eye me-2"></i>Voir les détails
+                                                    </a>
+                                                </li>
+                                                {% if reservation.can_be_cancelled %}
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li>
+                                                    <form method="post" action="{% url 'offers:client_reservation_cancel' reservation.pk %}" class="d-inline">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
+                                                            <i class="fas fa-times me-2"></i>Annuler la réservation
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                                {% endif %}
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <!-- Modal Détails -->
+                                <div class="modal fade" id="reservationModal{{ reservation.id }}" tabindex="-1">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header bg-primary text-white">
+                                                <h5 class="modal-title">
+                                                    <i class="fas fa-receipt me-2"></i>
+                                                    Détails de la réservation #{{ reservation.reservation_code }}
+                                                </h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-4">
+                                                        <h6 class="text-primary border-bottom pb-2">
+                                                            <i class="fas fa-tag me-2"></i>Informations de l'offre
+                                                        </h6>
+                                                        <div class="d-flex align-items-start mb-3">
+                                                            {% if reservation.offer.image %}
+                                                            <img src="{{ reservation.offer.image.url }}" alt="{{ reservation.offer.title }}" 
+                                                                 class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                                                            {% endif %}
+                                                            <div>
+                                                                <h6 class="fw-bold mb-1">{{ reservation.offer.title }}</h6>
+                                                                <p class="text-muted small mb-2">{{ reservation.offer.description|truncatewords:30 }}</p>
+                                                                <div>
+                                                                    <span class="badge bg-primary me-2">{{ reservation.offer.get_offer_type_display }}</span>
+                                                                    <span class="badge bg-danger">
+                                                                        -{{ reservation.offer.get_discount_value_display_xof }}
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6 mb-4">
+                                                        <h6 class="text-primary border-bottom pb-2">
+                                                            <i class="fas fa-calendar-alt me-2"></i>Détails du séjour
+                                                        </h6>
+                                                        <div class="row">
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Arrivée</small>
+                                                                <div class="fw-bold text-success">{{ reservation.check_in|date:"d/m/Y" }}</div>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Départ</small>
+                                                                <div class="fw-bold text-danger">{{ reservation.check_out|date:"d/m/Y" }}</div>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row mt-2">
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Durée</small>
+                                                                <div class="fw-bold">{{ reservation.nights }} nuit{{ reservation.nights|pluralize }}</div>
+                                                            </div>
+                                                            <div class="col-6">
+                                                                <small class="text-muted">Voyageurs</small>
+                                                                <div class="fw-bold">{{ reservation.number_of_guests }} personne{{ reservation.number_of_guests|pluralize }}</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                <div class="row">
+                                                    <div class="col-md-6 mb-4">
+                                                        <h6 class="text-primary border-bottom pb-2">
+                                                            <i class="fas fa-user me-2"></i>Informations client
+                                                        </h6>
+                                                        <div class="row">
+                                                            <div class="col-12 mb-2">
+                                                                <small class="text-muted">Nom complet</small>
+                                                                <div class="fw-bold">{{ reservation.guest_name }}</div>
+                                                            </div>
+                                                            <div class="col-12 mb-2">
+                                                                <small class="text-muted">Email</small>
+                                                                <div class="fw-bold">{{ reservation.guest_email }}</div>
+                                                            </div>
+                                                            {% if reservation.guest_phone %}
+                                                            <div class="col-12">
+                                                                <small class="text-muted">Téléphone</small>
+                                                                <div class="fw-bold">{{ reservation.guest_phone }}</div>
+                                                            </div>
+                                                            {% endif %}
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6 mb-4">
+                                                        <h6 class="text-primary border-bottom pb-2">
+                                                            <i class="fas fa-receipt me-2"></i>Détails financiers
+                                                        </h6>
+                                                        <div class="table-responsive">
+                                                            <table class="table table-sm table-borderless">
+                                                                <tr>
+                                                                    <td>Prix total:</td>
+                                                                    <td class="text-end fw-bold">{{ reservation.get_total_price_display_xof }}</td>
+                                                                </tr>
+                                                                <tr>
+                                                                    <td>Réduction:</td>
+                                                                    <td class="text-end text-danger fw-bold">-{{ reservation.get_discount_amount_display_xof }}</td>
+                                                                </tr>
+                                                                <tr class="border-top">
+                                                                    <td class="pt-2"><strong>Prix final:</strong></td>
+                                                                    <td class="text-end pt-2"><strong class="text-success fs-5">{{ reservation.get_final_price_display_xof }}</strong></td>
+                                                                </tr>
+                                                            </table>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                
+                                                {% if reservation.special_requests %}
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <h6 class="text-primary border-bottom pb-2">
+                                                            <i class="fas fa-comments me-2"></i>Demandes spéciales
+                                                        </h6>
+                                                        <div class="bg-light rounded p-3">
+                                                            <p class="mb-0 text-muted">{{ reservation.special_requests }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                {% endif %}
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                                    <i class="fas fa-times me-2"></i>Fermer
+                                                </button>
+                                                {% if reservation.can_be_cancelled %}
+                                                <form method="post" action="{% url 'offers:client_reservation_cancel' reservation.pk %}" class="d-inline">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir annuler cette réservation ?')">
+                                                        <i class="fas fa-times me-2"></i>Annuler la réservation
+                                                    </button>
+                                                </form>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-4x text-muted mb-4"></i>
+                        <h4 class="text-muted mb-3">Aucune réservation trouvée</h4>
+                        <p class="text-muted mb-4">Vous n'avez pas encore réservé d'offres spéciales.</p>
+                        <a href="{% url 'offers:client_offer_list' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-tags me-2"></i>Découvrir les offres disponibles
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%);
+}
+.card {
+    border-radius: 0.75rem;
+}
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+}
+</style>
+{% endblock %}

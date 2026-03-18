@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement Carte Bancaire - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Paiement Carte Bancaire
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Informations de paiement -->
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">Détails du paiement</h6>
+                        <p class="mb-1"><strong>Montant:</strong> {{ payment.amount }} XOF</p>
+                        <p class="mb-0"><strong>Réservation:</strong> #{{ payment.reservation.id }}</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Numéro de carte</label>
+                            <input type="text" class="form-control" placeholder="1234 5678 9012 3456" 
+                                   pattern="[0-9]{16}" required maxlength="16">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Date d'expiration</label>
+                                <input type="text" class="form-control" placeholder="MM/AA" 
+                                       pattern="(0[1-9]|1[0-2])\/[0-9]{2}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">CVV</label>
+                                <input type="text" class="form-control" placeholder="123" 
+                                       pattern="[0-9]{3}" required maxlength="3">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Titulaire de la carte</label>
+                            <input type="text" class="form-control" placeholder="NOM PRÉNOM" required>
+                        </div>
+
+                        <div class="security-note alert alert-warning">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-shield-alt me-1"></i>Sécurité
+                            </h6>
+                            <p class="mb-0 small">
+                                Vos informations de paiement sont cryptées et sécurisées.
+                                Nous ne stockons jamais les données de votre carte.
+                            </p>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-info btn-lg">
+                                <i class="fas fa-check me-2"></i>Payer {{ payment.amount }} XOF
+                            </button>
+                            <a href="{% url 'payments:payment_method' payment.reservation.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Changer de méthode
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-info { background-color: #17a2b8 !important; }
+.btn-info { 
+    background-color: #17a2b8; 
+    border-color: #17a2b8;
+    color: white;
+}
+.btn-info:hover {
+    background-color: #138496;
+    border-color: #138496;
+    color: white;
+}
+</style>
+{% endblock %}

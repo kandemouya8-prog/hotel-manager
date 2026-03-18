@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Chambres Disponibles - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Messages d'alerte -->
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Filtres -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>Recherche
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get" class="room-filter-form">
+                        {{ form.as_p }}
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary mt-3">
+                                <i class="fas fa-search me-2"></i>Rechercher
+                            </button>
+                            <a href="{% url 'rooms:room_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-refresh me-2"></i>Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <hr>
+                    
+                    <h6 class="text-primary">Filtres avancés</h6>
+                    {% for field in filter.form %}
+                        {% if field.field.widget.input_type == 'checkbox' %}
+                        <div class="form-check">
+                            {{ field }}
+                            <label class="form-check-label" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des chambres -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 text-primary">
+                    <i class="fas fa-bed me-2"></i>Nos Chambres
+                    {% if search_performed %}
+                    <small class="text-muted fs-6">
+                        du {{ check_in }} au {{ check_out }}
+                    </small>
+                    {% endif %}
+                </h1>
+                <span class="badge bg-primary">{{ rooms.count }} chambre(s) disponible(s)</span>
+            </div>
+
+            {% if rooms %}
+            <div class="row">
+                {% for room in rooms %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 room-card">
+                        {% if room.get_main_image %}
+                        <img src="{{ room.get_main_image.url }}" class="card-img-top room-image" 
+                             alt="Chambre {{ room.number }}" style="height: 200px; object-fit: cover;">
+                        {% else %}
+                        <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                             style="height: 200px;">
+                            <i class="fas fa-bed fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title text-primary">Chambre {{ room.number }}</h5>
+                            <h6 class="text-success">{{ room.room_type.name }}</h6>
+                            
+                            <div class="room-features mb-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-user me-1"></i>{{ room.room_type.capacity }} personne(s)
+                                    {% if room.room_type.has_ac %}
+                                    <span class="badge bg-info ms-2">Climatisation</span>
+                                    {% endif %}
+                                    {% if room.room_type.ocean_view %}
+                                    <span class="badge bg-warning ms-2">Vue mer</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            
+                            <div class="room-price mb-3">
+                                <h4 class="text-success">{{ room.room_type.price }} XOF</h4>
+                                <small class="text-muted">par nuit</small>
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer bg-transparent">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'rooms:room_detail' room.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-eye me-1"></i>Voir détails
+                                </a>
+                                
+                                {% if search_performed %}
+                                {% if user.is_authenticated and user.user_type == 'client' %}
+                                <a href="{% url 'reservations:reservation_create' room.pk %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ request.GET.guests|default:'2' }}" 
+                                   class="btn btn-primary btn-sm">
+                                    <i class="fas fa-calendar-check me-1"></i>Réserver
+                                </a>
+                                {% elif not user.is_authenticated %}
+                                <a href="{% url 'accounts:login' %}?next={% url 'reservations:reservation_create' room.pk %}?check_in={{ check_in }}&check_out={{ check_out }}&guests={{ request.GET.guests|default:'2' }}" 
+                                   class="btn btn-warning btn-sm">
+                                    <i class="fas fa-sign-in-alt me-1"></i>Se connecter
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-bed fa-5x text-muted mb-3"></i>
+                <h4 class="text-muted">Aucune chambre disponible</h4>
+                <p class="text-muted">
+                    {% if search_performed %}
+                    Aucune chambre ne correspond à vos critères de recherche.
+                    {% else %}
+                    Aucune chambre n'est actuellement disponible.
+                    {% endif %}
+                </p>
+                <a href="{% url 'rooms:room_list' %}" class="btn btn-primary">
+                    <i class="fas fa-refresh me-2"></i>Réinitialiser la recherche
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum dates
+    const today = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    
+    const checkInInput = document.querySelector('input[name="check_in"]');
+    const checkOutInput = document.querySelector('input[name="check_out"]');
+    
+    if (checkInInput) {
+        checkInInput.min = today;
+        checkOutInput.min = tomorrowStr;
+        
+        checkInInput.addEventListener('change', function() {
+            if (this.value) {
+                const nextDay = new Date(this.value);
+                nextDay.setDate(nextDay.getDate() + 1);
+                checkOutInput.min = nextDay.toISOString().split('T')[0];
+                
+                if (checkOutInput.value && new Date(checkOutInput.value) < nextDay) {
+                    checkOutInput.value = '';
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

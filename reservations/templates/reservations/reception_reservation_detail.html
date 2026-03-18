@@ -1,0 +1,412 @@
+{% extends 'accounts/reception_base.html' %}
+{% load static %}
+
+{% block title %}Réservation #{{ reservation.id }} - Réception{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:reception_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reservations:reservation_list' %}">Réservations</a></li>
+<li class="breadcrumb-item active">#{{ reservation.id }}</li>
+{% endblock %}
+
+{% block page_title %}Détails de la Réservation #{{ reservation.id }}{% endblock %}
+
+{% block page_subtitle %}Consultez et gérez les détails de cette réservation{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Carte principale des informations -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-info-circle me-2"></i>Informations de la Réservation
+                </h5>
+                <span class="badge 
+                    {% if reservation.status == 'pending' %}bg-warning text-dark
+                    {% elif reservation.status == 'confirmed' %}bg-success
+                    {% elif reservation.status == 'checked_in' %}bg-info
+                    {% elif reservation.status == 'checked_out' %}bg-secondary
+                    {% else %}bg-danger{% endif %} 
+                    rounded-pill px-3 py-2">
+                    <i class="fas fa-{% if reservation.status == 'confirmed' %}check-circle{% elif reservation.status == 'pending' %}clock{% elif reservation.status == 'checked_in' %}bed{% elif reservation.status == 'checked_out' %}door-closed{% else %}times-circle{% endif %} me-1"></i>
+                    {{ reservation.get_status_display }}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="info-section">
+                            <h6 class="text-primary mb-3 border-bottom pb-2">
+                                <i class="fas fa-user me-2"></i>Informations Client
+                            </h6>
+                            <div class="client-info">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">{{ reservation.client.get_full_name|default:reservation.client.username }}</strong>
+                                        <small class="text-muted">Client</small>
+                                    </div>
+                                </div>
+                                <div class="ms-5">
+                                    <p class="mb-2">
+                                        <i class="fas fa-phone text-muted me-2"></i>
+                                        <strong>{{ reservation.client.phone_number|default:"Non renseigné" }}</strong>
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="fas fa-envelope text-muted me-2"></i>
+                                        <strong>{{ reservation.client.email }}</strong>
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-id-card text-muted me-2"></i>
+                                        <strong>Pièce d'identité:</strong> 
+                                        {{ reservation.client.id_number|default:"Non renseignée" }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="info-section">
+                            <h6 class="text-primary mb-3 border-bottom pb-2">
+                                <i class="fas fa-bed me-2"></i>Détails du Séjour
+                            </h6>
+                            <div class="stay-info">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <i class="fas fa-bed"></i>
+                                    </div>
+                                    <div>
+                                        <strong class="d-block">Chambre {{ reservation.room.number }}</strong>
+                                        <small class="text-muted">{{ reservation.room.room_type.name }}</small>
+                                    </div>
+                                </div>
+                                <div class="ms-5">
+                                    <p class="mb-2">
+                                        <i class="fas fa-calendar-check text-muted me-2"></i>
+                                        <strong>Arrivée:</strong> {{ reservation.check_in|date:"d/m/Y" }}
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="fas fa-calendar-times text-muted me-2"></i>
+                                        <strong>Départ:</strong> {{ reservation.check_out|date:"d/m/Y" }}
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="fas fa-moon text-muted me-2"></i>
+                                        <strong>Nuits:</strong> {{ reservation.nights_count }}
+                                    </p>
+                                    <p class="mb-2">
+                                        <i class="fas fa-users text-muted me-2"></i>
+                                        <strong>Personnes:</strong> {{ reservation.number_of_guests }}
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="fas fa-money-bill-wave text-muted me-2"></i>
+                                        <strong>Prix total:</strong> 
+                                        <span class="text-success fw-bold">{{ reservation.total_amount }} XOF</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if reservation.special_requests %}
+                <div class="mt-4 pt-3 border-top">
+                    <h6 class="text-primary mb-3">
+                        <i class="fas fa-star me-2"></i>Demandes Spéciales
+                    </h6>
+                    <div class="alert alert-light border">
+                        <div class="d-flex">
+                            <i class="fas fa-quote-left text-muted me-3 mt-1"></i>
+                            <div class="flex-grow-1">
+                                {{ reservation.special_requests|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Historique et Timeline -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-history me-2"></i>Historique de la Réservation
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="d-block">Création de la réservation</strong>
+                                    <small class="text-muted">{{ reservation.created_at|date:"d/m/Y à H:i" }}</small>
+                                </div>
+                                <span class="badge bg-primary">Initial</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="d-block">Dernière modification</strong>
+                                    <small class="text-muted">{{ reservation.updated_at|date:"d/m/Y à H:i" }}</small>
+                                </div>
+                                <span class="badge bg-info">Mise à jour</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ajouter d'autres événements d'historique si disponibles -->
+                    {% if reservation.checked_in_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="d-block">Check-in effectué</strong>
+                                    <small class="text-muted">{{ reservation.checked_in_at|date:"d/m/Y à H:i" }}</small>
+                                </div>
+                                <span class="badge bg-success">Check-in</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if reservation.checked_out_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-secondary"></div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong class="d-block">Check-out effectué</strong>
+                                    <small class="text-muted">{{ reservation.checked_out_at|date:"d/m/Y à H:i" }}</small>
+                                </div>
+                                <span class="badge bg-secondary">Check-out</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Actions de gestion -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-cog me-2"></i>Actions de Gestion
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <!-- Modifier -->
+                    <a href="{% url 'reservations:reservation_edit' reservation.id %}" 
+                       class="btn btn-outline-primary mb-2">
+                        <i class="fas fa-edit me-2"></i>Modifier la Réservation
+                    </a>
+                    
+                    <!-- Confirmer -->
+                    {% if reservation.status == 'pending' %}
+                    <form method="post" action="{% url 'reservations:reservation_confirm' reservation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100 mb-2"
+                                onclick="return confirm('Confirmer cette réservation ?')">
+                            <i class="fas fa-check me-2"></i>Confirmer la Réservation
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Check-in -->
+                    {% if reservation.status == 'confirmed' %}
+                    <form method="post" action="{% url 'reservations:reservation_checkin' reservation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-info w-100 mb-2"
+                                onclick="return confirm('Procéder au check-in du client ?')">
+                            <i class="fas fa-sign-in-alt me-2"></i>Check-in Client
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Check-out -->
+                    {% if reservation.status == 'checked_in' %}
+                    <form method="post" action="{% url 'reservations:reservation_checkout' reservation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning w-100 mb-2"
+                                onclick="return confirm('Procéder au check-out et générer la facture ?')">
+                            <i class="fas fa-sign-out-alt me-2"></i>Check-out Client
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Annuler -->
+                    {% if reservation.status == 'pending' or reservation.status == 'confirmed' %}
+                    <form method="post" action="{% url 'reservations:reservation_cancel' reservation.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100 mb-2"
+                                onclick="return confirm('Êtes-vous sûr d\\'annuler cette réservation ?')">
+                            <i class="fas fa-times me-2"></i>Annuler la Réservation
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <!-- Services -->
+                    <a href="{% url 'services:request_service' %}?reservation={{ reservation.id }}" 
+                       class="btn btn-outline-success w-100 mb-2">
+                        <i class="fas fa-concierge-bell me-2"></i>Demander un Service
+                    </a>
+
+                    <!-- Paiements -->
+                    <a href="{% url 'hotel_payments:payment_list' %}?reservation={{ reservation.id }}" 
+                       class="btn btn-outline-info w-100 mb-2">
+                        <i class="fas fa-credit-card me-2"></i>Gérer les Paiements
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact client -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-phone me-2"></i>Contact Client
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="contact-actions">
+                    <a href="tel:{{ reservation.client.phone_number }}" 
+                       class="btn btn-outline-primary w-100 mb-2 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-phone me-2"></i>Appeler le Client
+                    </a>
+                    <a href="https://wa.me/{{ reservation.client.phone_number }}" 
+                       target="_blank" 
+                       class="btn btn-outline-success w-100 mb-2 d-flex align-items-center justify-content-center">
+                        <i class="fab fa-whatsapp me-2"></i>Envoyer un WhatsApp
+                    </a>
+                    <a href="mailto:{{ reservation.client.email }}" 
+                       class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-envelope me-2"></i>Envoyer un Email
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations rapides -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-info-circle me-2"></i>Informations Rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="quick-info">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Référence:</span>
+                        <strong>#{{ reservation.id }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Créée le:</span>
+                        <strong>{{ reservation.created_at|date:"d/m/Y" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Nuités:</span>
+                        <strong>{{ reservation.nights_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Prix/nuit:</span>
+                        <strong>{{ reservation.room.room_type.price_per_night }} XOF</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <span class="text-muted">Total:</span>
+                        <strong class="text-success">{{ reservation.total_amount }} XOF</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Gestion des confirmations d'actions
+        const confirmButtons = document.querySelectorAll('button[onclick*="confirm"]');
+        confirmButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                const confirmMessage = this.getAttribute('onclick').match(/confirm\('([^']+)'\)/)[1];
+                if (!confirm(confirmMessage)) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        // Animation des cartes au chargement
+        const cards = document.querySelectorAll('.stat-card');
+        cards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('animate-fade-up');
+        });
+    });
+</script>
+
+<style>
+    .info-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 2rem;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -2rem;
+        top: 0.25rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        border: 3px solid white;
+        box-shadow: 0 0 0 3px var(--primary-color);
+    }
+
+    .timeline-content {
+        background: #f8f9fe;
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 3px solid var(--primary-color);
+    }
+
+    .contact-actions .btn {
+        transition: all 0.3s ease;
+    }
+
+    .contact-actions .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .quick-info {
+        font-size: 0.9rem;
+    }
+
+    .quick-info strong {
+        color: var(--primary-color);
+    }
+</style>
+{% endblock %}

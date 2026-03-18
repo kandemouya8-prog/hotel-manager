@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Supprimer la chambre {{ room.number }} - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirmation de suppression
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-warning me-2"></i>Attention !
+                        </h5>
+                        Vous êtes sur le point de supprimer définitivement la chambre <strong>Chambre {{ room.number }}</strong>.
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6>Informations de la chambre :</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Numéro :</strong> Chambre {{ room.number }}</li>
+                                <li><strong>Type :</strong> {{ room.room_type.name }}</li>
+                                <li><strong>Étage :</strong> Étage {{ room.floor }}</li>
+                                <li><strong>Statut :</strong> {{ room.get_status_display }}</li>
+                                <li><strong>Prix :</strong> {{ room.room_type.price }} XOF/nuit</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Vérifications de sécurité -->
+                    {% if room.reservations.exists %}
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-ban me-2"></i>Impossible de supprimer
+                        </h6>
+                        Cette chambre a <strong>{{ room.reservations.count }} réservation(s)</strong> associée(s). 
+                        Vous devez d'abord supprimer ou transférer ces réservations.
+                        
+                        <div class="mt-2">
+                            <a href="{% url 'rooms:room_admin_detail' room.pk %}" class="btn btn-sm btn-outline-primary">
+                                Voir les réservations
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if not room.reservations.exists %}
+                        <div class="mb-3">
+                            <label for="confirmText" class="form-label">
+                                Tapez <strong>SUPPRIMER {{ room.number }}</strong> pour confirmer :
+                            </label>
+                            <input type="text" class="form-control" id="confirmText" 
+                                   placeholder="SUPPRIMER {{ room.number }}" 
+                                   onkeyup="toggleDeleteButton(this)">
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'rooms:room_admin_detail' room.pk %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Annuler
+                            </a>
+                            
+                            {% if not room.reservations.exists %}
+                            <button type="submit" id="deleteButton" class="btn btn-danger" disabled>
+                                <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations supplémentaires -->
+            <div class="card mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Conséquences de la suppression</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="text-muted">
+                        <li>La chambre sera définitivement supprimée de la base de données</li>
+                        <li>Toutes les données associées seront perdues</li>
+                        <li>L'image de la chambre sera supprimée du serveur</li>
+                        <li>Cette action est irréversible</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleDeleteButton(input) {
+    const expectedText = 'SUPPRIMER {{ room.number }}';
+    const deleteButton = document.getElementById('deleteButton');
+    deleteButton.disabled = input.value !== expectedText;
+}
+
+// Empêcher la soumission par Enter
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

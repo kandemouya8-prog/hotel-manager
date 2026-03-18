@@ -1,0 +1,557 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Hôtel Sénégalais - Luxury Experience{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; min-height: 80vh; display: flex; align-items: center;">
+    <div class="container-fluid px-4 text-center text-white">
+        <h1 class="display-3 fw-bold mb-4">Hôtel Sénégalais</h1>
+        <p class="lead mb-4 fs-4">L'expérience ultime de luxe et de confort au cœur de Dakar</p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="#rooms" class="btn btn-primary btn-lg px-5 py-3">
+                <i class="fas fa-bed me-2"></i>Voir nos chambres
+            </a>
+            <a href="{% url 'hotel_reservations:reservation_search' %}" class="btn btn-outline-light btn-lg px-5 py-3">
+                <i class="fas fa-calendar-check me-2"></i>Réserver maintenant
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5 bg-light">
+    <div class="container-fluid px-4">
+        <div class="row g-4">
+            <div class="col-xl-3 col-md-6">
+                <div class="feature-item text-center p-4 h-100">
+                    <i class="fas fa-wifi fa-3x text-primary mb-3"></i>
+                    <h5>Wi-Fi Gratuit</h5>
+                    <p class="text-muted mb-0">Haut débit dans tout l'hôtel</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="feature-item text-center p-4 h-100">
+                    <i class="fas fa-swimming-pool fa-3x text-primary mb-3"></i>
+                    <h5>Piscine</h5>
+                    <p class="text-muted mb-0">Piscine panoramique</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="feature-item text-center p-4 h-100">
+                    <i class="fas fa-utensils fa-3x text-primary mb-3"></i>
+                    <h5>Restaurant</h5>
+                    <p class="text-muted mb-0">Cuisine sénégalaise & internationale</p>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="feature-item text-center p-4 h-100">
+                    <i class="fas fa-spa fa-3x text-primary mb-3"></i>
+                    <h5>Spa</h5>
+                    <p class="text-muted mb-0">Espace bien-être complet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- NOUVEAU : Section Offres Spéciales -->
+<section class="py-5 bg-white">
+    <div class="container-fluid px-4">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold text-primary">Offres Spéciales</h2>
+            <p class="lead text-muted">Profitez de nos promotions exclusives pour un séjour inoubliable</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Offre 1 : Réservation anticipée -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card offer-card h-100 border-0 shadow-lg">
+                    <div class="card-img-top bg-primary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-calendar-plus fa-4x"></i>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-warning text-dark mb-2">Réservation Anticipée</span>
+                        <h5 class="card-title">Early Booking -20%</h5>
+                        <p class="card-text text-muted flex-grow-1">Réservez 30 jours à l'avance et économisez 20% sur votre séjour.</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="h4 text-success">-20%</span>
+                            </div>
+                            <small class="text-muted">Limitée</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {% if user.is_authenticated and user.user_type == 'client' %}
+                                <a href="{% url 'hotel_offers:client_offer_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-check me-2"></i>Réserver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>Voir détails
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offre 2 : Last Minute -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card offer-card h-100 border-0 shadow-lg">
+                    <div class="card-img-top bg-success text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-bolt fa-4x"></i>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-danger text-white mb-2">Last Minute</span>
+                        <h5 class="card-title">Dernière Minute -25%</h5>
+                        <p class="card-text text-muted flex-grow-1">Offre spéciale pour les réservations de dernière minute.</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="h4 text-success">-25%</span>
+                            </div>
+                            <small class="text-muted">Flash</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {% if user.is_authenticated and user.user_type == 'client' %}
+                                <a href="{% url 'hotel_offers:client_offer_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-check me-2"></i>Réserver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>Voir détails
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offre 3 : Séjour Long -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card offer-card h-100 border-0 shadow-lg">
+                    <div class="card-img-top bg-info text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-moon fa-4x"></i>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-primary text-white mb-2">Long Séjour</span>
+                        <h5 class="card-title">7 Nuits = 5 Payées</h5>
+                        <p class="card-text text-muted flex-grow-1">Pour tout séjour de 7 nuits ou plus, 2 nuits offertes.</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="h4 text-success">-29%</span>
+                            </div>
+                            <small class="text-muted">Étendue</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {% if user.is_authenticated and user.user_type == 'client' %}
+                                <a href="{% url 'hotel_offers:client_offer_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-check me-2"></i>Réserver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>Voir détails
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Offre 4 : Week-end -->
+            <div class="col-lg-3 col-md-6">
+                <div class="card offer-card h-100 border-0 shadow-lg">
+                    <div class="card-img-top bg-warning text-white d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fas fa-glass-cheers fa-4x"></i>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <span class="badge bg-success text-white mb-2">Week-end</span>
+                        <h5 class="card-title">Week-end Romantique</h5>
+                        <p class="card-text text-muted flex-grow-1">Forfait spécial week-end avec petit-déjeuner et spa inclus.</p>
+                        
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <span class="h4 text-success">-15%</span>
+                            </div>
+                            <small class="text-muted">Romantique</small>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            {% if user.is_authenticated and user.user_type == 'client' %}
+                                <a href="{% url 'hotel_offers:client_offer_list' %}" class="btn btn-primary">
+                                    <i class="fas fa-calendar-check me-2"></i>Réserver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-eye me-2"></i>Voir détails
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-primary btn-lg">
+                Voir toutes nos offres <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Room Categories Section -->
+<section id="rooms" class="py-5">
+    <div class="container-fluid px-4">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold">Nos Catégories de Chambres</h2>
+            <p class="lead text-muted">Découvrez nos différents segments d'hébergement</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Standard Room -->
+            <div class="col-xxl-4 col-lg-6">
+                <div class="card room-category-card h-100 border-0 shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                         class="card-img-top" alt="Chambre Standard" style="height: 280px; object-fit: cover;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <h5 class="card-title fw-bold">Chambre Standard</h5>
+                        <p class="text-primary fw-bold fs-5">À partir de 45,000 XOF/nuit</p>
+                        <div class="room-features mb-4">
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-user me-1"></i> 2 personnes</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-wifi me-1"></i> WiFi</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-tv me-1"></i> TV LED</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-snowflake me-1"></i> Climatisation</span>
+                        </div>
+                        <a href="{% url 'hotel_rooms:room_list' %}?category=standard" class="btn btn-outline-primary mt-auto">Voir les chambres</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Superior Room -->
+            <div class="col-xxl-4 col-lg-6">
+                <div class="card room-category-card h-100 border-0 shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                         class="card-img-top" alt="Chambre Supérieure" style="height: 280px; object-fit: cover;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <h5 class="card-title fw-bold">Chambre Supérieure</h5>
+                        <p class="text-primary fw-bold fs-5">À partir de 65,000 XOF/nuit</p>
+                        <div class="room-features mb-4">
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-user me-1"></i> 3 personnes</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-bath me-1"></i> Salle de bain premium</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-coffee me-1"></i> Machine à café</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-couch me-1"></i> Espace salon</span>
+                        </div>
+                        <a href="{% url 'hotel_rooms:room_list' %}?category=superior" class="btn btn-outline-primary mt-auto">Voir les chambres</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Suite -->
+            <div class="col-xxl-4 col-lg-6">
+                <div class="card room-category-card h-100 border-0 shadow-lg">
+                    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                         class="card-img-top" alt="Suite" style="height: 280px; object-fit: cover;">
+                    <div class="card-body d-flex flex-column p-4">
+                        <h5 class="card-title fw-bold">Suite Executive</h5>
+                        <p class="text-primary fw-bold fs-5">À partir de 120,000 XOF/nuit</p>
+                        <div class="room-features mb-4">
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-user me-1"></i> 4 personnes</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-hot-tub me-1"></i> Jacuzzi</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-utensils me-1"></i> Kitchenette</span>
+                            <span class="badge bg-light text-dark me-2 mb-2"><i class="fas fa-star me-1"></i> Service VIP</span>
+                        </div>
+                        <a href="{% url 'hotel_rooms:room_list' %}?category=suite" class="btn btn-outline-primary mt-auto">Voir les chambres</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Available Rooms Section -->
+<section class="py-5 bg-light">
+  <div class="container-fluid px-4">
+    <div class="text-center mb-5">
+      <h2 class="display-4 fw-bold">Chambres Disponibles</h2>
+      <p class="lead text-muted">Choisissez la chambre qui correspond à vos besoins</p>
+    </div>
+
+    <div class="row g-4">
+      {% for room in available_rooms %}
+      <div class="col-xxl-4 col-lg-6 col-md-6">
+        <div class="card room-card h-100 shadow-lg border-0">
+          <div class="position-relative">
+            {% if room.get_main_image %}
+            <img src="{{ room.get_main_image.url }}" 
+                 class="card-img-top" 
+                 alt="Chambre {{ room.number }}" 
+                 style="height: 240px; object-fit: cover; border-top-left-radius: 15px; border-top-right-radius: 15px;">
+            {% else %}
+            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 240px;">
+                <i class="fas fa-bed fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            <span class="position-absolute top-0 start-0 bg-primary text-white px-3 py-2 rounded-end fw-bold">
+              {{ room.room_type.price }} XOF / nuit
+            </span>
+          </div>
+          <div class="card-body d-flex flex-column p-4">
+            <h5 class="card-title fw-bold mb-2">Chambre {{ room.number }}</h5>
+            <p class="text-muted mb-3">{{ room.room_type.name }}</p>
+
+            <!-- Equipements -->
+            <ul class="list-unstyled small mb-4 flex-grow-1">
+              <li class="mb-2"><i class="fas fa-expand-arrows-alt text-primary me-2"></i>{{ room.room_type.size }} m²</li>
+              <li class="mb-2"><i class="fas fa-user text-primary me-2"></i>Capacité : {{ room.room_type.capacity }} personnes</li>
+              <li class="mb-2"><i class="fas fa-bed text-primary me-2"></i>{{ room.room_type.bed_type }}</li>
+              <li class="mb-2"><i class="fas fa-wifi text-primary me-2"></i>WiFi haut débit</li>
+              <li class="mb-2"><i class="fas fa-tv text-primary me-2"></i>Télévision écran plat</li>
+              <li class="mb-2"><i class="fas fa-snowflake text-primary me-2"></i>Climatisation</li>
+              <li class="mb-0"><i class="fas fa-coffee text-primary me-2"></i>Mini-bar & Café</li>
+            </ul>
+
+            <div class="d-grid gap-2 mt-auto">
+              <a href="{% url 'hotel_rooms:room_detail' room.id %}" class="btn btn-primary py-2">
+                <i class="fas fa-eye me-2"></i>Voir détails
+              </a>
+              {% if user.is_authenticated and user.user_type == 'client' %}
+              <a href="{% url 'hotel_reservations:reservation_create' room.id %}" class="btn btn-outline-primary py-2">
+                <i class="fas fa-calendar-check me-2"></i>Réserver
+              </a>
+              {% else %}
+              <a href="{% url 'hotel_accounts:login' %}" class="btn btn-outline-primary py-2">
+                <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+              </a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <div class="alert alert-info shadow-sm border-0 py-4">
+          <h4 class="mb-3">Aucune chambre disponible pour le moment</h4>
+          <p class="mb-0">Veuillez nous contacter pour plus d'informations</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Services Section -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold">Nos Services</h2>
+            <p class="lead text-muted">Home Service & Restauration</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Restauration -->
+            <div class="col-xxl-6 col-lg-6">
+                <div class="card service-card h-100 border-0 shadow-lg">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 class="img-fluid h-100 w-100" alt="Restauration" style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body d-flex flex-column h-100 p-4">
+                                <h5 class="card-title fw-bold">Restauration</h5>
+                                <p class="card-text flex-grow-1">Découvrez notre cuisine gastronomique avec des plats traditionnels sénégalais et internationaux.</p>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Petit-déjeuner buffet</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Service en chambre 24/7</li>
+                                    <li class="mb-0"><i class="fas fa-check text-success me-2"></i> Spécialités locales</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Spa & Bien-être -->
+            <div class="col-xxl-6 col-lg-6">
+                <div class="card service-card h-100 border-0 shadow-lg">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 class="img-fluid h-100 w-100" alt="Spa" style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body d-flex flex-column h-100 p-4">
+                                <h5 class="card-title fw-bold">Spa & Bien-être</h5>
+                                <p class="card-text flex-grow-1">Espace détente avec massages, soins corporels et services de bien-être premium.</p>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Massages thérapeutiques</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Soins visage et corps</li>
+                                    <li class="mb-0"><i class="fas fa-check text-success me-2"></i> Hammam et sauna</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Événements -->
+            <div class="col-xxl-6 col-lg-6">
+                <div class="card service-card h-100 border-0 shadow-lg">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 class="img-fluid h-100 w-100" alt="Événements" style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body d-flex flex-column h-100 p-4">
+                                <h5 class="card-title fw-bold">Événements</h5>
+                                <p class="card-text flex-grow-1">Organisation de mariages, conférences, séminaires et événements corporatifs.</p>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Salles équipées</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Service traiteur</li>
+                                    <li class="mb-0"><i class="fas fa-check text-success me-2"></i> Équipe technique</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transport -->
+            <div class="col-xxl-6 col-lg-6">
+                <div class="card service-card h-100 border-0 shadow-lg">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-5">
+                            <img src="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80" 
+                                 class="img-fluid h-100 w-100" alt="Transport" style="object-fit: cover;">
+                        </div>
+                        <div class="col-md-7">
+                            <div class="card-body d-flex flex-column h-100 p-4">
+                                <h5 class="card-title fw-bold">Transport</h5>
+                                <p class="card-text flex-grow-1">Service de navette aéroport, voitures avec chauffeur et location de véhicules.</p>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Navette aéroport</li>
+                                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Voiture avec chauffeur</li>
+                                    <li class="mb-0"><i class="fas fa-check text-success me-2"></i> Location de véhicules</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-primary text-white">
+    <div class="container-fluid px-4 text-center">
+        <h2 class="display-4 fw-bold mb-4">Prêt pour une expérience unique ?</h2>
+        <p class="lead mb-4 fs-5">Réservez dès maintenant votre séjour à l'Hôtel Sénégalais</p>
+        <div class="d-flex justify-content-center gap-4 flex-wrap">
+            <a href="{% url 'hotel_reservations:reservation_search' %}" class="btn btn-light btn-lg px-5 py-3">
+                <i class="fas fa-calendar-check me-2"></i>Réserver en ligne
+            </a>
+            <a href="tel:+221773941573" class="btn btn-outline-light btn-lg px-5 py-3">
+                <i class="fas fa-phone me-2"></i>Nous appeler
+            </a>
+            <!-- NOUVEAU : Bouton Offres dans le CTA -->
+            <a href="{% url 'hotel_offers:offer_list' %}" class="btn btn-warning btn-lg px-5 py-3">
+                <i class="fas fa-percentage me-2"></i>Voir nos offres
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+.room-category-card, .offer-card, .room-card, .service-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.room-category-card:hover, .offer-card:hover, .room-card:hover, .service-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.feature-item {
+    padding: 20px;
+    border-radius: 15px;
+    background: white;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+.feature-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.room-features {
+    margin-bottom: 15px;
+}
+
+.badge {
+    font-size: 0.8rem;
+    padding: 0.5em 0.7em;
+}
+
+/* Styles spécifiques pour les cartes d'offres */
+.offer-card .card-img-top {
+    border-bottom: 4px solid #ffc107;
+}
+
+.offer-card .btn-primary {
+    background: linear-gradient(45deg, #0088cc, #006699);
+    border: none;
+}
+
+.offer-card .btn-outline-primary {
+    border-color: #0088cc;
+    color: #0088cc;
+}
+
+.offer-card .btn-outline-primary:hover {
+    background-color: #0088cc;
+    color: white;
+}
+
+/* Optimisations pour l'utilisation de l'espace */
+.container-fluid {
+    max-width: 95%;
+}
+
+@media (min-width: 1400px) {
+    .container-fluid {
+        max-width: 95%;
+    }
+}
+
+@media (max-width: 768px) {
+    .container-fluid {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .display-3 {
+        font-size: 2.5rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    .hero-section .btn {
+        margin-bottom: 10px;
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}

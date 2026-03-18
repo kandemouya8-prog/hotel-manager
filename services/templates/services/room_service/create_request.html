@@ -1,0 +1,139 @@
+<!-- services/templates/services/room_service/create_request.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Demande de Service - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:room_service' %}">Services Chambre</a></li>
+<li class="breadcrumb-item active">Nouvelle Demande</li>
+{% endblock %}
+
+{% block page_title %}Nouvelle Demande de Service{% endblock %}
+{% block page_subtitle %}Créer une nouvelle demande de service en chambre{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-plus-circle me-2 text-primary"></i>Informations de la Demande
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Informations client -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Numéro de Chambre *</label>
+                            <input type="text" name="room_number" class="form-control" required 
+                                   placeholder="Ex: 101, 205...">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Nom du Client *</label>
+                            <input type="text" name="guest_name" class="form-control" required 
+                                   placeholder="Nom complet du client">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Téléphone Client</label>
+                            <input type="text" name="guest_phone" class="form-control" 
+                                   placeholder="Numéro de téléphone">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Type de Service *</label>
+                            <select name="service_type" class="form-select" required>
+                                <option value="">Choisir un type de service...</option>
+                                {% for service_type in service_types %}
+                                <option value="{{ service_type.id }}">
+                                    {{ service_type.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Description et instructions -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description de la Demande *</label>
+                        <textarea name="description" class="form-control" rows="4" required 
+                                  placeholder="Décrivez en détail la demande du client..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Instructions Spéciales</label>
+                        <textarea name="special_instructions" class="form-control" rows="3" 
+                                  placeholder="Instructions particulières, préférences..."></textarea>
+                    </div>
+                    
+                    <!-- Paramètres -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Priorité</label>
+                            <select name="priority" class="form-select">
+                                <option value="low">Basse</option>
+                                <option value="medium" selected>Moyenne</option>
+                                <option value="high">Haute</option>
+                                <option value="urgent">Urgente</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Durée Estimée (minutes)</label>
+                            <input type="number" name="estimated_duration" class="form-control" 
+                                   value="30" min="5" max="240">
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Créer la Demande
+                        </button>
+                        <a href="{% url 'services:room_service' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Aide -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-light py-3">
+                <h6 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-info-circle me-2 text-info"></i>Guide de Création
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold">Priorités :</h6>
+                        <ul class="small text-muted">
+                            <li><span class="text-danger">Urgente</span> : Intervention immédiate requise</li>
+                            <li><span class="text-warning">Haute</span> : À traiter dans l'heure</li>
+                            <li><span class="text-info">Moyenne</span> : À traiter dans les 2 heures</li>
+                            <li><span class="text-secondary">Basse</span> : Peut attendre 4 heures</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="fw-semibold">Conseils :</h6>
+                        <ul class="small text-muted">
+                            <li>Soyez précis dans la description</li>
+                            <li>Notez toutes les instructions spéciales</li>
+                            <li>Vérifiez le numéro de chambre</li>
+                            <li>Estimez correctement la durée</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

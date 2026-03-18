@@ -1,0 +1,12 @@
+<div class="alert alert-primary alert-modern" role="alert">
+    <div class="alert-icon">
+        <i class="fas fa-sign-out-alt"></i>
+    </div>
+    <div class="alert-content">
+        <div class="alert-title">Départs aujourd'hui</div>
+        <div class="alert-message">
+            <strong>{{ today_departures_count|default:0 }}</strong> client(s) partent aujourd'hui
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>

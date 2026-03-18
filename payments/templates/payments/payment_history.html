@@ -1,0 +1,818 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Gestion Financière - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Finances</li>
+{% endblock %}
+
+{% block page_title %}Gestion Financière{% endblock %}
+
+{% block page_subtitle %}Suivez et gérez tous les paiements de l'hôtel{% endblock %}
+
+{% block content %}
+<!-- Cartes de statistiques financières améliorées -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm bg-gradient-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-white-50 mb-2">Revenu Total</h6>
+                        <h3 class="mb-0">{{ total_revenue|default:0 }} XOF</h3>
+                        <small>Tous les paiements complétés</small>
+                    </div>
+                    <div class="icon-shape bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-money-bill-wave fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-white bg-opacity-20">
+                        <i class="fas fa-arrow-up me-1"></i>Total historique
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm bg-gradient-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-white-50 mb-2">Revenu du Mois</h6>
+                        <h3 class="mb-0">{{ monthly_revenue|default:0 }} XOF</h3>
+                        <small>{{ current_month }}</small>
+                    </div>
+                    <div class="icon-shape bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-calendar-check fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-white bg-opacity-20">
+                        <i class="fas fa-chart-line me-1"></i>Mensuel
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm bg-gradient-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-dark-50 mb-2">En Attente</h6>
+                        <h3 class="mb-0">{{ pending_payments_count|default:0 }}</h3>
+                        <small>{{ pending_amount|default:0 }} XOF</small>
+                    </div>
+                    <div class="icon-shape bg-dark bg-opacity-10 rounded-3 p-3">
+                        <i class="fas fa-clock fa-2x text-dark"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-dark bg-opacity-10 text-dark">
+                        <i class="fas fa-exclamation-circle me-1"></i>À traiter
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-3">
+        <div class="card stat-card border-0 shadow-sm bg-gradient-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-white-50 mb-2">Aujourd'hui</h6>
+                        <h3 class="mb-0">{{ today_payments_count|default:0 }}</h3>
+                        <small>{{ today_revenue|default:0 }} XOF</small>
+                    </div>
+                    <div class="icon-shape bg-white bg-opacity-20 rounded-3 p-3">
+                        <i class="fas fa-coins fa-2x"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="badge bg-white bg-opacity-20">
+                        <i class="fas fa-sync-alt me-1"></i>Journalier
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres et actions améliorés -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="fw-semibold text-muted me-2">Filtres :</span>
+                            <a href="{% url 'payments:payment_history' %}" 
+                               class="btn btn-sm btn-outline-primary {% if not request.GET.status %}active{% endif %}">
+                                Tous ({{ total_payments }})
+                            </a>
+                            <a href="?status=completed" 
+                               class="btn btn-sm btn-outline-success {% if request.GET.status == 'completed' %}active{% endif %}">
+                                <i class="fas fa-check-circle me-1"></i>Complétés
+                                <span class="badge bg-success ms-1">{{ completed_count|default:0 }}</span>
+                            </a>
+                            <a href="?status=pending" 
+                               class="btn btn-sm btn-outline-warning {% if request.GET.status == 'pending' %}active{% endif %}">
+                                <i class="fas fa-clock me-1"></i>En Attente
+                                <span class="badge bg-warning ms-1">{{ pending_payments_count|default:0 }}</span>
+                            </a>
+                            <a href="?status=failed" 
+                               class="btn btn-sm btn-outline-danger {% if request.GET.status == 'failed' %}active{% endif %}">
+                                <i class="fas fa-times-circle me-1"></i>Échoués
+                                <span class="badge bg-danger ms-1">{{ failed_count|default:0 }}</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                        <div class="btn-group">
+                            <a href="?export=excel{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" 
+                               class="btn btn-success btn-sm">
+                                <i class="fas fa-file-excel me-1"></i>Excel
+                            </a>
+                            <a href="?export=pdf{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}" 
+                               class="btn btn-danger btn-sm">
+                                <i class="fas fa-file-pdf me-1"></i>PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Liste des paiements améliorée -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-list me-2"></i>Historique des Paiements
+                    <span class="badge bg-primary ms-2">{{ payments.paginator.count }}</span>
+                </h5>
+                <div class="d-flex gap-2">
+                    <div class="input-group input-group-sm" style="width: 200px;">
+                        <input type="text" class="form-control" placeholder="Rechercher..." id="paymentSearch">
+                        <button class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="paymentsTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Transaction</th>
+                                <th>Client</th>
+                                <th>Montant</th>
+                                <th>Méthode</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr class="hover-shadow payment-row" data-search="{{ payment.reservation.client.get_full_name }} {{ payment.transaction_id }}">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 me-3">
+                                            <i class="fas fa-receipt"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-primary">#{{ payment.id }}</div>
+                                            <small class="text-muted">
+                                                Rés #{{ payment.reservation.id }} • Ch. {{ payment.reservation.room.number }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ payment.reservation.client.get_full_name }}</div>
+                                    <small class="text-muted">{{ payment.reservation.client.email }}</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-success">{{ payment.amount }} XOF</div>
+                                    <small class="text-muted">{{ payment.reservation.nights_count }} nuit(s)</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fas fa-{% if payment.payment_method == 'cash' %}money-bill{% elif payment.payment_method == 'card' %}credit-card{% else %}mobile-alt{% endif %} me-1"></i>
+                                        {{ payment.get_method_display|default:payment.method }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge 
+                                        {% if payment.status == 'completed' %}bg-success
+                                        {% elif payment.status == 'pending' %}bg-warning text-dark
+                                        {% elif payment.status == 'failed' %}bg-danger
+                                        {% else %}bg-secondary{% endif %} 
+                                        rounded-pill px-3 py-2">
+                                        <i class="fas fa-{% if payment.status == 'completed' %}check-circle{% elif payment.status == 'pending' %}clock{% elif payment.status == 'failed' %}times-circle{% else %}question-circle{% endif %} me-1"></i>
+                                        {{ payment.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ payment.created_at|date:"d/m/Y" }}</div>
+                                    <small class="text-muted">{{ payment.created_at|date:"H:i" }}</small>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <!-- Remplacer l'ancien bouton par celui-ci -->
+                                        <button class="btn btn-sm btn-outline-primary view-payment" 
+                                                data-payment-id="{{ payment.id }}"
+                                                onclick="window.location.href='{% url 'payments:payment_detail_admin' payment.id %}'"
+                                                data-bs-toggle="tooltip" title="Voir détails">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if payment.status == 'pending' %}
+                                        <form method="post" action="{% url 'payments:mark_completed' payment.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-success"
+                                                    data-bs-toggle="tooltip" title="Marquer comme complété"
+                                                    onclick="return confirm('Marquer ce paiement comme complété ?')">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        {% if payment.status == 'completed' %}
+                                        <a href="{% url 'payments:download_receipt' payment.id %}" 
+                                        class="btn btn-sm btn-outline-info"
+                                        data-bs-toggle="tooltip" 
+                                        title="Télécharger reçu"
+                                        download>
+                                            <i class="fas fa-receipt"></i>
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="py-4">
+                                        <i class="fas fa-receipt fa-4x text-muted mb-3 opacity-50"></i>
+                                        <h5 class="text-muted">Aucun paiement trouvé</h5>
+                                        <p class="text-muted mb-4">Aucun paiement ne correspond à vos critères.</p>
+                                        <a href="{% url 'payments:payment_history' %}" class="btn btn-primary">
+                                            <i class="fas fa-refresh me-2"></i>Réinitialiser
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        {% if payments.paginator.num_pages > 1 %}
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="text-muted">
+                Page {{ payments.number }} sur {{ payments.paginator.num_pages }} • 
+                {{ payments.paginator.count }} paiement{{ payments.paginator.count|pluralize }}
+            </div>
+            <nav aria-label="Navigation des pages">
+                <ul class="pagination mb-0">
+                    {% if payments.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ payments.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% for i in payments.paginator.page_range %}
+                        {% if i == payments.number %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ i }}</span>
+                        </li>
+                        {% elif i > payments.number|add:'-3' and i < payments.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ i }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ i }}</a>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if payments.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ payments.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Statistiques par méthode de paiement améliorées -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-chart-pie me-2"></i>Méthodes de Paiement
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="payment-methods-stats">
+                    {% for method in payment_methods_stats %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 p-3 rounded hover-light">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 me-3">
+                                <i class="fas fa-{% if method.method == 'cash' %}money-bill{% elif method.method == 'card' %}credit-card{% else %}mobile-alt{% endif %}"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">{{ method.get_method_display|default:method.method }}</div>
+                                <small class="text-muted">{{ method.count }} transaction{{ method.count|pluralize }}</small>
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-bold text-success">{{ method.total_amount }} XOF</div>
+                            <div class="progress mt-1" style="width: 60px; height: 4px;">
+                                <div class="progress-bar bg-success" style="width: {{ method.percentage }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-chart-pie fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">Aucune donnée disponible</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Derniers paiements améliorés -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-clock me-2"></i>Dernières Transactions
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for payment in recent_payments %}
+                <div class="d-flex align-items-center mb-3 pb-3 border-bottom hover-light p-2 rounded">
+                    <div class="flex-shrink-0">
+                        <div class="bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% else %}danger{% endif %} bg-opacity-10 text-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% else %}danger{% endif %} rounded-2 p-2">
+                            <i class="fas fa-{% if payment.status == 'completed' %}check-circle{% elif payment.status == 'pending' %}clock{% else %}times-circle{% endif %}"></i>
+                        </div>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong class="d-block">{{ payment.reservation.client.get_full_name }}</strong>
+                                <small class="text-muted">#{{ payment.reservation.id }}</small>
+                            </div>
+                            <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% else %}danger{% endif %}">
+                                {{ payment.amount }} XOF
+                            </span>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            <i class="fas fa-{% if payment.payment_method == 'cash' %}money-bill{% elif payment.payment_method == 'card' %}credit-card{% else %}mobile-alt{% endif %} me-1"></i>
+                            {{ payment.get_payment_method_display }} • 
+                            {{ payment.created_at|timesince }}
+                        </small>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-3">
+                    <i class="fas fa-receipt fa-2x text-muted mb-2"></i>
+                    <p class="text-muted mb-0">Aucun paiement récent</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Actions rapides améliorées -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Actions Rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="?export=excel" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-file-export me-2"></i>Exporter Excel
+                    </a>
+                    <a href="?status=pending" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-clock me-2"></i>Voir En Attente
+                        {% if pending_payments_count > 0 %}
+                        <span class="badge bg-warning ms-1">{{ pending_payments_count }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="#" class="btn btn-outline-success btn-sm" data-bs-toggle="modal" data-bs-target="#reportsModal">
+                        <i class="fas fa-chart-bar me-2"></i>Rapports Avancés
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les détails du paiement -->
+<div class="modal fade" id="paymentDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Détails du Paiement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="paymentDetailContent">
+                <!-- Le contenu sera chargé via JavaScript -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les Rapports Avancés -->
+<div class="modal fade" id="reportsModal" tabindex="-1" aria-labelledby="reportsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="reportsModalLabel">
+                    <i class="fas fa-chart-bar me-2"></i>Rapports Avancés
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Filtres des rapports -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <label for="reportPeriod" class="form-label fw-semibold">Période</label>
+                        <select class="form-select" id="reportPeriod">
+                            <option value="today">Aujourd'hui</option>
+                            <option value="week" selected>Cette semaine</option>
+                            <option value="month">Ce mois</option>
+                            <option value="quarter">Ce trimestre</option>
+                            <option value="year">Cette année</option>
+                            <option value="custom">Personnalisée</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="reportType" class="form-label fw-semibold">Type de rapport</label>
+                        <select class="form-select" id="reportType">
+                            <option value="financial">Financier</option>
+                            <option value="reservations">Réservations</option>
+                            <option value="clients">Clients</option>
+                            <option value="rooms">Chambres</option>
+                            <option value="payment_methods">Méthodes de paiement</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="reportFormat" class="form-label fw-semibold">Format</label>
+                        <select class="form-select" id="reportFormat">
+                            <option value="pdf">PDF</option>
+                            <option value="excel">Excel</option>
+                            <option value="csv">CSV</option>
+                            <option value="html">HTML</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Période personnalisée (cachée par défaut) -->
+                <div class="row mb-4" id="customPeriod" style="display: none;">
+                    <div class="col-md-6">
+                        <label for="startDate" class="form-label">Date de début</label>
+                        <input type="date" class="form-control" id="startDate">
+                    </div>
+                    <div class="col-md-6">
+                        <label for="endDate" class="form-label">Date de fin</label>
+                        <input type="date" class="form-control" id="endDate">
+                    </div>
+                </div>
+
+                <!-- Statistiques rapides -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-tachometer-alt me-2"></i>Aperçu des données
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body text-center p-3">
+                                        <div class="text-primary fs-4 fw-bold">{{ total_payments }}</div>
+                                        <small class="text-muted">Total Paiements</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body text-center p-3">
+                                        <div class="text-success fs-4 fw-bold">{{ total_revenue }} XOF</div>
+                                        <small class="text-muted">Revenu Total</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body text-center p-3">
+                                        <div class="text-warning fs-4 fw-bold">{{ pending_payments_count }}</div>
+                                        <small class="text-muted">En Attente</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body text-center p-3">
+                                        <div class="text-info fs-4 fw-bold">{{ payment_methods_stats|length }}</div>
+                                        <small class="text-muted">Méthodes</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Options avancées -->
+                <div class="row">
+                    <div class="col-12">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-cogs me-2"></i>Options avancées
+                        </h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="includeCharts">
+                            <label class="form-check-label" for="includeCharts">
+                                Inclure les graphiques
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="includeDetails" checked>
+                            <label class="form-check-label" for="includeDetails">
+                                Inclure les détails transactionnels
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="groupByMethod">
+                            <label class="form-check-label" for="groupByMethod">
+                                Grouper par méthode de paiement
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="exportMetadata">
+                            <label class="form-check-label" for="exportMetadata">
+                                Exporter les métadonnées
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Annuler
+                </button>
+                <button type="button" class="btn btn-warning" id="previewReport">
+                    <i class="fas fa-eye me-1"></i>Aperçu
+                </button>
+                <button type="button" class="btn btn-primary" id="generateReport">
+                    <i class="fas fa-download me-1"></i>Générer le rapport
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Recherche en temps réel
+    const searchInput = document.getElementById('paymentSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('.payment-row');
+            
+            rows.forEach(row => {
+                const searchData = row.getAttribute('data-search').toLowerCase();
+                if (searchData.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Gestion du modal des détails du paiement
+    const viewButtons = document.querySelectorAll('.view-payment');
+    viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const paymentId = this.getAttribute('data-payment-id');
+            
+            // Afficher le loading
+            document.getElementById('paymentDetailContent').innerHTML = `
+                <div class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2">Chargement des détails...</p>
+                </div>
+            `;
+            
+            // Charger les détails
+            fetch(`/payments/${paymentId}/detail/`)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('paymentDetailContent').innerHTML = html;
+                })
+                .catch(error => {
+                    document.getElementById('paymentDetailContent').innerHTML = 
+                        '<div class="text-center py-4"><i class="fas fa-exclamation-triangle text-warning fa-2x mb-3"></i><p>Erreur lors du chargement des détails</p></div>';
+                });
+            
+            // Ouvrir le modal
+            const modal = new bootstrap.Modal(document.getElementById('paymentDetailModal'));
+            modal.show();
+        });
+    });
+
+    // Initialiser les tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Gestion de la période personnalisée pour les rapports
+    const reportPeriod = document.getElementById('reportPeriod');
+    const customPeriod = document.getElementById('customPeriod');
+    
+    reportPeriod.addEventListener('change', function() {
+        if (this.value === 'custom') {
+            customPeriod.style.display = 'flex';
+        } else {
+            customPeriod.style.display = 'none';
+        }
+    });
+
+    // Génération du rapport
+    // Génération du rapport
+    document.getElementById('generateReport').addEventListener('click', function() {
+        const period = document.getElementById('reportPeriod').value;
+        const reportType = document.getElementById('reportType').value;
+        const format = document.getElementById('reportFormat').value;
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        const includeCharts = document.getElementById('includeCharts').checked;
+        const includeDetails = document.getElementById('includeDetails').checked;
+        const groupByMethod = document.getElementById('groupByMethod').checked;
+        const exportMetadata = document.getElementById('exportMetadata').checked;
+        
+        // Afficher un indicateur de chargement
+        const originalText = this.innerHTML;
+        this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Génération...';
+        this.disabled = true;
+        
+        // Construire l'URL de téléchargement
+        let downloadUrl = `{% url 'payments:payment_history' %}?export=${format}&report_type=${reportType}`;
+        
+        // Ajouter les paramètres de période
+        if (period === 'custom' && startDate && endDate) {
+            downloadUrl += `&start_date=${startDate}&end_date=${endDate}`;
+        } else {
+            downloadUrl += `&period=${period}`;
+        }
+        
+        // Ajouter les options
+        if (includeCharts) downloadUrl += '&include_charts=1';
+        if (includeDetails) downloadUrl += '&include_details=1';
+        if (groupByMethod) downloadUrl += '&group_by_method=1';
+        if (exportMetadata) downloadUrl += '&export_metadata=1';
+        
+        // Créer un lien de téléchargement invisible et le déclencher
+        const downloadLink = document.createElement('a');
+        downloadLink.href = downloadUrl;
+        downloadLink.style.display = 'none';
+        downloadLink.target = '_blank'; // Ouvrir dans un nouvel onglet pour les PDF
+        
+        // Ajouter au DOM et déclencher le téléchargement
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+        
+        // Réinitialiser le bouton après un court délai
+        setTimeout(() => {
+            this.innerHTML = originalText;
+            this.disabled = false;
+            
+            // Afficher une notification de succès
+            showNotification(`Rapport ${reportType} généré avec succès en format ${format.toUpperCase()} !`, 'success', 3000);
+            
+            // Fermer la modale après génération
+            const modal = bootstrap.Modal.getInstance(document.getElementById('reportsModal'));
+            modal.hide();
+        }, 1000);
+    });
+
+    // Aperçu du rapport
+    document.getElementById('previewReport').addEventListener('click', function() {
+        const reportType = document.getElementById('reportType').value;
+        alert(`Aperçu du rapport ${reportType} - Fonctionnalité à implémenter`);
+    });
+
+    // Initialiser les dates pour la période personnalisée
+    const today = new Date();
+    const oneWeekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+    
+    document.getElementById('startDate').valueAsDate = oneWeekAgo;
+    document.getElementById('endDate').valueAsDate = today;
+});
+</script>
+
+<style>
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+}
+
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+
+.hover-shadow:hover {
+    background-color: rgba(83, 109, 254, 0.05) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.hover-light:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+.icon-shape {
+    backdrop-filter: blur(10px);
+}
+
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table tbody tr {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.card {
+    border-radius: 12px;
+}
+
+.btn {
+    border-radius: 8px;
+}
+
+.badge {
+    border-radius: 6px;
+}
+
+.modal-xl {
+    max-width: 900px;
+}
+
+.card.bg-light {
+    transition: all 0.3s ease;
+}
+
+.card.bg-light:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.form-check-input:checked {
+    background-color: #2c5aa0;
+    border-color: #2c5aa0;
+}
+
+.btn:disabled {
+    cursor: not-allowed;
+}
+</style>
+{% endblock %}

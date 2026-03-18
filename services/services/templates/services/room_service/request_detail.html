@@ -1,0 +1,240 @@
+<!-- services/templates/services/room_service/request_detail.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Demande #{{ request.id }} - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:room_service' %}">Services Chambre</a></li>
+<li class="breadcrumb-item active">Demande #{{ request.id }}</li>
+{% endblock %}
+
+{% block page_title %}Demande de Service #{{ request.id }}{% endblock %}
+{% block page_subtitle %}Détails de la demande{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Informations principales -->
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-info-circle me-2"></i>Informations de la Demande
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">Numéro de Chambre</label>
+                        <div class="fw-bold fs-5">{{ request.room_number }}</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">Client</label>
+                        <div class="fw-bold fs-5">{{ request.guest_name }}</div>
+                        {% if request.guest_phone %}
+                        <small class="text-muted">{{ request.guest_phone }}</small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">Type de Service</label>
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 rounded-2 p-2 me-3">
+                                <i class="{{ request.service_type.icon }} text-primary"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">{{ request.service_type.name }}</div>
+                                <small class="text-muted">{{ request.service_type.description }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">Priorité</label>
+                        <div>
+                            <span class="badge bg-{% if request.priority == 'urgent' %}danger{% elif request.priority == 'high' %}warning{% elif request.priority == 'medium' %}info{% else %}secondary{% endif %} fs-6">
+                                {{ request.get_priority_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Description</label>
+                    <div class="border rounded p-3 bg-light">
+                        {{ request.description|linebreaks }}
+                    </div>
+                </div>
+                
+                {% if request.special_instructions %}
+                <div class="mb-3">
+                    <label class="form-label text-muted small">Instructions Spéciales</label>
+                    <div class="border rounded p-3 bg-light">
+                        {{ request.special_instructions|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Historique et notes -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-history me-2"></i>Historique et Notes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if request.internal_notes %}
+                <div class="mb-4">
+                    <label class="form-label text-muted small">Notes Internes</label>
+                    <div class="border rounded p-3 bg-light">
+                        {{ request.internal_notes|linebreaks }}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-primary"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Demande créée</h6>
+                            <small class="text-muted">{{ request.created_at|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    
+                    {% if request.started_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-info"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Service commencé</h6>
+                            <small class="text-muted">{{ request.started_at|date:"d/m/Y H:i" }}</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if request.completed_at %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker bg-success"></div>
+                        <div class="timeline-content">
+                            <h6 class="mb-1">Service terminé</h6>
+                            <small class="text-muted">{{ request.completed_at|date:"d/m/Y H:i" }}</small>
+                            {% if response_time %}
+                            <div class="mt-1">
+                                <small class="text-muted">Temps de réponse: {{ response_time|floatformat:0 }} minutes</small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar - Statut et actions -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-cogs me-2"></i>Gestion
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Statut actuel -->
+                <div class="mb-4">
+                    <label class="form-label text-muted small">Statut Actuel</label>
+                    <div class="text-center p-3 rounded bg-{% if request.status == 'pending' %}warning{% elif request.status == 'completed' %}success{% elif request.status == 'cancelled' %}danger{% else %}info{% endif %} bg-opacity-10">
+                        <span class="badge bg-{% if request.status == 'pending' %}warning{% elif request.status == 'completed' %}success{% elif request.status == 'cancelled' %}danger{% else %}info{% endif %} fs-6">
+                            {{ request.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Métriques -->
+                <div class="row text-center mb-4">
+                    <div class="col-6">
+                        <div class="p-2">
+                            <div class="fw-bold text-primary">{{ time_elapsed|floatformat:0 }}</div>
+                            <small class="text-muted">Minutes écoulées</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-2">
+                            <div class="fw-bold text-{% if is_overdue %}danger{% else %}success{% endif %}">
+                                {% if is_overdue %}OUI{% else %}NON{% endif %}
+                            </div>
+                            <small class="text-muted">En retard</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions rapides -->
+                <div class="d-grid gap-2">
+                    <a href="{% url 'services:update_room_service_status' request.id %}" 
+                       class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Modifier le statut
+                    </a>
+                    <a href="{% url 'services:room_service' %}" 
+                       class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personnel assigné -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-user me-2"></i>Personnel
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if request.assigned_to %}
+                <div class="text-center">
+                    <div class="bg-primary bg-opacity-10 rounded-circle p-3 d-inline-block mb-2">
+                        <i class="fas fa-user fa-2x text-primary"></i>
+                    </div>
+                    <h6 class="mb-1">{{ request.assigned_to.get_full_name|default:request.assigned_to.username }}</h6>
+                    <small class="text-muted">Assigné à cette demande</small>
+                </div>
+                {% else %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-user-slash fa-2x mb-2 opacity-50"></i>
+                    <p class="mb-0">Aucun personnel assigné</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+</style>
+{% endblock %}

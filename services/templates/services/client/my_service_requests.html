@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Demandes de Service - Hôtel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-history fa-2x text-info me-3"></i>
+                        <div>
+                            <h4 class="mb-0">Mes Demandes de Service</h4>
+                            <p class="text-sm text-muted mb-0">Historique et suivi de vos demandes</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <!-- Liste des demandes -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Vos Demandes</h5>
+                        <a href="{% url 'services:request_service' %}" class="btn btn-success btn-sm">
+                            <i class="fas fa-plus-circle me-2"></i>Nouvelle Demande
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if service_requests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Service</th>
+                                    <th>Chambre</th>
+                                    <th>Statut</th>
+                                    <th>Priorité</th>
+                                    <th>Créée le</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for request in service_requests %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ request.id }}</strong>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="{{ request.service_type.icon|default:'fas fa-concierge-bell' }} text-primary me-2"></i>
+                                            {{ request.service_type.name }}
+                                        </div>
+                                    </td>
+                                    <td>{{ request.room_number }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if request.status == 'completed' %}bg-success
+                                            {% elif request.status == 'in_progress' %}bg-primary
+                                            {% elif request.status == 'cancelled' %}bg-danger
+                                            {% else %}bg-warning{% endif %}">
+                                            {{ request.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if request.priority == 'urgent' %}bg-danger
+                                            {% elif request.priority == 'high' %}bg-warning
+                                            {% elif request.priority == 'medium' %}bg-info
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ request.get_priority_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>{{ request.created_at|date:"d/m/Y H:i" }}</small>
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary view-details" 
+                                                data-bs-toggle="modal" 
+                                                data-bs-target="#detailsModal"
+                                                data-request-id="{{ request.id }}"
+                                                data-service-type="{{ request.service_type.name }}"
+                                                data-room-number="{{ request.room_number }}"
+                                                data-status="{{ request.get_status_display }}"
+                                                data-priority="{{ request.get_priority_display }}"
+                                                data-description="{{ request.description }}"
+                                                data-special-instructions="{{ request.special_instructions }}"
+                                                data-created="{{ request.created_at|date:'d/m/Y H:i' }}"
+                                                data-updated="{{ request.updated_at|date:'d/m/Y H:i' }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucune demande de service</h5>
+                        <p class="text-muted">Vous n'avez pas encore fait de demande de service.</p>
+                        <a href="{% url 'services:request_service' %}" class="btn btn-primary">
+                            <i class="fas fa-plus-circle me-2"></i>Faire une demande
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de détails -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-labelledby="detailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="detailsModalLabel">Détails de la Demande</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Informations Générales</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>ID:</strong></td>
+                                <td id="modal-id">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Service:</strong></td>
+                                <td id="modal-service-type">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Chambre:</strong></td>
+                                <td id="modal-room-number">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Statut:</strong></td>
+                                <td id="modal-status">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Priorité:</strong></td>
+                                <td id="modal-priority">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Dates</h6>
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Créée le:</strong></td>
+                                <td id="modal-created">-</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Modifiée le:</strong></td>
+                                <td id="modal-updated">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Description</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <p id="modal-description" class="mb-0">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Instructions Spéciales</h6>
+                        <div class="card">
+                            <div class="card-body">
+                                <p id="modal-special-instructions" class="mb-0">
+                                    <em class="text-muted">Aucune instruction spéciale</em>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table tbody tr {
+    cursor: pointer;
+}
+
+.table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.view-details {
+    transition: all 0.2s;
+}
+
+.view-details:hover {
+    transform: scale(1.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion de l'affichage des détails dans le modal
+    const detailsModal = document.getElementById('detailsModal');
+    const viewDetailButtons = document.querySelectorAll('.view-details');
+    
+    viewDetailButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Récupérer les données depuis les attributs data
+            document.getElementById('modal-id').textContent = this.getAttribute('data-request-id');
+            document.getElementById('modal-service-type').textContent = this.getAttribute('data-service-type');
+            document.getElementById('modal-room-number').textContent = this.getAttribute('data-room-number');
+            document.getElementById('modal-status').textContent = this.getAttribute('data-status');
+            document.getElementById('modal-priority').textContent = this.getAttribute('data-priority');
+            document.getElementById('modal-description').textContent = this.getAttribute('data-description');
+            document.getElementById('modal-created').textContent = this.getAttribute('data-created');
+            document.getElementById('modal-updated').textContent = this.getAttribute('data-updated');
+            
+            // Gérer les instructions spéciales
+            const specialInstructions = this.getAttribute('data-special-instructions');
+            const specialInstructionsElement = document.getElementById('modal-special-instructions');
+            
+            if (specialInstructions && specialInstructions.trim() !== '') {
+                specialInstructionsElement.textContent = specialInstructions;
+                specialInstructionsElement.classList.remove('text-muted');
+            } else {
+                specialInstructionsElement.innerHTML = '<em class="text-muted">Aucune instruction spéciale</em>';
+            }
+        });
+    });
+    
+    // Affichage des messages Django
+    {% if messages %}
+        {% for message in messages %}
+            showNotification('{{ message }}', '{{ message.tags }}');
+        {% endfor %}
+    {% endif %}
+});
+
+function showNotification(message, type) {
+    // Créer une alerte Bootstrap temporaire
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type === 'error' ? 'danger' : 'success'} alert-dismissible fade show`;
+    alertDiv.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(alertDiv);
+    
+    // Auto-supprimer après 5 secondes
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.parentNode.removeChild(alertDiv);
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

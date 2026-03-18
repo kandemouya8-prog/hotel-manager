@@ -1,0 +1,209 @@
+<!-- services/templates/services/dashboard.html -->
+{% extends 'admin_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord - Services{% endblock %}
+
+{% block page_title %}Tableau de Bord des Services{% endblock %}
+{% block page_subtitle %}Gestion des services hôtel en temps réel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item active">Services</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Demandes de Service -->
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">DEMANDES DE SERVICE</h6>
+                        <h2 class="stat-number">{{ service_requests_stats.total }}</h2>
+                        <div class="d-flex gap-2 mt-2">
+                            <span class="badge bg-warning">En attente: {{ service_requests_stats.pending }}</span>
+                            <span class="badge bg-info">En cours: {{ service_requests_stats.in_progress }}</span>
+                        </div>
+                    </div>
+                    <div class="icon-circle bg-primary">
+                        <i class="fas fa-concierge-bell text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Room Service -->
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">ROOM SERVICE</h6>
+                        <h2 class="stat-number">{{ room_service_stats.total_orders }}</h2>
+                        <div class="d-flex gap-2 mt-2">
+                            <span class="badge bg-success">Aujourd'hui: {{ room_service_stats.today_orders }}</span>
+                            <span class="badge bg-primary">Revenu: {{ room_service_stats.total_revenue }} €</span>
+                        </div>
+                    </div>
+                    <div class="icon-circle bg-success">
+                        <i class="fas fa-utensils text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ménage -->
+    <div class="col-md-4 mb-4">
+        <div class="stat-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">TÂCHES MÉNAGE</h6>
+                        <h2 class="stat-number">{{ housekeeping_stats.total_tasks }}</h2>
+                        <div class="d-flex gap-2 mt-2">
+                            <span class="badge bg-warning">En attente: {{ housekeeping_stats.pending_tasks }}</span>
+                            <span class="badge bg-danger">Urgentes: {{ housekeeping_stats.urgent_tasks }}</span>
+                        </div>
+                    </div>
+                    <div class="icon-circle bg-warning">
+                        <i class="fas fa-broom text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Actions Rapides -->
+    <div class="col-12 mb-4">
+        <div class="card stat-card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Actions Rapides</h5>
+            </div>
+            <div class="card-body">
+                <div class="quick-actions">
+                    <a href="{% url 'services:service_requests_list' %}" class="quick-action-btn">
+                        <i class="fas fa-list"></i>
+                        <h6>Voir Demandes</h6>
+                        <small>Toutes les demandes de service</small>
+                    </a>
+                    <a href="{% url 'services:room_service_orders_list' %}" class="quick-action-btn">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h6>Commandes</h6>
+                        <small>Gestion room service</small>
+                    </a>
+                    <a href="{% url 'services:housekeeping_tasks_list' %}" class="quick-action-btn">
+                        <i class="fas fa-tasks"></i>
+                        <h6>Tâches Ménage</h6>
+                        <small>Planning de nettoyage</small>
+                    </a>
+                    <a href="{% url 'services:menu_management' %}" class="quick-action-btn">
+                        <i class="fas fa-book"></i>
+                        <h6>Menu</h6>
+                        <small>Gestion de la carte</small>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Demandes Récentes -->
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Demandes Récentes</h5>
+                <a href="{% url 'services:service_requests_list' %}" class="btn btn-sm btn-primary">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% for request in recent_requests %}
+                <div class="d-flex align-items-center mb-3 p-2 border rounded">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Chambre {{ request.room_number }}</h6>
+                        <p class="mb-1 text-muted small">{{ request.service_type.name }}</p>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-{{ request.status|yesno:'warning,info,success' }}">{{ request.get_status_display }}</span>
+                            <span class="badge bg-{{ request.priority|yesno:'success,warning,danger' }}">{{ request.get_priority_display }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'services:service_request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">Aucune demande récente</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Commandes Récentes -->
+    <div class="col-md-6 mb-4">
+        <div class="card stat-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Commandes Récentes</h5>
+                <a href="{% url 'services:room_service_orders_list' %}" class="btn btn-sm btn-primary">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% for order in recent_orders %}
+                <div class="d-flex align-items-center mb-3 p-2 border rounded">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">#{{ order.order_number }}</h6>
+                        <p class="mb-1 text-muted small">Chambre {{ order.room_number }} - {{ order.total_amount }} €</p>
+                        <span class="badge bg-{{ order.status|yesno:'primary,info,success' }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <a href="{% url 'services:room_service_order_detail' order.pk %}" class="btn btn-sm btn-outline-primary">Voir</a>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">Aucune commande récente</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Tâches Urgentes -->
+    <div class="col-12">
+        <div class="card stat-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Tâches Ménage Urgentes</h5>
+                <a href="{% url 'services:housekeeping_tasks_list' %}" class="btn btn-sm btn-primary">Voir tout</a>
+            </div>
+            <div class="card-body">
+                {% for task in urgent_tasks %}
+                <div class="d-flex align-items-center mb-3 p-2 border border-danger rounded">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1 text-danger">Chambre {{ task.room_number }}</h6>
+                        <p class="mb-1 text-muted small">{{ task.task_type }}</p>
+                        <div class="d-flex gap-2">
+                            <span class="badge bg-danger">{{ task.get_priority_display }}</span>
+                            <span class="badge bg-{{ task.status|yesno:'warning,info,success' }}">{{ task.get_status_display }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'services:housekeeping_task_detail' task.pk %}" class="btn btn-sm btn-outline-danger">Traiter</a>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">Aucune tâche urgente</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+</style>
+{% endblock %}

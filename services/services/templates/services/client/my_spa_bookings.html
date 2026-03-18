@@ -1,0 +1,87 @@
+<!-- services/templates/services/client/my_spa_bookings.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Réservations Spa - Services{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-1">
+                <i class="fas fa-spa me-2"></i>Mes Réservations Spa
+            </h1>
+            <p class="text-muted">Historique de vos réservations de bien-être</p>
+        </div>
+    </div>
+
+    {% if bookings %}
+    <div class="row">
+        <div class="col-12">
+            {% for booking in bookings %}
+            <div class="card mb-4 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h5 class="card-title text-primary">{{ booking.service.name }}</h5>
+                            <p class="card-text text-muted mb-2">{{ booking.service.description }}</p>
+                            <div class="d-flex flex-wrap gap-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ booking.booking_date }} à {{ booking.booking_time }}
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ booking.duration }} minutes
+                                </small>
+                                <small class="text-muted">
+                                    <i class="fas fa-money-bill me-1"></i>
+                                    {{ booking.total_price }} XOF
+                                </small>
+                            </div>
+                            {% if booking.special_requests %}
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <strong>Demandes spéciales:</strong> {{ booking.special_requests }}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <span class="badge {% if booking.status == 'confirmed' %}bg-success
+                                              {% elif booking.status == 'pending' %}bg-warning
+                                              {% elif booking.status == 'in_progress' %}bg-info
+                                              {% elif booking.status == 'completed' %}bg-secondary
+                                              {% else %}bg-danger{% endif %} fs-6 px-3 py-2">
+                                {{ booking.get_status_display }}
+                            </span>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    Réservé le {{ booking.created_at|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-spa fa-4x text-muted mb-3 opacity-50"></i>
+                    <h4 class="text-muted">Aucune réservation</h4>
+                    <p class="text-muted mb-4">Vous n'avez pas encore de réservation de spa.</p>
+                    <a href="{% url 'services:spa_service' %}" class="btn btn-primary">
+                        <i class="fas fa-spa me-2"></i>Découvrir nos services
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

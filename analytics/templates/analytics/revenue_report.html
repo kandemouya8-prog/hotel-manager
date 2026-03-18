@@ -1,0 +1,258 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Rapport des Revenus - Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Rapport des Revenus</h1>
+                <div>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="year" class="form-label">Année</label>
+                            <select name="year" id="year" class="form-select">
+                                {% for year in available_years %}
+                                <option value="{{ year }}" {% if year == year %}selected{% endif %}>{{ year }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="month" class="form-label">Mois</label>
+                            <select name="month" id="month" class="form-select">
+                                {% for i in "123456789101112" %}
+                                <option value="{{ i }}" {% if i == month %}selected{% endif %}>
+                                    {{ i }} - {{ i|date:"F" }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-filter"></i> Appliquer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Statistiques Principales -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ total_revenue|floatformat:0 }} XOF</h3>
+                    <p class="text-muted">Revenu Total du Mois</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ avg_daily_revenue|floatformat:0 }} XOF</h3>
+                    <p class="text-muted">Revenu Journalier Moyen</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h3 class="text-info">
+                        {% if best_day %}
+                            {{ best_day.revenue|floatformat:0 }} XOF
+                        {% else %}
+                            0 XOF
+                        {% endif %}
+                    </h3>
+                    <p class="text-muted">Meilleur Jour</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique des Revenus Quotidiens -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Revenus Quotidiens - {{ month_name }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="dailyRevenueChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau des Revenus Quotidiens -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Détail des Revenus Quotidiens</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Jour</th>
+                                    <th>Revenu (XOF)</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for day in daily_revenue %}
+                                <tr>
+                                    <td>{{ day.date|date:"d/m/Y" }}</td>
+                                    <td>{{ day.day_name }}</td>
+                                    <td class="fw-bold">{{ day.revenue|floatformat:0 }} XOF</td>
+                                    <td>
+                                        <span class="badge {% if day.revenue > avg_daily_revenue %}bg-success{% else %}bg-warning{% endif %}">
+                                            {% if day.revenue > avg_daily_revenue %}
+                                                Au-dessus de la moyenne
+                                            {% else %}
+                                                En dessous de la moyenne
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Aucune donnée disponible</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Répartition par Type de Chambre -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Répartition des Revenus par Type de Chambre</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Type de Chambre</th>
+                                    <th>Revenu (XOF)</th>
+                                    <th>Pourcentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for room_type, revenue in room_type_revenue.items %}
+                                <tr>
+                                    <td>{{ room_type }}</td>
+                                    <td class="fw-bold">{{ revenue|floatformat:0 }} XOF</td>
+                                    <td>
+                                        {% widthratio revenue total_revenue 100 %}%
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center">Aucune donnée disponible</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dailyRevenueCtx = document.getElementById('dailyRevenueChart');
+    if (dailyRevenueCtx) {
+        const labels = [{% for day in daily_revenue %}'{{ day.date|date:"d" }}',{% endfor %}];
+        const data = [{% for day in daily_revenue %}{{ day.revenue|floatformat:0 }},{% endfor %}];
+        
+        new Chart(dailyRevenueCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenu Journalier (XOF)',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Évolution des Revenus Quotidiens'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Revenus (XOF)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Jours du mois'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.chart-container {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+</style>
+{% endblock %}

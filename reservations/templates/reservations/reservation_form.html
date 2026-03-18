@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Réserver une Chambre - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-calendar-plus me-2"></i>Réserver la Chambre {{ room.number }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Résumé chambre -->
+                    <div class="room-summary mb-4 p-3 bg-light rounded">
+                        <div class="row">
+                            <div class="col-md-4">
+                                {% if room.get_main_image %}
+                                    <img src="{{ room.get_main_image.url }}" class="img-fluid rounded" alt="Chambre {{ room.number }}">
+                                {% else %}
+                                    <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 120px;">
+                                        <i class="fas fa-bed fa-2x text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <h5 class="text-primary">{{ room.room_type.name }}</h5>
+                                <p class="mb-1"><i class="fas fa-user me-2"></i>Capacité: {{ room.room_type.capacity }} personnes</p>
+                                <p class="mb-1"><i class="fas fa-money-bill me-2"></i>Prix: {{ room.room_type.price }} XOF/nuit</p>
+                                {% if check_in and check_out %}
+                                    <p class="mb-1"><i class="fas fa-calendar me-2"></i>{{ check_in }} → {{ check_out }}</p>
+                                    <p class="mb-0"><i class="fas fa-money-bill-wave me-2"></i>Total: {{ total_price }} XOF</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone d’alerte -->
+                    <div id="alertBox" class="alert alert-danger d-none" role="alert"></div>
+
+                    <form method="post" id="reservationForm" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                <p class="mb-0">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Date d'arrivée</label>
+                                <input type="date" name="check_in" id="check_in" class="form-control" 
+                                       value="{{ check_in|default:'' }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Date de départ</label>
+                                <input type="date" name="check_out" id="check_out" class="form-control" 
+                                       value="{{ check_out|default:'' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Nombre de personnes</label>
+                            <input type="number" name="number_of_guests" id="number_of_guests" class="form-control"
+                                   inputmode="numeric" pattern="[0-9]*"
+                                   min="1" max="{{ room.room_type.capacity }}" 
+                                   value="{{ request.GET.guests|default:'1' }}" required>
+                            <div class="form-text">Maximum {{ room.room_type.capacity }} personne(s)</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Demandes spéciales (optionnel)</label>
+                            <textarea name="special_requests" class="form-control" rows="3" 
+                                      placeholder="Ex: Lit bébé, régime particulier...">{{ form.special_requests.value|default:'' }}</textarea>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{% url 'rooms:room_detail' room.id %}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check me-2"></i>Confirmer la réservation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Infos importantes -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Informations importantes</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i> Réservation soumise à confirmation</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Annulation gratuite 48h avant l'arrivée</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Paiement à l'arrivée à l'hôtel</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Check-in à partir de 14h, check-out avant 12h</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const checkInInput = document.getElementById("check_in");
+    const checkOutInput = document.getElementById("check_out");
+    const guestInput = document.getElementById("number_of_guests");
+    const alertBox = document.getElementById("alertBox");
+    const form = document.getElementById("reservationForm");
+
+    const maxCapacity = parseInt("{{ room.room_type.capacity }}");
+    const maxStay = 30;
+
+    // Empêcher les dates passées
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const todayStr = today.toISOString().split("T")[0];
+    checkInInput.min = todayStr;
+    checkOutInput.min = todayStr;
+
+    function showAlert(message) {
+        alertBox.innerHTML = message;
+        alertBox.classList.remove("d-none");
+    }
+
+    function clearAlert() {
+        alertBox.classList.add("d-none");
+    }
+
+    // Validation des dates
+    function validateDates(showMessage = true) {
+        clearAlert();
+        if (!checkInInput.value || !checkOutInput.value) return false;
+
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+
+        if (checkIn < today) {
+            if (showMessage) showAlert("❌ La date d'arrivée ne peut pas être dans le passé.");
+            return false;
+        }
+        if (checkOut <= checkIn) {
+            if (showMessage) showAlert("❌ La date de départ doit être après la date d'arrivée.");
+            return false;
+        }
+
+        const nights = (checkOut - checkIn) / (1000 * 60 * 60 * 24);
+        if (nights > maxStay) {
+            if (showMessage) showAlert("⚠️ Séjour maximum autorisé : " + maxStay + " nuits.");
+            return false;
+        }
+
+        return true;
+    }
+
+    checkInInput.addEventListener("change", () => validateDates(false));
+    checkOutInput.addEventListener("change", () => validateDates(false));
+
+    // Validation personnes
+    guestInput.addEventListener("input", function() {
+        clearAlert();
+        let val = this.value.replace(/\D/g, ""); // supprimer lettres
+        this.value = val;
+
+        let guests = parseInt(val);
+        if (isNaN(guests) || guests < 1) {
+            showAlert("⚠️ Le nombre de personnes doit être au moins 1.");
+            this.value = 1;
+        }
+        if (guests > maxCapacity) {
+            showAlert("⚠️ Cette chambre ne peut accueillir que " + maxCapacity + " personne(s) max.");
+            this.value = maxCapacity;
+        }
+    });
+
+    // Validation avant soumission
+    form.addEventListener("submit", function(event) {
+        let guests = parseInt(guestInput.value);
+
+        if (!validateDates(true)) {
+            event.preventDefault();
+            return;
+        }
+        if (isNaN(guests) || guests < 1 || guests > maxCapacity) {
+            event.preventDefault();
+            showAlert("❌ Nombre de personnes invalide.");
+            return;
+        }
+    });
+});
+
+// Validation avant soumission
+form.addEventListener("submit", function(event) {
+    console.log("Formulaire en cours de soumission...");
+    
+    let guests = parseInt(guestInput.value);
+    console.log("Nombre de personnes:", guests);
+    console.log("Date arrivée:", checkInInput.value);
+    console.log("Date départ:", checkOutInput.value);
+
+    if (!validateDates(true)) {
+        console.log("Validation des dates échouée");
+        event.preventDefault();
+        return;
+    }
+    if (isNaN(guests) || guests < 1 || guests > maxCapacity) {
+        console.log("Validation des personnes échouée");
+        event.preventDefault();
+        showAlert("❌ Nombre de personnes invalide.");
+        return;
+    }
+    
+    console.log("Validation réussie, soumission du formulaire");
+    
+    // Afficher un loading
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Traitement...';
+});
+</script>
+
+
+{% endblock %}
+

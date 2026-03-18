@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Annuler la Réservation - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-times-circle me-2"></i>Annuler la Réservation
+                    </h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="text-danger mb-4">
+                        <i class="fas fa-exclamation-triangle fa-5x"></i>
+                    </div>
+                    
+                    <h3 class="text-danger mb-3">Êtes-vous sûr ?</h3>
+                    
+                    <p class="text-muted mb-4">
+                        Vous êtes sur le point d'annuler votre réservation #{{ reservation.id }}.
+                        Cette action est irréversible.
+                    </p>
+
+                    <!-- Détails de la réservation -->
+                    <div class="reservation-summary mb-4 p-3 bg-light rounded">
+                        <h5 class="text-primary">Détails de la réservation</h5>
+                        <p class="mb-1"><strong>Chambre:</strong> {{ reservation.room.number }} - {{ reservation.room.room_type.name }}</p>
+                        <p class="mb-1"><strong>Dates:</strong> {{ reservation.check_in|date:"d/m/Y" }} → {{ reservation.check_out|date:"d/m/Y" }}</p>
+                        <p class="mb-1"><strong>Durée:</strong> {{ reservation.nights_count }} nuit(s)</p>
+                        <p class="mb-0"><strong>Prix total:</strong> {{ reservation.total_price }} XOF</p>
+                    </div>
+
+                    <!-- Politique d'annulation -->
+                    <div class="alert alert-info mb-4">
+                        <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Politique d'annulation</h6>
+                        <ul class="mb-0 ps-3">
+                            <li>Annulation gratuite jusqu'à 48h avant l'arrivée</li>
+                            <li>Frais d'annulation applicables après ce délai</li>
+                            <li>Contactez-nous pour toute question</li>
+                        </ul>
+                    </div>
+
+                    <!-- Formulaire d'annulation -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-center">
+                            <a href="{% url 'reservations:reservation_detail' reservation.id %}" 
+                               class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-times me-2"></i>Confirmer l'annulation
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Contact d'urgence -->
+                    <div class="mt-4">
+                        <p class="text-muted">Pour toute question, contactez-nous :</p>
+                        <div class="contact-info">
+                            <p><i class="fas fa-phone me-2"></i> +221 77 394 15 73</p>
+                            <p><i class="fab fa-whatsapp me-2"></i> WhatsApp: +221 77 394 15 73</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

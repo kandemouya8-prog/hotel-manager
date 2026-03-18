@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement Wave - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-purple text-white text-center py-4">
+                    <img src="{% static 'images/wave-logo.jpg' %}" alt="Wave" height="40" class="mb-3">
+                    <h4 class="mb-0">Paiement Sécurisé Wave</h4>
+                </div>
+                <div class="card-body p-4">
+                    <!-- Résumé du paiement -->
+                    <div class="payment-summary mb-4">
+                        <div class="d-flex justify-content-between align-items-center p-3 border rounded">
+                            <div>
+                                <h6 class="mb-1">Réservation #{{ payment.reservation.id }}</h6>
+                                <small class="text-muted">{{ payment.reservation.room.room_type.name }}</small>
+                            </div>
+                            <div class="text-end">
+                                <h5 class="text-purple mb-0">{{ payment.amount }} XOF</h5>
+                                <small class="text-muted">Total TTC</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Numéro Wave -->
+                        <div class="mb-4">
+                            <label for="{{ form.phone_number.id_for_label }}" class="form-label fw-semibold">
+                                <i class="fas fa-mobile-alt me-2 text-purple"></i>Numéro Wave
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">+221</span>
+                                {{ form.phone_number }}
+                            </div>
+                            {% if form.phone_number.errors %}
+                            <div class="text-danger small mt-1">{{ form.phone_number.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Exemple: 77 123 45 67</div>
+                        </div>
+
+                        <!-- Code PIN -->
+                        <div class="mb-4">
+                            <label for="{{ form.pin_code.id_for_label }}" class="form-label fw-semibold">
+                                <i class="fas fa-lock me-2 text-purple"></i>Code PIN Wave
+                            </label>
+                            {{ form.pin_code }}
+                            {% if form.pin_code.errors %}
+                            <div class="text-danger small mt-1">{{ form.pin_code.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">Votre code secret à 4 chiffres</div>
+                        </div>
+
+                        <!-- Sécurité -->
+                        <div class="security-info alert alert-light border">
+                            <div class="d-flex">
+                                <i class="fas fa-shield-alt fa-2x text-purple me-3"></i>
+                                <div>
+                                    <h6 class="alert-heading mb-2">Paiement 100% Sécurisé</h6>
+                                    <p class="mb-0 small text-muted">
+                                        Vos informations sont cryptées et protégées. Wave utilise les plus hauts standards de sécurité.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-grid gap-3 mt-4">
+                            <button type="submit" class="btn btn-purple btn-lg py-3 fw-semibold">
+                                <i class="fas fa-lock me-2"></i>Payer {{ payment.amount }} XOF avec Wave
+                            </button>
+                            <a href="{% url 'payments:payment_method' payment.reservation.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Autre méthode de paiement
+                            </a>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Footer sécurisé -->
+                <div class="card-footer bg-light text-center py-3">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <small class="text-muted">
+                                <i class="fas fa-lock me-1"></i>Transaction sécurisée SSL
+                            </small>
+                        </div>
+                        <div class="col">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt me-1"></i>Certifié Wave
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-purple { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important; 
+}
+.btn-purple { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    font-weight: 600;
+}
+.btn-purple:hover {
+    background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+.text-purple { color: #667eea !important; }
+.payment-summary {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 15px;
+}
+</style>
+{% endblock %}

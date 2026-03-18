@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Wi-Fi Premium - Hôtel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-wifi fa-2x text-primary me-3"></i>
+                        <div>
+                            <h4 class="mb-0">Wi-Fi Premium</h4>
+                            <p class="text-sm text-muted mb-0">Connexion haut débit gratuite</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations de connexion -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations de Connexion</h5>
+                </div>
+                <div class="card-body">
+                    <div class="connection-info">
+                        <div class="info-item mb-3 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Nom du réseau (SSID) :</strong>
+                                <span class="badge bg-primary">Hotel_Premium_WiFi</span>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item mb-3 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Mot de passe :</strong>
+                                <span class="badge bg-success">Welcome2025!</span>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item mb-3 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Type de sécurité :</strong>
+                                <span class="badge bg-info">WPA2</span>
+                            </div>
+                        </div>
+                        
+                        <div class="info-item mb-3 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <strong>Bande :</strong>
+                                <span class="badge bg-warning">2.4GHz & 5GHz</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- QR Code pour connexion rapide -->
+                    <div class="text-center mt-4">
+                        <div class="qr-code-container p-4 border rounded bg-white">
+                            <h6 class="mb-3">Scannez pour vous connecter rapidement</h6>
+                            <div class="qr-placeholder bg-light rounded d-flex align-items-center justify-content-center" style="height: 200px; width: 200px; margin: 0 auto;">
+                                <div class="text-center">
+                                    <i class="fas fa-qrcode fa-3x text-muted mb-2"></i>
+                                    <p class="small text-muted mb-0">QR Code Wi-Fi</p>
+                                </div>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">Scannez ce code avec votre smartphone</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques de connexion -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Votre Connexion</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-success mb-0">{% if connected %}Connecté{% else %}Déconnecté{% endif %}</h3>
+                                <small class="text-muted">Statut</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-info mb-0">150 Mbps</h3>
+                                <small class="text-muted">Vitesse</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-item">
+                                <h3 class="text-primary mb-0">28 ms</h3>
+                                <small class="text-muted">Ping</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Utilisation données :</span>
+                            <span>1.2 GB / Illimité</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Services et assistance -->
+        <div class="col-lg-6">
+            <!-- Forfaits disponibles -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Forfaits Wi-Fi Disponibles</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Forfait Standard (gratuit) -->
+                        <div class="col-md-6 mb-3">
+                            <div class="plan-card p-3 border rounded h-100">
+                                <div class="text-center mb-3">
+                                    <i class="fas fa-wifi fa-2x text-success"></i>
+                                </div>
+                                <h6 class="text-center">Standard</h6>
+                                <div class="text-center mb-3">
+                                    <span class="h4 text-success">Gratuit</span>
+                                </div>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Vitesse : 50 Mbps</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>1 appareil simultané</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Navigation web</li>
+                                    <li class="mb-1"><i class="fas fa-times text-danger me-2"></i>Streaming HD</li>
+                                    <li class="mb-1"><i class="fas fa-times text-danger me-2"></i>Jeux en ligne</li>
+                                </ul>
+                                <button class="btn btn-outline-success w-100 btn-sm" disabled>
+                                    Actuellement actif
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Forfait Premium -->
+                        <div class="col-md-6 mb-3">
+                            <div class="plan-card p-3 border rounded h-100">
+                                <div class="text-center mb-3">
+                                    <i class="fas fa-crown fa-2x text-warning"></i>
+                                </div>
+                                <h6 class="text-center">Premium</h6>
+                                <div class="text-center mb-3">
+                                    <span class="h4 text-warning">€9.99</span>
+                                    <small class="text-muted d-block">/ 24h</small>
+                                </div>
+                                <ul class="list-unstyled small">
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Vitesse : 150 Mbps</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>4 appareils simultanés</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Streaming 4K</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>Jeux en ligne</li>
+                                    <li class="mb-1"><i class="fas fa-check text-success me-2"></i>VPN inclus</li>
+                                </ul>
+                                <button class="btn btn-warning w-100 btn-sm">
+                                    <i class="fas fa-bolt me-1"></i>Améliorer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistance et support -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Support Technique</h5>
+                </div>
+                <div class="card-body">
+                    <div class="support-options">
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-primary text-start">
+                                <i class="fas fa-redo me-2"></i>Réinitialiser la connexion
+                            </button>
+                            <button class="btn btn-outline-info text-start">
+                                <i class="fas fa-download me-2"></i>Tester la vitesse
+                            </button>
+                            <button class="btn btn-outline-warning text-start">
+                                <i class="fas fa-question-circle me-2"></i>Guide de dépannage
+                            </button>
+                            <button class="btn btn-outline-danger text-start">
+                                <i class="fas fa-phone me-2"></i>Contacter le support
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations importantes -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Informations Importantes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Conditions d'utilisation</h6>
+                        <ul class="small mb-0 ps-3">
+                            <li>Accès illimité pour tous les clients</li>
+                            <li>Usage personnel uniquement</li>
+                            <li>Respect de la charte d'utilisation</li>
+                            <li>Support disponible 24h/24</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="connection-stats">
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Appareils connectés :</span>
+                            <span>1/1</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Dernière connexion :</span>
+                            <span>Aujourd'hui, 00:15</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted">
+                            <span>Session active :</span>
+                            <span>2h 15min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.plan-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.plan-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.info-item {
+    border-left: 4px solid #007bff;
+}
+
+.stat-item {
+    padding: 10px;
+}
+
+.qr-placeholder {
+    border: 2px dashed #dee2e6;
+}
+
+.support-options .btn {
+    padding: 12px 16px;
+    border: 1px solid #dee2e6;
+}
+
+.support-options .btn:hover {
+    background-color: #f8f9fa;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Test de vitesse simulé
+    document.querySelector('[class*="Tester la vitesse"]').addEventListener('click', function() {
+        const button = this;
+        const originalText = button.innerHTML;
+        
+        button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Test en cours...';
+        button.disabled = true;
+        
+        // Simulation du test de vitesse
+        setTimeout(() => {
+            button.innerHTML = '<i class="fas fa-check me-2"></i>Test terminé - 148 Mbps';
+            button.classList.remove('btn-outline-info');
+            button.classList.add('btn-success');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('btn-success');
+                button.classList.add('btn-outline-info');
+                button.disabled = false;
+            }, 3000);
+        }, 2000);
+    });
+    
+    // Réinitialisation de connexion
+    document.querySelector('[class*="Réinitialiser la connexion"]').addEventListener('click', function() {
+        const button = this;
+        const originalText = button.innerHTML;
+        
+        button.innerHTML = '<i class="fas fa-sync fa-spin me-2"></i>Réinitialisation...';
+        button.disabled = true;
+        
+        setTimeout(() => {
+            button.innerHTML = '<i class="fas fa-check me-2"></i>Connexion rétablie';
+            button.classList.remove('btn-outline-primary');
+            button.classList.add('btn-success');
+            
+            setTimeout(() => {
+                button.innerHTML = originalText;
+                button.classList.remove('btn-success');
+                button.classList.add('btn-outline-primary');
+                button.disabled = false;
+            }, 2000);
+        }, 1500);
+    });
+});
+</script>
+{% endblock %}

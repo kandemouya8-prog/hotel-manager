@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mes Paiements - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Mes Paiements
+                    </h4>
+                    <span class="badge bg-light text-primary">
+                        {{ payments.count }} paiement(s)
+                    </span>
+                </div>
+                <div class="card-body">
+                    {% if payments %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Date</th>
+                                    <th>Réservation</th>
+                                    <th>Chambre</th>
+                                    <th>Montant</th>
+                                    <th>Méthode</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>
+                                        <strong>#{{ payment.payment_id|slice:":8" }}</strong>
+                                        {% if payment.transaction_id %}
+                                        <br>
+                                        <small class="text-muted" title="{{ payment.transaction_id }}">
+                                            {{ payment.transaction_id }}
+                                        </small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'reservations:reservation_detail' payment.reservation.id %}" 
+                                           class="text-decoration-none text-primary">
+                                            Réservation #{{ payment.reservation.id }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            Chambre {{ payment.reservation.room.number }}
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-success">{{ payment.amount }} XOF</td>
+                                    <td>
+                                        <span class="badge bg-info text-white">
+                                            {{ payment.method.get_name_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% elif payment.status == 'failed' %}danger{% else %}secondary{% endif %}">
+                                            {{ payment.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <!-- Voir les détails -->
+                                            <a href="{% url 'payments:payment_detail' payment.id %}" 
+                                               class="btn btn-outline-primary"
+                                               title="Voir les détails">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            
+                                            <!-- Télécharger la facture PDF -->
+                                            {% if payment.status == 'completed' %}
+                                            <a href="{% url 'payments:download_invoice' payment.id %}" 
+                                               class="btn btn-outline-success"
+                                               title="Télécharger la facture PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                            {% endif %}
+                                            
+                                            <!-- Supprimer (seulement pour certains statuts) -->
+                                            {% if payment.status in 'pending failed' %}
+                                            <button type="button" 
+                                                    class="btn btn-outline-danger" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#deleteModal{{ payment.id }}"
+                                                    title="Supprimer">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <!-- Modal de confirmation de suppression -->
+                                        <div class="modal fade" id="deleteModal{{ payment.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Confirmer la suppression</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>Êtes-vous sûr de vouloir supprimer le paiement #{{ payment.payment_id|slice:":8" }} ?</p>
+                                                        <p class="text-muted">Cette action est irréversible.</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                        <form method="post" action="{% url 'payments:delete_payment' payment.id %}">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-credit-card fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucun paiement trouvé</h5>
+                        <p class="text-muted">Vous n'avez effectué aucun paiement pour le moment.</p>
+                        <a href="{% url 'rooms:room_list' %}" class="btn btn-primary">
+                            <i class="fas fa-bed me-2"></i>Réserver une chambre
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+.badge {
+    font-size: 0.85em;
+}
+.btn-group-sm > .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+</style>
+{% endblock %}

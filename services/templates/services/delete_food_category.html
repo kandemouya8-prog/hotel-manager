@@ -1,0 +1,55 @@
+<!-- services/templates/services/delete_food_category.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Supprimer Catégorie - Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirmer la suppression
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <i class="fas fa-trash-alt fa-4x text-danger opacity-50 mb-3"></i>
+                    <h4 class="text-dark">Supprimer "{{ category.name }}" ?</h4>
+                </div>
+
+                {% if category.menuitem_set.exists %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention !</strong> Cette catégorie contient 
+                    <strong>{{ category.menuitem_set.count }}</strong> article(s). 
+                    La suppression n'est pas possible tant que des articles y sont associés.
+                </div>
+                {% else %}
+                <p class="text-muted mb-4">
+                    Êtes-vous sûr de vouloir supprimer définitivement cette catégorie ? 
+                    Cette action est irréversible.
+                </p>
+                {% endif %}
+
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{% url 'services:food_categories' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Annuler
+                    </a>
+                    
+                    {% if not category.menuitem_set.exists %}
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

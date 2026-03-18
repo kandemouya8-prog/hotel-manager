@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Confirmation de Réservation - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body text-center p-5">
+                    <div class="text-success mb-4">
+                        <i class="fas fa-check-circle fa-5x"></i>
+                    </div>
+                    
+                    <h1 class="text-success mb-3">Réservation Confirmée !</h1>
+                    
+                    <p class="lead text-muted mb-4">
+                        Votre réservation a été enregistrée avec succès et est en attente de confirmation.
+                        Vous recevrez un email/SMS de confirmation sous peu.
+                    </p>
+
+                    <!-- Détails de la réservation -->
+                    <div class="confirmation-details mb-4">
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body">
+                                        <h5 class="text-primary mb-3">Détails de votre réservation</h5>
+                                        <div class="text-start">
+                                            <p><strong>Référence:</strong> #{{ reservation.id }}</p>
+                                            <p><strong>Chambre:</strong> {{ reservation.room.number }} - {{ reservation.room.room_type.name }}</p>
+                                            <p><strong>Dates:</strong> {{ reservation.check_in|date:"d/m/Y" }} → {{ reservation.check_out|date:"d/m/Y" }}</p>
+                                            <p><strong>Durée:</strong> {{ reservation.nights_count }} nuit(s)</p>
+                                            <p><strong>Personnes:</strong> {{ reservation.number_of_guests }}</p>
+                                            <!-- <p><strong>Prix total:</strong> <span class="text-success">{{ reservation.total_price }} XOF</span></p> -->
+                                            <p><strong>Prix total:</strong> <span class="text-success">{{ reservation.room.room_type.price }} XOF</span></p>
+                                            <p><strong>Statut:</strong> <span class="badge bg-warning">En attente de confirmation</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="alert alert-info mb-4">
+                        <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Prochaines étapes</h6>
+                        <ul class="mb-0 ps-3">
+                            <li>Notre équipe va traiter votre réservation sous 24h</li>
+                            <li>Vous recevrez une confirmation par SMS/email</li>
+                            <li>Présentez-vous à la réception le jour de votre arrivée</li>
+                            <li>Paiement sur place à votre arrivée</li>
+                        </ul>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-center">
+                        <a href="{% url 'reservations:my_reservations' %}" class="btn btn-primary me-md-2">
+                            <i class="fas fa-list me-2"></i>Mes Réservations
+                        </a>
+                        <a href="{% url 'reservations:reservation_detail' reservation.id %}" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-2"></i>Voir les Détails
+                        </a>
+                        <a href="{% url 'rooms:room_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-bed me-2"></i>Autres Chambres
+                        </a>
+                    </div>
+
+                    <!-- Contact -->
+                    <div class="mt-5">
+                        <p class="text-muted">Besoin d'aide ? Contactez-nous :</p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <span class="text-primary"><i class="fas fa-phone me-1"></i> +221 77 394 15 73</span>
+                            <span class="text-primary"><i class="fab fa-whatsapp me-1"></i> WhatsApp</span>
+                            <span class="text-primary"><i class="fas fa-envelope me-1"></i> contact@hotel.sn</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

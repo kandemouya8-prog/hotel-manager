@@ -1,0 +1,79 @@
+<nav class="admin-sidebar">
+    <div class="sidebar-brand">
+        <h4><i class="fas fa-hotel"></i> Hôtel Admin</h4>
+        <small class="text-muted">Panel d'administration</small>
+    </div>
+    
+    <ul class="nav flex-column sidebar-nav">
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'dashboard' %}active{% endif %}" 
+               href="{% url 'hotel_admin:dashboard' %}">
+                <i class="fas fa-tachometer-alt"></i> Tableau de Bord
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'reservations' %}active{% endif %}" 
+               href="{% url 'hotel_admin:reservation_management' %}">
+                <i class="fas fa-calendar-check"></i> Réservations
+                <span class="badge bg-warning float-end" id="pending-reservations-count">0</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'rooms' %}active{% endif %}" 
+               href="{% url 'hotel_admin:room_management' %}">
+                <i class="fas fa-bed"></i> Chambres
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'guests' %}active{% endif %}" 
+               href="{% url 'hotel_admin:guest_management' %}">
+                <i class="fas fa-users"></i> Clients
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'staff' %}active{% endif %}" 
+               href="{% url 'hotel_admin:staff_management' %}">
+                <i class="fas fa-user-tie"></i> Personnel
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'finances' %}active{% endif %}" 
+               href="{% url 'hotel_admin:finances' %}">
+                <i class="fas fa-chart-line"></i> Finances
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'reports' %}active{% endif %}" 
+               href="{% url 'hotel_admin:reports' %}">
+                <i class="fas fa-file-alt"></i> Rapports
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link {% if current_section == 'settings' %}active{% endif %}" 
+               href="{% url 'hotel_admin:settings' %}">
+                <i class="fas fa-cog"></i> Paramètres
+            </a>
+        </li>
+        
+        <li class="nav-item mt-4">
+            <div class="px-3 py-2">
+                <small class="text-muted">Connecté en tant que:</small>
+                <br>
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+            </div>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:logout' %}">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        </li>
+    </ul>
+</nav>

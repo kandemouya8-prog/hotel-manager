@@ -1,0 +1,384 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Tendances des Réservations - Analytics{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3">Tendances des Réservations</h1>
+                <div>
+                    <a href="{% url 'analytics:dashboard' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Retour au Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="get" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="months" class="form-label">Période d'analyse</label>
+                            <select name="months" id="months" class="form-select">
+                                <option value="3" {% if months == 3 %}selected{% endif %}>3 mois</option>
+                                <option value="6" {% if months == 6 %}selected{% endif %}>6 mois</option>
+                                <option value="12" {% if months == 12 %}selected{% endif %}>12 mois</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-chart-line"></i> Appliquer
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <a href="{% url 'analytics:export_data' %}?type=monthly_trends&format=csv" class="btn btn-success w-100">
+                                <i class="fas fa-download"></i> Exporter CSV
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-danger">
+        <i class="fas fa-exclamation-triangle"></i> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Indicateurs de Performance -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <h3 class="text-primary">{{ trends|length }}</h3>
+                    <p class="text-muted">Mois analysés</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <h3 class="text-success">{{ booking_growth }}%</h3>
+                    <p class="text-muted">Croissance Réservations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <h3 class="text-info">{{ revenue_growth }}%</h3>
+                    <p class="text-muted">Croissance Revenus</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <h3 class="text-warning">
+                        {% if trends %}
+                            {% with last_item=trends|last %}
+                                {{ last_item.occupancy|default:0 }}%
+                            {% endwith %}
+                        {% else %}
+                            0%
+                        {% endif %}
+                    </h3>
+                    <p class="text-muted">Dernier Taux d'Occupation</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row">
+        <!-- Graphique des Réservations -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Évolution des Réservations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="bookingsChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique des Revenus -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Évolution des Revenus (XOF)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="revenueChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graphique d'Occupation -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Taux d'Occupation (%)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="occupancyChart" height="250"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques Comparatives -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Résumé des Performances</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Mois</th>
+                                    <th>Réservations</th>
+                                    <th>Revenus</th>
+                                    <th>Occupation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trend in trends %}
+                                <tr>
+                                    <td>{{ trend.label }}</td>
+                                    <td>{{ trend.bookings }}</td>
+                                    <td>{{ trend.revenue|floatformat:0 }} XOF</td>
+                                    <td>{{ trend.occupancy }}%</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Aucune donnée disponible</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyse Détailée -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Analyse Détailée par Mois</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Période</th>
+                                    <th>Total Réservations</th>
+                                    <th>Confirmées</th>
+                                    <th>Annulées</th>
+                                    <th>Revenu Total</th>
+                                    <th>Taux d'Occupation</th>
+                                    <th>Taux d'Annulation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trend in trends %}
+                                <tr>
+                                    <td><strong>{{ trend.label }}</strong></td>
+                                    <td>{{ trend.bookings }}</td>
+                                    <td class="text-success">{{ trend.confirmed }}</td>
+                                    <td class="text-danger">{{ trend.cancelled }}</td>
+                                    <td class="text-primary">{{ trend.revenue|floatformat:0 }} XOF</td>
+                                    <td>
+                                        <span class="badge {% if trend.occupancy > 70 %}bg-success{% elif trend.occupancy > 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ trend.occupancy }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if trend.bookings > 0 %}
+                                            {% widthratio trend.cancelled trend.bookings 100 as cancellation_rate %}
+                                            <span class="badge {% if cancellation_rate > 20 %}bg-danger{% elif cancellation_rate > 10 %}bg-warning{% else %}bg-success{% endif %}">
+                                                {{ cancellation_rate }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">0%</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center">Aucune donnée disponible pour l'analyse</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Données des graphiques
+    const labels = {{ chart_labels|safe }};
+    const bookingsData = {{ bookings_data|safe }};
+    const revenueData = {{ revenue_data|safe }};
+    const occupancyData = {{ occupancy_data|safe }};
+
+    // Graphique des Réservations
+    const bookingsCtx = document.getElementById('bookingsChart');
+    if (bookingsCtx && labels.length > 0) {
+        new Chart(bookingsCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Nombre de Réservations',
+                    data: bookingsData,
+                    borderColor: '#36A2EB',
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Évolution Mensuelle des Réservations'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Nombre de Réservations'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique des Revenus
+    const revenueCtx = document.getElementById('revenueChart');
+    if (revenueCtx && labels.length > 0) {
+        new Chart(revenueCtx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Revenus (XOF)',
+                    data: revenueData,
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Revenus Mensuels'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Revenus (XOF)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Graphique d'Occupation
+    const occupancyCtx = document.getElementById('occupancyChart');
+    if (occupancyCtx && labels.length > 0) {
+        new Chart(occupancyCtx.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Taux d\'Occupation (%)',
+                    data: occupancyData,
+                    borderColor: '#FF6384',
+                    backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: 'Évolution du Taux d\'Occupation'
+                    }
+                },
+                scales: {
+                    y: {
+                        min: 0,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Taux d\'Occupation (%)'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+
+<style>
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+.card {
+    margin-bottom: 20px;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    border: 1px solid rgba(0, 0, 0, 0.125);
+}
+.table th {
+    border-top: none;
+    font-weight: 600;
+}
+</style>
+{% endblock %}

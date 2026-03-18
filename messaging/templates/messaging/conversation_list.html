@@ -1,0 +1,268 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static messaging_filters %}
+
+{% block title %}Messagerie - Admin Hôtel{% endblock %}
+
+{% block page_title %}Messagerie WhatsApp{% endblock %}
+{% block page_subtitle %}Gestion des conversations clients{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item active">Messagerie</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Statistiques -->
+    <div class="col-12 mb-4">
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card animate-fade-up">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Total Conversations</h6>
+                                <h2 class="stat-number">{{ total_conversations }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-comments fa-2x text-primary"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card animate-fade-up">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">En Attente</h6>
+                                <h2 class="stat-number text-warning">{{ open_conversations }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x text-warning"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card animate-fade-up">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">En Cours</h6>
+                                <h2 class="stat-number text-info">{{ pending_conversations }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-reply fa-2x text-info"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stat-card animate-fade-up">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h6 class="card-title text-muted mb-2">Résolues</h6>
+                                <h2 class="stat-number text-success">{{ resolved_conversations }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x text-success"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres et Recherche -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <form method="get" class="d-flex gap-2">
+                            <input type="text" name="q" class="form-control" 
+                                   placeholder="Rechercher par client, téléphone, sujet..." 
+                                   value="{{ request.GET.q }}">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            {% if request.GET.q %}
+                            <a href="?" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i>
+                            </a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="btn-group">
+                            <a href="?" class="btn btn-outline-primary {% if not current_filter %}active{% endif %}">
+                                Tous
+                            </a>
+                            <a href="?status=open" class="btn btn-outline-warning {% if current_filter == 'open' %}active{% endif %}">
+                                Ouverts
+                            </a>
+                            <a href="?status=pending" class="btn btn-outline-info {% if current_filter == 'pending' %}active{% endif %}">
+                                En Cours
+                            </a>
+                            <a href="?status=resolved" class="btn btn-outline-success {% if current_filter == 'resolved' %}active{% endif %}">
+                                Résolus
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des conversations -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>
+                    Liste des Conversations
+                </h5>
+                <span class="badge bg-primary">{{ conversations|length }} conversation(s)</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="20%">Client</th>
+                                <th width="25%">Sujet</th>
+                                <th width="10%">Type</th>
+                                <th width="10%">Statut</th>
+                                <th width="15%">Assigné à</th>
+                                <th width="10%">Dernière activité</th>
+                                <th width="10%">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for conversation in conversations %}
+                                {% if not conversation|is_hidden_conversation %}
+                                <tr class="{% if conversation.status == 'open' %}table-warning{% elif conversation.get_unread_messages_count > 0 %}table-info{% endif %}">
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="user-avatar me-3" 
+                                                 style="width: 40px; height: 40px; background: #0088cc; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">
+                                                {{ conversation.get_user_display_name|first|upper }}
+                                            </div>
+                                            <div>
+                                                <strong class="d-block">{{ conversation.get_user_display_name }}</strong>
+                                                <small class="text-muted">{{ conversation.get_user_phone }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ conversation.subject|truncatewords:8 }}</div>
+                                        {% if conversation.get_unread_messages_count > 0 %}
+                                        <span class="badge bg-danger mt-1">
+                                            {{ conversation.get_unread_messages_count }} non lu(s)
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info">
+                                            <i class="fab fa-whatsapp me-1"></i>
+                                            {{ conversation.get_conversation_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if conversation.status == 'open' %}bg-warning
+                                            {% elif conversation.status == 'pending' %}bg-primary
+                                            {% elif conversation.status == 'resolved' %}bg-success
+                                            {% else %}bg-secondary{% endif %}">
+                                            {{ conversation.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if conversation.assigned_to %}
+                                            <div class="d-flex align-items-center">
+                                                <div class="user-avatar me-2" 
+                                                     style="width: 30px; height: 30px; background: #6c757d; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 12px;">
+                                                    {{ conversation.assigned_to.get_full_name|first|upper }}
+                                                </div>
+                                                <span>{{ conversation.assigned_to.get_full_name }}</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="text-muted">Non assigné</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small class="text-muted" title="{{ conversation.updated_at|date:'d/m/Y H:i' }}">
+                                            {{ conversation.updated_at|timesince }}
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm">
+                                            <a href="{% url 'messaging:conversation_detail' conversation.id %}" 
+                                               class="btn btn-primary" title="Ouvrir la conversation">
+                                                <i class="fas fa-comments"></i>
+                                            </a>
+                                            {% if conversation.status != 'resolved' %}
+                                            <a href="{% url 'messaging:mark_conversation_resolved' conversation.id %}" 
+                                               class="btn btn-success" title="Marquer comme résolu"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir marquer cette conversation comme résolue ?')">
+                                                <i class="fas fa-check"></i>
+                                            </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                    <h5 class="text-muted">Aucune conversation</h5>
+                                    <p class="text-muted mb-0">Aucune conversation à afficher pour le moment.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.user-avatar {
+    flex-shrink: 0;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.025);
+}
+
+.btn-group-sm > .btn {
+    padding: 0.25rem 0.5rem;
+}
+</style>
+{% endblock %}

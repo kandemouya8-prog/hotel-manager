@@ -1,0 +1,345 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static messaging_filters %}
+
+{% block title %}Conversation - Support Client{% endblock %}
+
+{% block page_title %}Conversation WhatsApp{% endblock %}
+{% block page_subtitle %}Communication avec le client{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'messaging:conversation_list' %}">Messagerie</a></li>
+<li class="breadcrumb-item active">Conversation</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Informations de la conversation -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Informations
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Client:</strong><br>
+                    <div class="d-flex align-items-center mt-2">
+                        <div class="user-avatar me-3" 
+                             style="width: 50px; height: 50px; background: #0088cc; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px;">
+                            {{ conversation.get_user_display_name|first|upper }}
+                        </div>
+                        <div>
+                            <strong class="d-block">{{ conversation.get_user_display_name }}</strong>
+                            <small class="text-muted">{{ conversation.get_user_phone }}</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Statut:</strong><br>
+                    <span class="badge 
+                        {% if conversation.status == 'open' %}bg-warning
+                        {% elif conversation.status == 'pending' %}bg-primary
+                        {% elif conversation.status == 'resolved' %}bg-success
+                        {% else %}bg-secondary{% endif %}">
+                        {{ conversation.get_status_display }}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Type:</strong><br>
+                    <span class="badge bg-info">
+                        <i class="fab fa-whatsapp me-1"></i>
+                        {{ conversation.get_conversation_type_display }}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Assigné à:</strong><br>
+                    {% if conversation.assigned_to %}
+                        <div class="d-flex align-items-center mt-1">
+                            <div class="user-avatar me-2" 
+                                 style="width: 35px; height: 35px; background: #6c757d; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px;">
+                                {{ conversation.assigned_to.get_full_name|first|upper }}
+                            </div>
+                            <span>{{ conversation.assigned_to.get_full_name }}</span>
+                        </div>
+                    {% else %}
+                        <span class="text-muted">Non assigné</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Créée le:</strong><br>
+                    <i class="fas fa-calendar me-1 text-muted"></i>
+                    {{ conversation.created_at|date:"d/m/Y H:i" }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Dernière activité:</strong><br>
+                    <i class="fas fa-clock me-1 text-muted"></i>
+                    {{ conversation.updated_at|date:"d/m/Y H:i" }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Messages:</strong><br>
+                    <i class="fas fa-comments me-1 text-muted"></i>
+                    {{ conversation.messages.count }} message(s)
+                </div>
+                
+                {% if conversation.status != 'resolved' %}
+                <div class="d-grid gap-2 mt-4">
+                    <a href="{% url 'messaging:mark_conversation_resolved' conversation.id %}" 
+                       class="btn btn-success btn-sm"
+                       onclick="return confirm('Êtes-vous sûr de vouloir marquer cette conversation comme résolue ?')">
+                        <i class="fas fa-check me-1"></i>Marquer comme résolu
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Assignation -->
+        {% if request.user.user_type == 'reception' or request.user.user_type == 'management' or request.user.is_staff %}
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Assigner à
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'messaging:assign_conversation' conversation.id %}">
+                    {% csrf_token %}
+                    <div class="mb-2">
+                        <select name="assigned_to" class="form-select form-select-sm">
+                            <option value="">-- Sélectionner un agent --</option>
+                            {% for user in staff_users %}
+                            <option value="{{ user.id }}" {% if conversation.assigned_to == user %}selected{% endif %}>
+                                {{ user.get_full_name }} ({{ user.get_user_type_display }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100">
+                        <i class="fas fa-user-plus me-1"></i>Assigner
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Messages -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-comments me-2"></i>
+                    Messages
+                </h5>
+                {% with unread_count=conversation.get_unread_messages_count %}
+                    {% if unread_count > 0 %}
+                    <span class="badge bg-danger">
+                        {{ unread_count }} nouveau(x)
+                    </span>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            <div class="card-body">
+                <!-- Liste des messages -->
+                <div class="message-container" id="messageContainer" style="max-height: 500px; overflow-y: auto;">
+                    {% for message in conversation.messages.all %}
+                        {% if not message|is_hidden_message %}
+                        <div class="message-bubble {% if message.is_from_user %}message-incoming{% else %}message-outgoing{% endif %} mb-3">
+                            <div class="d-flex justify-content-{% if message.is_from_user %}start{% else %}end{% endif %}">
+                                <div class="message-content {% if message.is_from_user %}bg-light border{% else %}bg-primary text-white{% endif %} rounded p-3" 
+                                     style="max-width: 70%;">
+                                    <div class="message-text">{{ message.content|linebreaksbr }}</div>
+                                    <div class="message-time small mt-2 {% if message.is_from_user %}text-muted{% else %}text-white-50{% endif %}">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ message.timestamp|date:"d/m/Y H:i" }}
+                                        {% if not message.read and not message.is_from_user %}
+                                        <i class="fas fa-check text-muted ms-2" title="Non lu"></i>
+                                        {% elif message.read %}
+                                        <i class="fas fa-check-double text-success ms-2" title="Lu"></i>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="message-sender small text-muted mt-1 text-{% if message.is_from_user %}start{% else %}end{% endif %}">
+                                {% if message.is_from_user %}
+                                <i class="fas fa-user me-1"></i>{{ message.sender.get_full_name|default:"Client" }}
+                                {% else %}
+                                <i class="fas fa-headset me-1"></i>{{ message.sender.get_full_name|default:"Support" }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% empty %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucun message pour le moment</p>
+                        <p class="small text-muted">Commencez la conversation en envoyant un message.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Formulaire de réponse -->
+                {% if conversation.status != 'resolved' %}
+                <div class="message-form mt-4">
+                    <form method="post" id="messageForm">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <textarea name="message" class="form-control" rows="3" 
+                                      placeholder="Tapez votre message ici..." 
+                                      required maxlength="1000" id="messageInput"></textarea>
+                            <div class="form-text text-end">
+                                <span id="messageCharCount">0/1000</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <small class="text-muted">
+                                <i class="fab fa-whatsapp me-1"></i>
+                                Message envoyé via WhatsApp
+                            </small>
+                            <button type="submit" class="btn btn-success" id="sendBtn">
+                                <i class="fas fa-paper-plane me-1"></i>Envoyer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% else %}
+                <div class="alert alert-info mt-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Cette conversation est résolue. Aucun nouveau message ne peut être envoyé.
+                    <a href="{% url 'messaging:conversation_list' %}" class="alert-link">Retour à la liste</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const messageContainer = document.getElementById('messageContainer');
+    const messageForm = document.getElementById('messageForm');
+    const messageInput = document.getElementById('messageInput');
+    const messageCharCount = document.getElementById('messageCharCount');
+    const sendBtn = document.getElementById('sendBtn');
+    
+    // Faire défiler vers le bas pour voir les derniers messages
+    messageContainer.scrollTop = messageContainer.scrollHeight;
+    
+    // Compteur de caractères pour le message
+    function updateMessageCharCount() {
+        const count = messageInput.value.length;
+        messageCharCount.textContent = `${count}/1000`;
+        
+        if (count > 1000) {
+            messageCharCount.classList.add('text-danger');
+        } else {
+            messageCharCount.classList.remove('text-danger');
+        }
+    }
+    
+    messageInput.addEventListener('input', updateMessageCharCount);
+    updateMessageCharCount();
+    
+    // Empêcher l'envoi de messages de test
+    messageInput.addEventListener('input', function() {
+        const value = this.value.toLowerCase();
+        const testPatterns = ['test encors', 'chat1', '777208100', 'message '];
+        
+        for (const pattern of testPatterns) {
+            if (value.includes(pattern)) {
+                this.setCustomValidity('Les messages de test ne sont pas autorisés.');
+                return;
+            }
+        }
+        this.setCustomValidity('');
+    });
+    
+    // Gestion de l'envoi du formulaire
+    if (messageForm) {
+        messageForm.addEventListener('submit', function(e) {
+            const message = messageInput.value.trim();
+            
+            if (!message) {
+                e.preventDefault();
+                alert('Veuillez taper un message.');
+                return;
+            }
+            
+            if (message.length > 1000) {
+                e.preventDefault();
+                alert('Le message ne peut pas dépasser 1000 caractères.');
+                return;
+            }
+            
+            // Désactiver le bouton pendant l'envoi
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Envoi...';
+        });
+    }
+});
+</script>
+
+<style>
+.message-container {
+    scroll-behavior: smooth;
+}
+
+.message-bubble {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.message-content {
+    word-wrap: break-word;
+}
+
+.message-incoming .message-content {
+    border-left: 4px solid #007bff;
+}
+
+.message-outgoing .message-content {
+    border-right: 4px solid #28a745;
+}
+
+.user-avatar {
+    flex-shrink: 0;
+}
+
+.form-control:focus {
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+}
+
+.btn-success {
+    background-color: #25D366;
+    border-color: #25D366;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    background-color: #128C7E;
+    border-color: #128C7E;
+    transform: translateY(-1px);
+}
+
+.btn-success:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    transform: none;
+}
+</style>
+{% endblock %}

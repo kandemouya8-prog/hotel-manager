@@ -1,0 +1,253 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Recherche de Chambres - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0 text-center">
+                        <i class="fas fa-search me-2"></i>Rechercher une Chambre
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <form method="get" action="{% url 'reservations:reservation_search' %}" novalidate>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="check_in" class="form-label">
+                                    <i class="fas fa-calendar-day me-1"></i>Date d'arrivée
+                                </label>
+                                <input type="date" name="check_in" id="check_in" 
+                                       class="form-control" value="{{ request.GET.check_in }}"
+                                       min="{{ today }}" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="check_out" class="form-label">
+                                    <i class="fas fa-calendar-check me-1"></i>Date de départ
+                                </label>
+                                <input type="date" name="check_out" id="check_out" 
+                                       class="form-control" value="{{ request.GET.check_out }}"
+                                       min="{{ tomorrow }}" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="guests" class="form-label">
+                                    <i class="fas fa-users me-1"></i>Nombre de personnes
+                                </label>
+                                <select name="guests" id="guests" class="form-select" required>
+                                    <option value="1" {% if request.GET.guests == "1" %}selected{% endif %}>1 personne</option>
+                                    <option value="2" {% if request.GET.guests == "2" or not request.GET.guests %}selected{% endif %}>2 personnes</option>
+                                    <option value="3" {% if request.GET.guests == "3" %}selected{% endif %}>3 personnes</option>
+                                    <option value="4" {% if request.GET.guests == "4" %}selected{% endif %}>4 personnes</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="room_type" class="form-label">
+                                    <i class="fas fa-star me-1"></i>Type de chambre (optionnel)
+                                </label>
+                                <select name="room_type" id="room_type" class="form-select">
+                                    <option value="">Tous les types</option>
+                                    {% for room_type in room_types %}
+                                    <option value="{{ room_type.id }}" 
+                                            {% if request.GET.room_type == room_type.id|stringformat:"s" %}selected{% endif %}>
+                                        {{ room_type.name }} - {{ room_type.price }} XOF
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-search me-2"></i>Rechercher les chambres disponibles
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Résultats de recherche -->
+            {% if request.GET.check_in and request.GET.check_out %}
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h4 class="mb-0">
+                        <i class="fas fa-bed me-2"></i>
+                        Chambres disponibles 
+                        {% if request.GET.check_in and request.GET.check_out %}
+                        du {{ request.GET.check_in }} au {{ request.GET.check_out }}
+                        {% endif %}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if available_rooms %}
+                    <div class="row">
+                        {% for room in available_rooms %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 room-card">
+                                {% if room.get_main_image %}
+                                <img src="{{ room.get_main_image.url }}" class="card-img-top" 
+                                     alt="Chambre {{ room.number }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <i class="fas fa-bed fa-3x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="card-body">
+                                    <h5 class="card-title text-primary">Chambre {{ room.number }}</h5>
+                                    <h6 class="text-success">{{ room.room_type.name }}</h6>
+                                    
+                                    <div class="room-features mb-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-user me-1"></i>{{ room.room_type.capacity }} personne(s)
+                                            {% if room.room_type.has_ac %}
+                                            <span class="badge bg-info ms-2">Climatisation</span>
+                                            {% endif %}
+                                            {% if room.room_type.ocean_view %}
+                                            <span class="badge bg-warning ms-2">Vue mer</span>
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="room-price mb-3">
+                                        <h4 class="text-success">{{ room.room_type.price }} XOF</h4>
+                                        <small class="text-muted">par nuit</small>
+                                    </div>
+
+                                    <div class="room-description">
+                                        <p class="card-text small text-muted">
+                                            {{ room.room_type.description|truncatewords:20 }}
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- Remplacez cette partie dans le card-footer -->
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-grid gap-2">
+                                        <a href="{% url 'rooms:room_detail' room.id %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}&guests={{ request.GET.guests }}" 
+                                        class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-eye me-1"></i>Voir détails
+                                        </a>
+                                        {% if user.is_authenticated and user.user_type == 'client' %}
+                                        <a href="{% url 'reservations:reservation_create' room.id %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}&guests={{ request.GET.guests }}" 
+                                        class="btn btn-primary btn-sm">
+                                            <i class="fas fa-calendar-check me-1"></i>Réserver maintenant
+                                        </a>
+                                        {% elif not user.is_authenticated %}
+                                        <a href="{% url 'accounts:login' %}?next={% url 'reservations:reservation_create' room.id %}?check_in={{ request.GET.check_in }}&check_out={{ request.GET.check_out }}&guests={{ request.GET.guests }}" 
+                                        class="btn btn-warning btn-sm">
+                                            <i class="fas fa-sign-in-alt me-1"></i>Se connecter pour réserver
+                                        </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-bed fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">Aucune chambre disponible</h5>
+                        <p class="text-muted">
+                            Aucune chambre ne correspond à vos critères de recherche 
+                            pour les dates sélectionnées.
+                        </p>
+                        <a href="{% url 'reservations:reservation_search' %}" class="btn btn-primary">
+                            <i class="fas fa-refresh me-2"></i>Nouvelle recherche
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Informations importantes -->
+            <div class="card mt-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Informations importantes
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Horaires</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i> Check-in: à partir de 14h00</li>
+                                <li><i class="fas fa-check text-success me-2"></i> Check-out: avant 12h00</li>
+                                <li><i class="fas fa-check text-success me-2"></i> Réception 24h/24</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Politique</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i> Annulation gratuite 48h avant</li>
+                                <li><i class="fas fa-check text-success me-2"></i> Paiement à l'arrivée</li>
+                                <li><i class="fas fa-check text-success me-2"></i> Animaux non acceptés</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum dates
+    const today = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    
+    const checkInInput = document.getElementById('check_in');
+    const checkOutInput = document.getElementById('check_out');
+    
+    checkInInput.min = today;
+    checkOutInput.min = tomorrowStr;
+    
+    // Set check_out min date based on check_in
+    checkInInput.addEventListener('change', function() {
+        if (this.value) {
+            const nextDay = new Date(this.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = nextDay.toISOString().split('T')[0];
+            
+            // If check_out is before new min date, reset it
+            if (checkOutInput.value && new Date(checkOutInput.value) < nextDay) {
+                checkOutInput.value = '';
+            }
+        }
+    });
+    
+    // Validate dates on form submission
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        
+        if (checkIn >= checkOut) {
+            e.preventDefault();
+            alert('La date de départ doit être après la date d\'arrivée.');
+            checkOutInput.focus();
+        }
+        
+        if ((checkOut - checkIn) / (1000 * 60 * 60 * 24) > 30) {
+            e.preventDefault();
+            alert('La durée du séjour ne peut pas dépasser 30 jours.');
+        }
+    });
+});
+</script>
+{% endblock %}
+

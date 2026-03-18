@@ -1,0 +1,238 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Liste des Chambres - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-list me-2"></i>
+            Liste des Chambres
+        </h1>
+        <a href="{% url 'rooms:room_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Retour au tableau de bord
+        </a>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" onchange="filterByStatus(this.value)">
+                        <option value="">Tous les statuts</option>
+                        {% for status_value, status_label in room.STATUT_CHAMBRE %}
+                        <option value="{{ status_value }}">{{ status_label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" onchange="filterByFloor(this.value)">
+                        <option value="">Tous les étages</option>
+                        {% for floor in floors %}
+                        <option value="{{ floor }}">Étage {{ floor }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" onchange="filterByType(this.value)">
+                        <option value="">Tous les types</option>
+                        {% for type in room_types %}
+                        <option value="{{ type.id }}">{{ type.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" placeholder="Rechercher..." 
+                           onkeyup="searchRooms(this.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des chambres -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                {{ rooms|length }} chambre(s) trouvée(s)
+            </h5>
+            <a href="{% url 'rooms:room_create' %}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Ajouter
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="roomsTable">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)">
+                            </th>
+                            <th>Numéro</th>
+                            <th>Type</th>
+                            <th>Étage</th>
+                            <th>Statut</th>
+                            <th>Prix</th>
+                            <th>Capacité</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for room in rooms %}
+                        <tr class="room-item" data-status="{{ room.status }}" 
+                            data-floor="{{ room.floor }}" data-type="{{ room.room_type.id }}">
+                            <td>
+                                <input type="checkbox" class="room-checkbox" value="{{ room.id }}">
+                            </td>
+                            <td>
+                                <strong>Ch. {{ room.number }}</strong>
+                                {% if not room.is_active %}
+                                <span class="badge bg-secondary ms-1">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ room.room_type.name }}</td>
+                            <td>Étage {{ room.floor }}</td>
+                            <td>
+                                <span class="badge bg-{{ room.status }}">
+                                    {{ room.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ room.room_type.price }} XOF</td>
+                            <td>{{ room.room_type.capacity }} pers.</td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'rooms:room_admin_detail' room.pk %}" 
+                                       class="btn btn-outline-primary" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{% url 'rooms:room_edit' room.pk %}" 
+                                       class="btn btn-outline-warning" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button class="btn btn-outline-danger" 
+                                            onclick="confirmDelete('{% url 'rooms:room_delete' room.pk %}')"
+                                            title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="fas fa-door-open fa-2x mb-2"></i><br>
+                                Aucune chambre trouvée
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions groupées -->
+    <div class="mt-3" id="bulkActions" style="display: none;">
+        <div class="card">
+            <div class="card-body">
+                <h6>Actions groupées</h6>
+                <div class="btn-group">
+                    <button class="btn btn-outline-success btn-sm" onclick="bulkUpdateStatus('available')">
+                        Marquer comme disponible
+                    </button>
+                    <button class="btn btn-outline-warning btn-sm" onclick="bulkUpdateStatus('occupied')">
+                        Marquer comme occupée
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="bulkUpdateStatus('cleaning')">
+                        Marquer en nettoyage
+                    </button>
+                    <button class="btn btn-outline-danger btn-sm" onclick="confirmBulkDelete()">
+                        Supprimer sélection
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function filterByStatus(status) {
+    filterItems('status', status);
+}
+
+function filterByFloor(floor) {
+    filterItems('floor', floor);
+}
+
+function filterByType(typeId) {
+    filterItems('type', typeId);
+}
+
+function filterItems(attribute, value) {
+    const items = document.querySelectorAll('.room-item');
+    items.forEach(item => {
+        if (!value || item.dataset[attribute] == value) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+function searchRooms(query) {
+    const items = document.querySelectorAll('.room-item');
+    items.forEach(item => {
+        const text = item.textContent.toLowerCase();
+        if (text.includes(query.toLowerCase())) {
+            item.style.display = '';
+        } else {
+            item.style.display = 'none';
+        }
+    });
+}
+
+function toggleSelectAll(checkbox) {
+    const checkboxes = document.querySelectorAll('.room-checkbox');
+    checkboxes.forEach(cb => cb.checked = checkbox.checked);
+    toggleBulkActions();
+}
+
+function toggleBulkActions() {
+    const checked = document.querySelectorAll('.room-checkbox:checked');
+    const bulkActions = document.getElementById('bulkActions');
+    bulkActions.style.display = checked.length > 0 ? 'block' : 'none';
+}
+
+document.querySelectorAll('.room-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', toggleBulkActions);
+});
+
+function confirmDelete(url) {
+    if (confirm('Êtes-vous sûr de vouloir supprimer cette chambre ?')) {
+        window.location.href = url;
+    }
+}
+
+function confirmBulkDelete() {
+    if (confirm('Supprimer les chambres sélectionnées ?')) {
+        // Implémentez la suppression groupée ici
+        alert('Fonctionnalité à implémenter');
+    }
+}
+
+function bulkUpdateStatus(status) {
+    const selected = Array.from(document.querySelectorAll('.room-checkbox:checked'))
+        .map(cb => cb.value);
+    
+    if (selected.length === 0) return;
+    
+    if (confirm(`Changer le statut de ${selected.length} chambre(s) ?`)) {
+        // Implémentez la mise à jour groupée ici
+        alert('Fonctionnalité à implémenter');
+    }
+}
+</script>
+{% endblock %}

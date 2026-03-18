@@ -1,0 +1,233 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Supprimer le type "{{ room_type.name }}" - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirmation de suppression
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Alerte critique -->
+                    {% if room_type.rooms.exists %}
+                    <div class="alert alert-danger">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-ban me-2"></i>Suppression impossible
+                        </h5>
+                        <p class="mb-0">
+                            Ce type de chambre est utilisé par <strong>{{ room_type.rooms.count }} chambre(s)</strong>. 
+                            Vous devez d'abord supprimer ou modifier ces chambres.
+                        </p>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-warning me-2"></i>Attention !
+                        </h5>
+                        Vous êtes sur le point de supprimer définitivement le type de chambre 
+                        <strong>"{{ room_type.name }}"</strong>.
+                    </div>
+                    {% endif %}
+
+                    <!-- Informations du type -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Informations du type</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-sm table-borderless">
+                                        <tr>
+                                            <th width="40%">Nom:</th>
+                                            <td>{{ room_type.name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Prix:</th>
+                                            <td>{{ room_type.price }} XOF/nuit</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Capacité:</th>
+                                            <td>{{ room_type.capacity }} personne(s)</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-sm table-borderless">
+                                        <tr>
+                                            <th width="40%">Superficie:</th>
+                                            <td>{{ room_type.size|default:"Non spécifiée" }}</td>
+                                        </tr>
+                                        <tr>
+                                            <th>Disponible:</th>
+                                            <td>
+                                                {% if room_type.is_available %}
+                                                <span class="badge bg-success">Oui</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary">Non</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th>Chambres:</th>
+                                            <td>
+                                                <span class="badge bg-{% if room_type.rooms.exists %}warning{% else %}success{% endif %}">
+                                                    {{ room_type.rooms.count }} chambre(s)
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Équipements -->
+                            {% if room_type.get_equipments %}
+                            <div class="mt-3">
+                                <h6>Équipements:</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for equipment in room_type.get_equipments %}
+                                    <span class="badge bg-light text-dark">{{ equipment }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Liste des chambres associées (si existantes) -->
+                    {% if room_type.rooms.exists %}
+                    <div class="card mb-4">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0">
+                                <i class="fas fa-door-open me-2"></i>
+                                Chambres utilisant ce type
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Numéro</th>
+                                            <th>Étage</th>
+                                            <th>Statut</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for room in room_type.rooms.all %}
+                                        <tr>
+                                            <td>Ch. {{ room.number }}</td>
+                                            <td>Étage {{ room.floor }}</td>
+                                            <td>
+                                                <span class="badge bg-{{ room.status }}">
+                                                    {{ room.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <a href="{% url 'rooms:room_edit' room.pk %}" 
+                                                   class="btn btn-sm btn-outline-warning">
+                                                    Modifier
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Formulaire de suppression -->
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        {% if not room_type.rooms.exists %}
+                        <div class="mb-4">
+                            <label for="confirmText" class="form-label">
+                                Pour confirmer, tapez <strong>SUPPRIMER {{ room_type.name }}</strong> :
+                            </label>
+                            <input type="text" class="form-control" id="confirmText" 
+                                   placeholder="SUPPRIMER {{ room_type.name }}" 
+                                   onkeyup="toggleDeleteButton(this)">
+                            <div class="form-text">
+                                Cette action est irréversible. Toutes les données seront perdues.
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'rooms:roomtype_admin_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Annuler
+                            </a>
+                            
+                            {% if not room_type.rooms.exists %}
+                            <button type="submit" id="deleteButton" class="btn btn-danger" disabled>
+                                <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                            </button>
+                            {% else %}
+                            <button type="button" class="btn btn-secondary" disabled>
+                <i class="fas fa-ban me-2"></i>Suppression bloquée
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Conséquences -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Conséquences de la suppression</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled text-muted">
+                        <li><i class="fas fa-times text-danger me-2"></i>Le type de chambre sera définitivement supprimé</li>
+                        <li><i class="fas fa-times text-danger me-2"></i>L'image associée sera supprimée du serveur</li>
+                        <li><i class="fas fa-times text-danger me-2"></i>Tous les équipements spécifiques seront perdus</li>
+                        <li><i class="fas fa-info text-info me-2"></i>Les chambres existantes doivent être modifiées au préalable</li>
+                        <li><i class="fas fa-info text-info me-2"></i>Les réservations futures ne pourront plus utiliser ce type</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleDeleteButton(input) {
+    const expectedText = 'SUPPRIMER {{ room_type.name|escapejs }}';
+    const deleteButton = document.getElementById('deleteButton');
+    
+    if (deleteButton) {
+        deleteButton.disabled = input.value !== expectedText;
+    }
+}
+
+// Empêcher la soumission par Enter
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+    }
+});
+</script>
+
+<style>
+.card {
+    border: 1px solid #dee2e6;
+}
+.list-unstyled li {
+    padding: 0.25rem 0;
+}
+</style>
+{% endblock %}

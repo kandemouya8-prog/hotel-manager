@@ -1,0 +1,512 @@
+{% extends 'accounts/reception_base.html' %}
+{% load static %}
+
+{% block title %}Nouvelle Réservation - Réception{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:reception_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reservations:reservation_list_reception' %}">Réservations</a></li>
+<li class="breadcrumb-item active">Nouvelle Réservation</li>
+{% endblock %}
+
+{% block page_title %}Nouvelle Réservation{% endblock %}
+
+{% block page_subtitle %}Interface réception - Création d'une nouvelle réservation{% endblock %}
+
+{% block content %}
+<!-- Alertes d'information pour la réception -->
+<div class="alert alert-info border-0 shadow-sm mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-user-shield fa-2x me-3 text-info"></i>
+        <div>
+            <h6 class="alert-heading mb-1">Interface Réception</h6>
+            <p class="mb-0">Vous créez une nouvelle réservation avec les fonctionnalités adaptées au personnel de réception.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Messages -->
+{% if messages %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                <div>{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Formulaire de création -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Créer une Nouvelle Réservation
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="reservationForm" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Client -->
+                        <div class="col-md-6 mb-3">
+                            <label for="client" class="form-label fw-semibold">
+                                <i class="fas fa-user me-1"></i>Client <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select {% if form.client.errors %}is-invalid{% endif %}" id="client" name="client" required>
+                                <option value="">Sélectionner un client</option>
+                                {% for client in clients %}
+                                <option value="{{ client.id }}" 
+                                        {% if form.client.value == client.id %}selected{% endif %}>
+                                    {{ client.get_full_name }} - {{ client.phone_number }}
+                                    {% if client.email %} ({{ client.email }}){% endif %}
+                                </option>
+                                {% empty %}
+                                <option value="" disabled>Aucun client trouvé</option>
+                                {% endfor %}
+                            </select>
+                            {% if form.client.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.client.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                <a href="{% url 'accounts:user_create' %}?user_type=client" class="text-decoration-none" target="_blank">
+                                    <i class="fas fa-plus me-1"></i>Créer un nouveau client
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Chambre -->
+                        <div class="col-md-6 mb-3">
+                            <label for="room" class="form-label fw-semibold">
+                                <i class="fas fa-bed me-1"></i>Chambre <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select {% if form.room.errors %}is-invalid{% endif %}" id="room" name="room" required>
+                                <option value="">Sélectionner une chambre</option>
+                                {% for room in available_rooms %}
+                                <option value="{{ room.id }}" 
+                                        {% if form.room.value == room.id %}selected{% endif %}
+                                        data-price="{{ room.room_type.price_per_night }}"
+                                        data-max-occupancy="{{ room.room_type.max_occupancy }}"
+                                        data-room-type="{{ room.room_type.name }}"
+                                        data-room-number="{{ room.number }}">
+                                    Chambre {{ room.number }} - {{ room.room_type.name }} 
+                                    ({{ room.room_type.price_per_night }} XOF/nuit)
+                                    - Capacité: {{ room.room_type.max_occupancy }} pers.
+                                    {% if room.status != 'available' %}
+                                    - <span class="text-warning">{% if room.status == 'occupied' %}Occupée{% else %}Maintenance{% endif %}</span>
+                                    {% endif %}
+                                </option>
+                                {% empty %}
+                                <option value="" disabled>Aucune chambre disponible</option>
+                                {% endfor %}
+                            </select>
+                            {% if form.room.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.room.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text" id="roomAvailabilityText">
+                                <i class="fas fa-info-circle me-1"></i>
+                                <span id="availabilityMessage">{{ available_rooms.count }} chambre(s) active(s)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Date d'arrivée -->
+                        <div class="col-md-6 mb-3">
+                            <label for="check_in" class="form-label fw-semibold">Date d'arrivée <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control {% if form.check_in.errors %}is-invalid{% endif %}" 
+                                   id="check_in" name="check_in" 
+                                   value="{{ form.check_in.value|default:'' }}" required>
+                            {% if form.check_in.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.check_in.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Date de départ -->
+                        <div class="col-md-6 mb-3">
+                            <label for="check_out" class="form-label fw-semibold">Date de départ <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control {% if form.check_out.errors %}is-invalid{% endif %}" 
+                                   id="check_out" name="check_out" 
+                                   value="{{ form.check_out.value|default:'' }}" required>
+                            {% if form.check_out.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.check_out.errors.0 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Nombre de personnes -->
+                        <div class="col-md-6 mb-3">
+                            <label for="number_of_guests" class="form-label fw-semibold">Nombre de personnes <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control {% if form.number_of_guests.errors %}is-invalid{% endif %}" 
+                                   id="number_of_guests" name="number_of_guests" 
+                                   value="{{ form.number_of_guests.value|default:'1' }}" min="1" max="10" required>
+                            {% if form.number_of_guests.errors %}
+                            <div class="invalid-feedback">
+                                {{ form.number_of_guests.errors.0 }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text" id="maxGuestsText">
+                                <i class="fas fa-users me-1"></i>Maximum: Sélectionnez d'abord une chambre
+                            </div>
+                        </div>
+
+                        <!-- Prix total -->
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Prix total estimé</label>
+                            <div class="alert alert-light border text-center">
+                                <div id="totalPrice" class="h4 mb-0 text-success fw-bold">0 XOF</div>
+                                <small class="text-muted" id="nightsInfo">
+                                    <i class="fas fa-calendar me-1"></i>Sélectionnez les dates
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Demandes spéciales -->
+                    <div class="mb-4">
+                        <label for="special_requests" class="form-label fw-semibold">
+                            <i class="fas fa-sticky-note me-1"></i>Demandes spéciales
+                        </label>
+                        <textarea class="form-control {% if form.special_requests.errors %}is-invalid{% endif %}" 
+                                  id="special_requests" name="special_requests" 
+                                  rows="3" placeholder="Demandes particulières du client (régime alimentaire, préférences, etc.)">{{ form.special_requests.value|default:'' }}</textarea>
+                        {% if form.special_requests.errors %}
+                        <div class="invalid-feedback">
+                            {{ form.special_requests.errors.0 }}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-success px-4">
+                            <i class="fas fa-plus-circle me-2"></i>Créer la Réservation
+                        </button>
+                        <a href="{% url 'reservations:reservation_list_reception' %}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Informations de calcul -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h6 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-calculator me-2"></i>Détails du Calcul
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="calculation-details">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="text-muted">Nuitées:</span>
+                        <strong id="nightsCount">0</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="text-muted">Prix par nuit:</span>
+                        <strong id="nightPrice">0 XOF</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <span class="text-muted">Total:</span>
+                        <strong id="finalTotal" class="text-primary h5">0 XOF</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aide et informations -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h6 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-info-circle me-2"></i>Guide Réception
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <div class="d-flex">
+                        <i class="fas fa-exclamation-triangle text-warning me-3 mt-1"></i>
+                        <div>
+                            <strong>Vérifications importantes:</strong>
+                            <ul class="mb-0 mt-2 ps-3 small">
+                                <li>Vérifiez la disponibilité de la chambre</li>
+                                <li>Confirmez les dates avec le client</li>
+                                <li>Vérifiez la capacité de la chambre</li>
+                                <li>Notez les demandes spéciales</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-info small">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Créé par:</span>
+                        <strong>{{ request.user.get_full_name }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-muted">Date:</span>
+                        <strong>{% now "d/m/Y" %}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <span class="text-muted">Statut:</span>
+                        <strong class="text-success">Confirmée</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions rapides -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h6 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Actions Rapides
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'reservations:checkin_list' %}" class="btn btn-outline-success btn-sm">
+                        <i class="fas fa-sign-in-alt me-2"></i>Gérer les check-in
+                    </a>
+                    <a href="{% url 'reservations:checkout_list' %}" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-sign-out-alt me-2"></i>Gérer les check-out
+                    </a>
+                    <a href="{% url 'rooms:room_list' %}" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-bed me-2"></i>Voir les chambres
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roomSelect = document.getElementById('room');
+    const checkInInput = document.getElementById('check_in');
+    const checkOutInput = document.getElementById('check_out');
+    const guestsInput = document.getElementById('number_of_guests');
+    const totalPriceElement = document.getElementById('totalPrice');
+    const nightsInfoElement = document.getElementById('nightsInfo');
+    const maxGuestsText = document.getElementById('maxGuestsText');
+    
+    // Éléments d'information détaillée
+    const nightsCountElement = document.getElementById('nightsCount');
+    const nightPriceElement = document.getElementById('nightPrice');
+    const finalTotalElement = document.getElementById('finalTotal');
+
+    function calculateTotal() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        const selectedRoom = roomSelect.options[roomSelect.selectedIndex];
+        const roomPrice = selectedRoom ? parseFloat(selectedRoom.dataset.price) : 0;
+        
+        if (checkIn && checkOut && checkOut > checkIn && roomPrice > 0) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            const total = nights * roomPrice;
+            
+            // Mise à jour de l'affichage principal
+            totalPriceElement.textContent = total.toLocaleString('fr-FR') + ' XOF';
+            nightsInfoElement.textContent = `${nights} nuit(s)`;
+            
+            // Mise à jour des informations détaillées
+            nightsCountElement.textContent = nights;
+            nightPriceElement.textContent = roomPrice.toLocaleString('fr-FR') + ' XOF';
+            finalTotalElement.textContent = total.toLocaleString('fr-FR') + ' XOF';
+            
+            // Mise à jour du nombre maximum de personnes
+            if (selectedRoom) {
+                const maxOccupancy = selectedRoom.dataset.maxOccupancy;
+                guestsInput.max = maxOccupancy;
+                maxGuestsText.textContent = `Maximum: ${maxOccupancy} personnes`;
+            }
+        } else {
+            totalPriceElement.textContent = '0 XOF';
+            nightsInfoElement.textContent = 'Sélectionnez les dates et une chambre';
+            
+            // Réinitialiser les informations détaillées
+            nightsCountElement.textContent = '0';
+            nightPriceElement.textContent = '0 XOF';
+            finalTotalElement.textContent = '0 XOF';
+        }
+    }
+
+    function validateDates() {
+        if (checkInInput.value && checkOutInput.value) {
+            const checkIn = new Date(checkInInput.value);
+            const checkOut = new Date(checkOutInput.value);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            
+            if (checkIn < today) {
+                checkInInput.setCustomValidity('La date d\'arrivée ne peut pas être dans le passé');
+                checkInInput.classList.add('is-invalid');
+            } else if (checkOut <= checkIn) {
+                checkOutInput.setCustomValidity('La date de départ doit être après la date d\'arrivée');
+                checkOutInput.classList.add('is-invalid');
+                checkInInput.setCustomValidity('');
+                checkInInput.classList.remove('is-invalid');
+            } else {
+                checkInInput.setCustomValidity('');
+                checkOutInput.setCustomValidity('');
+                checkInInput.classList.remove('is-invalid');
+                checkOutInput.classList.remove('is-invalid');
+            }
+        }
+    }
+
+    function validateGuests() {
+        const selectedRoom = roomSelect.options[roomSelect.selectedIndex];
+        if (selectedRoom) {
+            const maxOccupancy = parseInt(selectedRoom.dataset.maxOccupancy);
+            const numberOfGuests = parseInt(guestsInput.value);
+            
+            if (numberOfGuests > maxOccupancy) {
+                guestsInput.setCustomValidity(`Cette chambre ne peut accueillir que ${maxOccupancy} personnes maximum`);
+                guestsInput.classList.add('is-invalid');
+            } else if (numberOfGuests < 1) {
+                guestsInput.setCustomValidity('Le nombre de personnes doit être au moins 1');
+                guestsInput.classList.add('is-invalid');
+            } else {
+                guestsInput.setCustomValidity('');
+                guestsInput.classList.remove('is-invalid');
+            }
+        }
+    }
+
+    // Écouteurs d'événements
+    roomSelect.addEventListener('change', function() {
+        calculateTotal();
+        validateGuests();
+    });
+    
+    checkInInput.addEventListener('change', function() {
+        if (this.value) {
+            const nextDay = new Date(this.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = nextDay.toISOString().split('T')[0];
+            
+            if (checkOutInput.value && new Date(checkOutInput.value) <= new Date(this.value)) {
+                checkOutInput.value = '';
+            }
+        }
+        validateDates();
+        calculateTotal();
+    });
+    
+    checkOutInput.addEventListener('change', function() {
+        validateDates();
+        calculateTotal();
+    });
+    
+    guestsInput.addEventListener('change', validateGuests);
+    guestsInput.addEventListener('input', validateGuests);
+
+    // Configuration initiale
+    const today = new Date();
+    checkInInput.min = today.toISOString().split('T')[0];
+    
+    // Définir la date d'arrivée par défaut à aujourd'hui
+    checkInInput.value = today.toISOString().split('T')[0];
+    
+    // Définir la date de départ par défaut à demain
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    checkOutInput.value = tomorrow.toISOString().split('T')[0];
+    checkOutInput.min = tomorrow.toISOString().split('T')[0];
+
+    // Calcul initial
+    calculateTotal();
+
+    // Gestion de la soumission du formulaire
+    document.getElementById('reservationForm').addEventListener('submit', function(e) {
+        validateDates();
+        validateGuests();
+        
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        this.classList.add('was-validated');
+    });
+
+    // Fonction pour afficher les notifications
+    function showNotification(message, type = 'info') {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1060; min-width: 300px;';
+        alertDiv.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                <div>${message}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
+});
+</script>
+
+<style>
+.calculation-details {
+    font-size: 0.9rem;
+}
+
+.form-text {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.was-validated .form-control:invalid,
+.was-validated .form-select:invalid {
+    border-color: #dc3545;
+}
+
+.was-validated .form-control:valid,
+.was-validated .form-select:valid {
+    border-color: #198754;
+}
+
+.quick-info {
+    font-size: 0.85rem;
+}
+
+.text-danger {
+    color: #dc3545 !important;
+}
+
+/* Style spécifique réception */
+.reception-alert {
+    border-left: 4px solid #2c5aa0;
+}
+</style>
+{% endblock %}

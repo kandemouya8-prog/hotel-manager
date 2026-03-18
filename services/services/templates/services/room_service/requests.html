@@ -1,0 +1,236 @@
+<!-- services/templates/services/room_service/requests.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Demandes de Service Chambre - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item active">Services Chambre</li>
+{% endblock %}
+
+{% block page_title %}Demandes de Service Chambre{% endblock %}
+{% block page_subtitle %}Gestion des demandes de service des clients{% endblock %}
+
+{% block content %}
+<!-- Cartes de statistiques -->
+<div class="row mb-4">
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-primary fw-bold">{{ stats.total }}</h3>
+                <small class="text-muted">Total</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-warning fw-bold">{{ stats.pending }}</h3>
+                <small class="text-muted">En attente</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-info fw-bold">{{ stats.in_progress }}</h3>
+                <small class="text-muted">En cours</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-success fw-bold">{{ stats.completed_today }}</h3>
+                <small class="text-muted">Terminés aujourd'hui</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-md-4 mb-3">
+        <div class="card border-0 shadow-sm bg-light">
+            <div class="card-body text-center">
+                <h3 class="text-danger fw-bold">{{ stats.urgent }}</h3>
+                <small class="text-muted">Urgentes</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres et actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="fw-semibold text-muted me-2">Filtres :</span>
+                            <a href="{% url 'services:room_service' %}" 
+                               class="btn btn-sm btn-outline-primary {% if not status_filter %}active{% endif %}">
+                                Toutes
+                            </a>
+                            <a href="?status=pending" 
+                               class="btn btn-sm btn-outline-warning {% if status_filter == 'pending' %}active{% endif %}">
+                                En attente
+                            </a>
+                            <a href="?status=in_progress" 
+                               class="btn btn-sm btn-outline-info {% if status_filter == 'in_progress' %}active{% endif %}">
+                                En cours
+                            </a>
+                            <a href="?status=completed" 
+                               class="btn btn-sm btn-outline-success {% if status_filter == 'completed' %}active{% endif %}">
+                                Terminées
+                            </a>
+                        </div>
+                        
+                        <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                            <span class="fw-semibold text-muted me-2">Priorité :</span>
+                            {% for priority_key, priority_name in request.PRIORITY_CHOICES %}
+                            <a href="?priority={{ priority_key }}" 
+                               class="btn btn-sm btn-outline-{% if priority_key == 'urgent' %}danger{% elif priority_key == 'high' %}warning{% else %}secondary{% endif %} {% if priority_filter == priority_key %}active{% endif %}">
+                                {{ priority_name }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-md-end mt-2 mt-md-0">
+                        <a href="{% url 'services:create_room_service' %}" class="btn btn-primary me-2">
+                            <i class="fas fa-plus me-2"></i>Nouvelle Demande
+                        </a>
+                        <a href="{% url 'services:room_service_dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-chart-bar me-2"></i>Tableau de bord
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Recherche -->
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <form method="get" class="d-flex">
+                            <input type="text" name="search" class="form-control me-2" 
+                                   placeholder="Rechercher par chambre, client..." 
+                                   value="{{ search_query }}">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des demandes -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-list me-2"></i>Liste des Demandes
+                    <span class="badge bg-primary ms-2">{{ requests.count }}</span>
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="ps-4">ID</th>
+                                <th>Chambre</th>
+                                <th>Client</th>
+                                <th>Service</th>
+                                <th>Priorité</th>
+                                <th>Statut</th>
+                                <th>Assigné à</th>
+                                <th>Créée le</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requests %}
+                            <tr class="{% if req.is_overdue %}table-warning{% endif %}">
+                                <td class="ps-4">
+                                    <strong class="text-dark">#{{ req.id }}</strong>
+                                    {% if req.is_overdue %}
+                                    <span class="badge bg-danger ms-1" title="En retard">!</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ req.room_number }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ req.guest_name }}</div>
+                                    {% if req.guest_phone %}
+                                    <small class="text-muted">{{ req.guest_phone }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary bg-opacity-10 rounded-2 p-1 me-2">
+                                            <i class="{{ req.service_type.icon }} text-primary"></i>
+                                        </div>
+                                        <span>{{ req.service_type.name }}</span>
+                                    </div>
+                                    <small class="text-muted d-block">{{ req.description|truncatewords:5 }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if req.priority == 'urgent' %}danger{% elif req.priority == 'high' %}warning{% elif req.priority == 'medium' %}info{% else %}secondary{% endif %}">
+                                        {{ req.get_priority_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if req.status == 'pending' %}warning{% elif req.status == 'completed' %}success{% elif req.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                        {{ req.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if req.assigned_to %}
+                                    <span class="text-muted">{{ req.assigned_to.get_full_name|default:req.assigned_to.username }}</span>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="text-muted small">
+                                        {{ req.created_at|date:"d/m/Y" }}<br>
+                                        {{ req.created_at|date:"H:i" }}
+                                    </div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a href="{% url 'services:room_service_request_detail' req.id %}" 
+                                           class="btn btn-sm btn-outline-primary"
+                                           data-bs-toggle="tooltip" title="Voir détails">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'services:update_room_service_status' req.id %}" 
+                                           class="btn btn-sm btn-outline-warning"
+                                           data-bs-toggle="tooltip" title="Modifier statut">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-concierge-bell fa-3x text-muted mb-3 opacity-50"></i>
+                    <h5 class="text-muted">Aucune demande de service</h5>
+                    <p class="text-muted mb-4">Aucune demande ne correspond à vos critères de recherche.</p>
+                    <a href="{% url 'services:create_room_service' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Créer une demande
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

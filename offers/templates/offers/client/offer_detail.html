@@ -1,0 +1,508 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load crispy_forms_tags %}
+
+{% block title %}Réserver {{ offer.title }} - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <!-- Breadcrumb -->
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'offers:client_offer_list' %}">Offres</a></li>
+                    <li class="breadcrumb-item active">{{ offer.title }}</li>
+                </ol>
+            </nav>
+
+            <!-- Carte de l'offre -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div>
+                            <span class="badge bg-{% if offer.offer_type == 'early_booking' %}info{% elif offer.offer_type == 'last_minute' %}warning{% elif offer.offer_type == 'seasonal' %}success{% else %}primary{% endif %} mb-2 fs-6">
+                                {{ offer.get_offer_type_display }}
+                            </span>
+                            <h1 class="card-title h2 fw-bold text-dark mb-2">{{ offer.title }}</h1>
+                        </div>
+                        <div class="text-end">
+                            <div class="h2 text-danger fw-bold mb-1">
+                                {% if offer.discount_type == 'percentage' %}
+                                -{{ offer.discount_value }}%
+                                {% else %}
+                                -{{ offer.get_discount_value_display_xof }}
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ offer.get_discount_type_display }}</small>
+                        </div>
+                    </div>
+
+                    {% if offer.image %}
+                    <div class="mb-4">
+                        <img src="{{ offer.image.url }}" class="img-fluid rounded" alt="{{ offer.title }}" style="max-height: 300px; width: 100%; object-fit: cover;">
+                    </div>
+                    {% endif %}
+
+                    <p class="card-text text-muted fs-6 mb-4">{{ offer.description }}</p>
+
+                    <!-- Conditions -->
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary mb-3">
+                                        <i class="fas fa-clipboard-list me-2"></i>Conditions de l'offre
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <i class="fas fa-moon text-primary me-2"></i>
+                                            <strong>Séjour minimum:</strong> {{ offer.min_stay_days }} nuit{{ offer.min_stay_days|pluralize }}
+                                        </li>
+                                        {% if offer.max_stay_days %}
+                                        <li class="mb-2">
+                                            <i class="fas fa-moon text-primary me-2"></i>
+                                            <strong>Séjour maximum:</strong> {{ offer.max_stay_days }} nuits
+                                        </li>
+                                        {% endif %}
+                                        {% if offer.advance_booking_days > 0 %}
+                                        <li class="mb-2">
+                                            <i class="fas fa-calendar text-primary me-2"></i>
+                                            <strong>Réservation:</strong> {{ offer.advance_booking_days }} jour(s) à l'avance
+                                        </li>
+                                        {% endif %}
+                                        <li>
+                                            <i class="fas fa-user text-primary me-2"></i>
+                                            <strong>Utilisations:</strong> {{ offer.max_uses_per_client }}/client
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title text-primary mb-3">
+                                        <i class="fas fa-calendar-alt me-2"></i>Disponibilité
+                                    </h6>
+                                    <ul class="list-unstyled mb-0">
+                                        <li class="mb-2">
+                                            <i class="fas fa-play text-success me-2"></i>
+                                            <strong>Début:</strong> {{ offer.start_date|date:"d/m/Y" }}
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="fas fa-stop text-danger me-2"></i>
+                                            <strong>Fin:</strong> {{ offer.end_date|date:"d/m/Y" }}
+                                        </li>
+                                        <li>
+                                            <i class="fas fa-clock text-warning me-2"></i>
+                                            <strong>Temps restant:</strong> 
+                                            <span class="text-{% if days_remaining > 7 %}success{% elif days_remaining > 0 %}warning{% else %}danger{% endif %} fw-bold">
+                                                {{ days_remaining }} jour{{ days_remaining|pluralize }}
+                                            </span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations sur la réservation à l'avance -->
+            {% if advance_booking_days > 0 %}
+            <div class="alert alert-warning border-0 shadow-sm mb-4">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-calendar-alt fa-2x me-3"></i>
+                    <div>
+                        <h6 class="alert-heading mb-1">Réservation à l'avance requise</h6>
+                        <p class="mb-0">
+                            Cette offre doit être réservée au moins <strong>{{ advance_booking_days }} jour(s) à l'avance</strong>.
+                            {% if first_available_date %}
+                            La première date disponible pour l'arrivée est le <strong>{{ first_available_date|date:"d/m/Y" }}</strong>.
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Formulaire de réservation -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="card-title mb-0 fs-4">
+                        <i class="fas fa-calendar-check me-2"></i>
+                        Réserver cette offre
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" id="reservation-form">
+                        {% csrf_token %}
+                        
+                        <!-- AFFICHAGE DES ERREURS NON-FIELD -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger border-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Erreurs générales :</strong>
+                            <ul class="mb-0 mt-2">
+                                {% for error in form.non_field_errors %}
+                                <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <!-- AFFICHAGE DES MESSAGES -->
+                        {% if messages %}
+                        <div class="messages">
+                            {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show border-0" role="alert">
+                                <i class="fas 
+                                    {% if message.tags == 'success' %}fa-check-circle
+                                    {% elif message.tags == 'error' or message.tags == 'danger' %}fa-exclamation-circle
+                                    {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                                    {% else %}fa-info-circle{% endif %}
+                                    me-2"></i>
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="row g-3">
+                            <!-- Dates -->
+                            <div class="col-md-6">
+                                <label for="id_check_in" class="form-label fw-semibold">Date d'arrivée *</label>
+                                <input type="date" 
+                                       name="check_in" 
+                                       class="form-control form-control-lg {% if form.check_in.errors %}is-invalid{% endif %}" 
+                                       id="id_check_in" 
+                                       value="{{ form.check_in.value|default:'' }}"
+                                       min="{{ min_check_in|date:'Y-m-d' }}"
+                                       max="{{ offer.end_date|date:'Y-m-d' }}"
+                                       required>
+                                {% if form.check_in.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.check_in.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Date minimale: {{ min_check_in|date:"d/m/Y" }}
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_check_out" class="form-label fw-semibold">Date de départ *</label>
+                                <input type="date" 
+                                       name="check_out" 
+                                       class="form-control form-control-lg {% if form.check_out.errors %}is-invalid{% endif %}" 
+                                       id="id_check_out" 
+                                       value="{{ form.check_out.value|default:'' }}"
+                                       min="{{ min_check_out|date:'Y-m-d' }}"
+                                       max="{{ offer.end_date|date:'Y-m-d' }}"
+                                       required>
+                                {% if form.check_out.errors %}
+                                <div class="invalid-feedback">
+                                    {% for error in form.check_out.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Séjour minimum: {{ offer.min_stay_days }} nuit{{ offer.min_stay_days|pluralize }}
+                                </small>
+                            </div>
+
+                            <!-- Voyageurs -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nombre de voyageurs *</label>
+                                {{ form.number_of_guests }}
+                                {% if form.number_of_guests.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.number_of_guests.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Informations client -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Nom complet *</label>
+                                {{ form.guest_name }}
+                                {% if form.guest_name.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.guest_name.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Email et téléphone -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Adresse email *</label>
+                                {{ form.guest_email }}
+                                {% if form.guest_email.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.guest_email.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Téléphone</label>
+                                {{ form.guest_phone }}
+                                {% if form.guest_phone.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.guest_phone.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Demandes spéciales -->
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Demandes particulières</label>
+                                {{ form.special_requests }}
+                                {% if form.special_requests.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.special_requests.errors %}
+                                    <i class="fas fa-exclamation-circle me-1"></i>{{ error }}<br>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>Régime alimentaire, préférences de chambre, etc.
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Calcul du prix -->
+                        <div class="border-top pt-4 mt-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h6 class="text-primary mb-3">
+                                        <i class="fas fa-calculator me-2"></i>Estimation du prix
+                                    </h6>
+                                    <div id="price-calculation" class="text-muted small">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            Sélectionnez vos dates pour voir le calcul détaillé
+                                        </div>
+                                    </div>
+                                    <div id="date-validation" class="mt-3"></div>
+                                </div>
+                                <div class="col-md-4 text-end">
+                                    <button type="submit" class="btn btn-primary btn-lg px-4 py-3 fw-semibold">
+                                        <i class="fas fa-check me-2"></i>Confirmer la réservation
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Informations importantes -->
+            <div class="alert alert-info border-0 shadow-sm mt-4">
+                <div class="d-flex">
+                    <i class="fas fa-info-circle fa-2x me-3 mt-1"></i>
+                    <div>
+                        <h6 class="alert-heading mb-3">Informations importantes</h6>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul class="mb-3 mb-md-0">
+                                    <li>La réservation sera confirmée après validation</li>
+                                    <li>Vous pouvez annuler gratuitement jusqu'à 24h avant</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul class="mb-0">
+                                    <li>Le prix final peut varier selon les options</li>
+                                    <li>Limitée à {{ offer.max_uses_per_client }} utilisation{{ offer.max_uses_per_client|pluralize }}/client</li>
+                                    {% if advance_booking_days > 0 %}
+                                    <li>Réservation {{ advance_booking_days }} jour(s) à l'avance minimum</li>
+                                    {% endif %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkInInput = document.getElementById('id_check_in');
+    const checkOutInput = document.getElementById('id_check_out');
+    const priceCalculation = document.getElementById('price-calculation');
+    const dateValidation = document.getElementById('date-validation');
+
+    function formatXOFPrice(amount) {
+        // Formater le prix en XOF avec séparateurs de milliers
+        return new Intl.NumberFormat('fr-FR', {
+            style: 'currency',
+            currency: 'XOF',
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 0
+        }).format(amount).replace('CFA', 'XOF');
+    }
+
+    function validateDates(checkIn, checkOut) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const advanceDays = {{ advance_booking_days|default:0 }};
+        const minStay = {{ offer.min_stay_days }};
+        const maxStay = {{ offer.max_stay_days|default:0 }};
+        
+        let errors = [];
+        let warnings = [];
+
+        if (checkIn && checkOut) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            
+            // Validation de la réservation à l'avance
+            if (advanceDays > 0) {
+                const daysInAdvance = Math.ceil((checkIn - today) / (1000 * 60 * 60 * 24));
+                if (daysInAdvance < advanceDays) {
+                    errors.push(`Cette offre doit être réservée au moins ${advanceDays} jour(s) à l'avance.`);
+                }
+            }
+
+            // Validation de la durée du séjour
+            if (nights < minStay) {
+                errors.push(`Séjour minimum requis: ${minStay} nuit(s).`);
+            }
+            
+            if (maxStay > 0 && nights > maxStay) {
+                errors.push(`Séjour maximum autorisé: ${maxStay} nuit(s).`);
+            }
+
+            // Validation des dates de l'offre
+            const offerStart = new Date('{{ offer.start_date|date:"Y-m-d" }}');
+            const offerEnd = new Date('{{ offer.end_date|date:"Y-m-d" }}');
+            
+            if (checkIn < offerStart) {
+                errors.push(`L'offre n'est valable qu'à partir du {{ offer.start_date|date:"d/m/Y" }}.`);
+            }
+            
+            if (checkOut > offerEnd) {
+                errors.push(`L'offre n'est valable que jusqu'au {{ offer.end_date|date:"d/m/Y" }}.`);
+            }
+        }
+
+        // Affichage des messages
+        if (errors.length > 0) {
+            dateValidation.innerHTML = `<div class="alert alert-danger border-0 small"><i class="fas fa-exclamation-circle me-2"></i>${errors.join('<br>')}</div>`;
+        } else if (warnings.length > 0) {
+            dateValidation.innerHTML = `<div class="alert alert-warning border-0 small"><i class="fas fa-exclamation-triangle me-2"></i>${warnings.join('<br>')}</div>`;
+        } else {
+            dateValidation.innerHTML = `<div class="alert alert-success border-0 small"><i class="fas fa-check-circle me-2"></i>Dates valides pour cette offre</div>`;
+        }
+
+        return errors.length === 0;
+    }
+
+    function calculatePrice() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        
+        // Validation des dates
+        const isValid = validateDates(checkIn, checkOut);
+        
+        if (checkIn && checkOut && checkOut > checkIn && isValid) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            
+            if (nights >= {{ offer.min_stay_days }}) {
+                // Prix en XOF (environ 100,000 XOF par nuit)
+                const basePricePerNight = 100000;
+                const basePrice = basePricePerNight * nights;
+                const discount = {{ offer.discount_value }};
+                
+                {% if offer.discount_type == 'percentage' %}
+                const discountAmount = (basePrice * discount) / 100;
+                {% else %}
+                // Pour les montants fixes en XOF, convertir si nécessaire
+                const discountAmount = discount * 655; // Conversion approximative € vers XOF
+                {% endif %}
+                
+                const finalPrice = basePrice - discountAmount;
+                
+                priceCalculation.innerHTML = `
+                    <div class="card border-0 bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title text-primary mb-3">Détail du calcul</h6>
+                            <div class="row g-2">
+                                <div class="col-6">${nights} nuit${nights > 1 ? 's' : ''} × ${formatXOFPrice(basePricePerNight)}</div>
+                                <div class="col-6 text-end fw-bold">${formatXOFPrice(basePrice)}</div>
+                                
+                                <div class="col-6">Réduction ({{ offer.get_discount_type_display }})</div>
+                                <div class="col-6 text-end text-danger fw-bold">-${formatXOFPrice(discountAmount)}</div>
+                                
+                                <div class="col-12 border-top mt-2 pt-2"></div>
+                                
+                                <div class="col-6 fw-bold fs-5">Prix final</div>
+                                <div class="col-6 text-end fw-bold fs-5 text-success">${formatXOFPrice(finalPrice)}</div>
+                                
+                                <div class="col-12 mt-2">
+                                    <small class="text-success">
+                                        <i class="fas fa-piggy-bank me-1"></i>
+                                        Économie de ${formatXOFPrice(discountAmount)} grâce à cette offre
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                priceCalculation.innerHTML = `<div class="alert alert-warning border-0"><i class="fas fa-exclamation-triangle me-2"></i>Séjour minimum: {{ offer.min_stay_days }} nuit{{ offer.min_stay_days|pluralize }}</div>`;
+            }
+        } else {
+            priceCalculation.innerHTML = `
+                <div class="text-center py-3 text-muted">
+                    <i class="fas fa-calculator fa-2x mb-2"></i>
+                    <div>Sélectionnez vos dates pour voir le calcul détaillé</div>
+                </div>
+            `;
+        }
+    }
+
+    if (checkInInput && checkOutInput) {
+        checkInInput.addEventListener('change', calculatePrice);
+        checkOutInput.addEventListener('change', calculatePrice);
+        
+        // Définir la date minimale pour check-out
+        checkInInput.addEventListener('change', function() {
+            if (this.value) {
+                const minCheckOut = new Date(this.value);
+                minCheckOut.setDate(minCheckOut.getDate() + {{ offer.min_stay_days }});
+                checkOutInput.min = minCheckOut.toISOString().split('T')[0];
+                
+                // Si check_out est antérieur à la nouvelle date minimale, le réinitialiser
+                if (checkOutInput.value && new Date(checkOutInput.value) < minCheckOut) {
+                    checkOutInput.value = '';
+                }
+                
+                // Recalculer le prix
+                calculatePrice();
+            }
+        });
+
+        // Calcul initial si des dates sont déjà remplies
+        calculatePrice();
+    }
+});
+</script>
+{% endblock %}

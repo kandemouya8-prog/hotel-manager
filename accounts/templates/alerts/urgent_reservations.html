@@ -1,0 +1,12 @@
+<div class="alert alert-warning">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-clock me-2"></i>
+            <strong>Réservations en attente</strong>
+            <span class="badge bg-danger ms-2">{{ urgent_reservations_count }}</span>
+        </div>
+        <a href="{% url 'hotel_reservations:list' %}?status=pending" class="btn btn-sm btn-outline-warning">
+            Voir les réservations
+        </a>
+    </div>
+</div>

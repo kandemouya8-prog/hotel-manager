@@ -1,0 +1,403 @@
+{% extends 'accounts/reception_base.html' %}
+{% load static %}
+
+{% block title %}Liste des Réservations - Réception{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'reservations:reservation_list_reception' %}">Réservations</a></li>
+<li class="breadcrumb-item active">Liste</li>
+{% endblock %}
+
+{% block page_title %}Gestion des Réservations{% endblock %}
+
+{% block page_subtitle %}Interface réception - Consultation et gestion des réservations{% endblock %}
+
+{% block content %}
+<!-- Alertes d'information pour la réception -->
+<div class="alert alert-info border-0 shadow-sm mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-info-circle fa-2x me-3 text-info"></i>
+        <div>
+            <h6 class="alert-heading mb-1">Interface Réception</h6>
+            <p class="mb-0">Vous consultez la liste des réservations avec des fonctionnalités adaptées au personnel de réception.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Actions Rapides pour la Réception -->
+<div class="quick-actions">
+    <a href="{% url 'reservations:reservation_create' %}" class="quick-action-btn text-primary">
+        <i class="fas fa-plus-circle"></i>
+        <div>Nouvelle Réservation</div>
+    </a>
+    <a href="{% url 'reservations:checkin_list' %}" class="quick-action-btn text-success">
+        <i class="fas fa-sign-in-alt"></i>
+        <div>Check-in</div>
+        {% if reservation_stats.today_arrivals > 0 %}
+        <span class="badge bg-danger mt-1">{{ reservation_stats.today_arrivals }}</span>
+        {% endif %}
+    </a>
+    <a href="{% url 'reservations:checkout_list' %}" class="quick-action-btn text-warning">
+        <i class="fas fa-sign-out-alt"></i>
+        <div>Check-out</div>
+        {% if reservation_stats.today_departures > 0 %}
+        <span class="badge bg-danger mt-1">{{ reservation_stats.today_departures }}</span>
+        {% endif %}
+    </a>
+    <a href="?status=pending" class="quick-action-btn text-info">
+        <i class="fas fa-clock"></i>
+        <div>En Attente</div>
+        {% if reservation_stats.pending > 0 %}
+        <span class="badge bg-danger mt-1">{{ reservation_stats.pending }}</span>
+        {% endif %}
+    </a>
+</div>
+
+<!-- Filtres rapides par statut -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body py-3">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <span class="fw-semibold text-muted me-2">Filtres rapides :</span>
+                    <a href="{% url 'reservations:reservation_list_reception' %}" 
+                       class="btn btn-sm btn-outline-secondary {% if not request.GET.status %}active{% endif %}">
+                        Toutes ({{ reservations.paginator.count }})
+                    </a>
+                    <a href="?status=pending" 
+                       class="btn btn-sm btn-outline-warning {% if request.GET.status == 'pending' %}active{% endif %}">
+                        <i class="fas fa-clock me-1"></i>En Attente
+                        {% if reservation_stats.pending > 0 %}
+                        <span class="badge bg-danger ms-1">{{ reservation_stats.pending }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="?status=confirmed" 
+                       class="btn btn-sm btn-outline-success {% if request.GET.status == 'confirmed' %}active{% endif %}">
+                        <i class="fas fa-check-circle me-1"></i>Confirmées
+                    </a>
+                    <a href="?status=checked_in" 
+                       class="btn btn-sm btn-outline-info {% if request.GET.status == 'checked_in' %}active{% endif %}">
+                        <i class="fas fa-bed me-1"></i>En Séjour
+                    </a>
+                    <a href="?arrival_today=true" 
+                       class="btn btn-sm btn-outline-primary {% if request.GET.arrival_today %}active{% endif %}">
+                        <i class="fas fa-sign-in-alt me-1"></i>Arrivées Aujourd'hui
+                    </a>
+                    <a href="?departure_today=true" 
+                       class="btn btn-sm btn-outline-dark {% if request.GET.departure_today %}active{% endif %}">
+                        <i class="fas fa-sign-out-alt me-1"></i>Départs Aujourd'hui
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtres avancés simplifiés -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-transparent py-3">
+        <h6 class="m-0 font-weight-semibold text-primary">
+            <i class="fas fa-search me-2"></i>Recherche et Filtres
+        </h6>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Statut</label>
+                <select name="status" class="form-select">
+                    <option value="">Tous les statuts</option>
+                    <option value="pending" {% if request.GET.status == 'pending' %}selected{% endif %}>En Attente</option>
+                    <option value="confirmed" {% if request.GET.status == 'confirmed' %}selected{% endif %}>Confirmée</option>
+                    <option value="checked_in" {% if request.GET.status == 'checked_in' %}selected{% endif %}>En Séjour</option>
+                    <option value="checked_out" {% if request.GET.status == 'checked_out' %}selected{% endif %}>Terminée</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-semibold">Recherche client</label>
+                <input type="text" name="search" class="form-control" placeholder="Nom, téléphone..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="btn-group w-100">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-2"></i>Filtrer
+                    </button>
+                    <a href="{% url 'reservations:reservation_list_reception' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-refresh me-2"></i>Effacer
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Liste des réservations -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-semibold text-primary">
+            <i class="fas fa-list me-2"></i>Liste des Réservations
+            <span class="badge bg-primary ms-2">{{ reservations.paginator.count }}</span>
+        </h6>
+        <div class="text-muted small">
+            <i class="fas fa-eye me-1"></i>Vue réception
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Réservation</th>
+                        <th>Client</th>
+                        <th>Chambre</th>
+                        <th>Période</th>
+                        <th class="text-center">Nuits</th>
+                        <th class="text-center">Statut</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                    <tr class="hover-shadow">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="bg-primary bg-opacity-10 text-primary rounded-2 p-2 me-3">
+                                    <i class="fas fa-calendar-check"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-primary">#{{ reservation.id }}</div>
+                                    <small class="text-muted">{{ reservation.created_at|date:"d/m/Y" }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ reservation.client.get_full_name }}</div>
+                            <div class="text-muted small">
+                                <i class="fas fa-phone me-1"></i>{{ reservation.client.phone_number }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">Chambre {{ reservation.room.number }}</div>
+                            <div class="text-muted small">{{ reservation.room.room_type.name }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ reservation.check_in|date:"d/m/Y" }}</div>
+                            <div class="text-muted small text-center">
+                                <i class="fas fa-arrow-down text-xs"></i>
+                            </div>
+                            <div class="fw-semibold">{{ reservation.check_out|date:"d/m/Y" }}</div>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                                {{ reservation.nights_count }} nuit{{ reservation.nights_count|pluralize:"s" }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge 
+                                {% if reservation.status == 'pending' %}bg-warning text-dark
+                                {% elif reservation.status == 'confirmed' %}bg-success
+                                {% elif reservation.status == 'checked_in' %}bg-info
+                                {% elif reservation.status == 'checked_out' %}bg-secondary
+                                {% else %}bg-danger{% endif %} 
+                                rounded-pill px-3 py-2">
+                                <i class="fas fa-{% if reservation.status == 'confirmed' %}check-circle{% elif reservation.status == 'pending' %}clock{% elif reservation.status == 'checked_in' %}bed{% elif reservation.status == 'checked_out' %}door-closed{% else %}times-circle{% endif %} me-1"></i>
+                                {{ reservation.get_status_display }}
+                            </span>
+                            {% if reservation.check_in == today %}
+                            <div class="mt-1">
+                                <small class="badge bg-success">Arrivée aujourd'hui</small>
+                            </div>
+                            {% elif reservation.check_out == today %}
+                            <div class="mt-1">
+                                <small class="badge bg-warning">Départ aujourd'hui</small>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="btn-group">
+                                <a href="{% url 'reservations:reservation_detail' reservation.id %}" 
+                                class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="Voir détails">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                
+                                <!-- Actions contextuelles selon le statut -->
+                                {% if reservation.status == 'pending' %}
+                                <form method="post" action="{% url 'reservations:reservation_confirm' reservation.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-success" 
+                                            data-bs-toggle="tooltip" title="Confirmer la réservation"
+                                            onclick="return confirm('Confirmer cette réservation ?')">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if reservation.status == 'confirmed' %}
+                                <a href="{% url 'reservations:checkin_reservation' reservation.id %}" 
+                                   class="btn btn-sm btn-outline-info" 
+                                   data-bs-toggle="tooltip" title="Effectuer le check-in">
+                                    <i class="fas fa-sign-in-alt"></i>
+                                </a>
+                                {% endif %}
+                                
+                                {% if reservation.status == 'checked_in' %}
+                                <a href="{% url 'reservations:checkout_reservation' reservation.id %}" 
+                                   class="btn btn-sm btn-outline-warning" 
+                                   data-bs-toggle="tooltip" title="Effectuer le check-out">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <div class="py-4">
+                                <i class="fas fa-calendar-times fa-4x text-muted mb-3 opacity-50"></i>
+                                <h5 class="text-muted">Aucune réservation trouvée</h5>
+                                <p class="text-muted mb-4">Aucune réservation ne correspond à vos critères de recherche.</p>
+                                <a href="{% url 'reservations:reservation_list_reception' %}" class="btn btn-primary me-2">
+                                    <i class="fas fa-refresh me-2"></i>Réinitialiser
+                                </a>
+                                <a href="{% url 'reservations:reservation_create' %}" class="btn btn-success">
+                                    <i class="fas fa-plus me-2"></i>Nouvelle Réservation
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Pagination simplifiée -->
+{% if reservations.paginator.num_pages > 1 %}
+<div class="d-flex justify-content-between align-items-center mt-4">
+    <div class="text-muted">
+        Page {{ reservations.number }} sur {{ reservations.paginator.num_pages }}
+    </div>
+    <nav aria-label="Navigation des pages">
+        <ul class="pagination mb-0">
+            {% if reservations.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reservations.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                    <i class="fas fa-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for i in reservations.paginator.page_range %}
+                {% if i == reservations.number %}
+                <li class="page-item active">
+                    <span class="page-link">{{ i }}</span>
+                </li>
+                {% elif i > reservations.number|add:'-3' and i < reservations.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if reservations.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ reservations.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                    <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Initialiser les tooltips Bootstrap
+    document.addEventListener('DOMContentLoaded', function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    });
+
+    // Gestion des filtres rapides
+    document.addEventListener('DOMContentLoaded', function() {
+        const filterLinks = document.querySelectorAll('.btn-group .btn');
+        filterLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                if (!this.classList.contains('active')) {
+                    // Ajouter un indicateur de chargement
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>' + this.textContent.trim();
+                }
+            });
+        });
+    });
+
+    // Fonction de confirmation simplifiée
+    function confirmAction(message) {
+        return confirm(message || 'Êtes-vous sûr de vouloir effectuer cette action ?');
+    }
+
+    // Afficher une notification simple
+    function showNotification(message, type = 'info') {
+        // Créer une alerte Bootstrap simple
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 1060; min-width: 300px;';
+        alertDiv.innerHTML = `
+            <div class="d-flex align-items-center">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} me-2"></i>
+                <div>${message}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        // Auto-supprimer après 3 secondes
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
+</script>
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    
+    .hover-shadow:hover {
+        background-color: rgba(83, 109, 254, 0.05) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .table tbody tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .badge.bg-warning.text-dark {
+        background-color: var(--warning-color) !important;
+        color: #000 !important;
+    }
+    
+    .btn-group .btn.active {
+        background-color: var(--primary-color);
+        border-color: var(--primary-color);
+        color: white;
+    }
+    
+    /* Style spécifique pour la réception */
+    .reception-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 0.75rem;
+        padding: 0.25rem 0.5rem;
+    }
+</style>
+{% endblock %}

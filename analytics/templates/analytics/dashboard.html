@@ -1,0 +1,386 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Tableau de Bord Analytics - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-chart-line text-primary me-2"></i>
+            Tableau de Bord Analytics
+        </h1>
+        <div class="d-flex">
+            <!-- Filtres de période -->
+            <div class="btn-group me-2">
+                <a href="?filter=today" class="btn btn-outline-primary {% if filter_type == 'today' %}active{% endif %}">
+                    Aujourd'hui
+                </a>
+                <a href="?filter=week" class="btn btn-outline-primary {% if filter_type == 'week' %}active{% endif %}">
+                    Semaine
+                </a>
+                <a href="?filter=month" class="btn btn-outline-primary {% if filter_type == 'month' %}active{% endif %}">
+                    Mois
+                </a>
+                <a href="?filter=year" class="btn btn-outline-primary {% if filter_type == 'year' %}active{% endif %}">
+                    Année
+                </a>
+            </div>
+            
+            <!-- Menu d'export -->
+            <div class="dropdown">
+                <button class="btn btn-success dropdown-toggle" type="button" id="exportDropdown" data-bs-toggle="dropdown">
+                    <i class="fas fa-download me-1"></i>Exporter
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{% url 'analytics:export_data' %}?type=revenue&format=csv">
+                        <i class="fas fa-file-csv me-2"></i>Revenu (CSV)
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'analytics:export_data' %}?type=occupancy&format=csv">
+                        <i class="fas fa-file-csv me-2"></i>Occupation (CSV)
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'analytics:export_data' %}?type=bookings&format=excel">
+                        <i class="fas fa-file-excel me-2"></i>Réservations (Excel)
+                    </a></li>
+                    <li><a class="dropdown-item" href="{% url 'analytics:export_data' %}?type=monthly_trends&format=pdf">
+                        <i class="fas fa-file-pdf me-2"></i>Tendances (PDF)
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Période affichée -->
+    <div class="alert alert-info mb-4">
+        <i class="fas fa-calendar me-2"></i>
+        <strong>Période:</strong> {{ start_date }} au {{ end_date }} 
+        <span class="badge bg-primary ms-2">{{ period_days }} jour(s)</span>
+    </div>
+
+    <!-- Messages d'erreur -->
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <strong>Erreur:</strong> {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+    <!-- Cartes de statistiques principales -->
+    <div class="row mb-4">
+        <!-- Revenu -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Revenu Total
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ total_revenue|default:0|floatformat:0 }} XOF
+                            </div>
+                            {% if revenue_change %}
+                            <div class="mt-2 text-xs">
+                                <span class="{% if revenue_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    <i class="fas fa-arrow-{% if revenue_change > 0 %}up{% else %}down{% endif %} me-1"></i>
+                                    {{ revenue_change }}% vs période précédente
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-money-bill-wave fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Taux d'occupation -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Taux d'Occupation
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ occupancy_rate|default:0|floatformat:1 }}%
+                            </div>
+                            {% if occupancy_change %}
+                            <div class="mt-2 text-xs">
+                                <span class="{% if occupancy_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    <i class="fas fa-arrow-{% if occupancy_change > 0 %}up{% else %}down{% endif %} me-1"></i>
+                                    {{ occupancy_change }}% vs période précédente
+                                </span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-bed fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Réservations totales -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Réservations Total
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ booking_stats.total_bookings|default:0 }}
+                            </div>
+                            <div class="mt-2 text-xs text-muted">
+                                Confirmées: {{ booking_stats.confirmed_bookings|default:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Taux d'annulation -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Taux d'Annulation
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ booking_stats.cancellation_rate|default:0 }}%
+                            </div>
+                            <div class="mt-2 text-xs text-muted">
+                                Annulées: {{ booking_stats.cancelled_bookings|default:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Répartition des revenus par type de chambre -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Répartition des Revenus par Type de Chambre
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if revenue_by_room_type %}
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="revenuePieChart" width="400" height="200"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        {% for item in revenue_by_room_type %}
+                        <span class="me-3">
+                            <i class="fas fa-circle" style="color: {{ item.color }}"></i>
+                            {{ item.room_type }} ({{ item.percentage }}%)
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-pie fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucune donnée de revenu disponible</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques en temps réel -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-clock me-2"></i>
+                        Statistiques en Temps Réel
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-primary mb-1">{{ real_time_stats.today_checkins|default:0 }}</div>
+                                <div class="text-xs font-weight-bold text-primary text-uppercase">Check-ins Aujourd'hui</div>
+                            </div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-warning mb-1">{{ real_time_stats.today_checkouts|default:0 }}</div>
+                                <div class="text-xs font-weight-bold text-warning text-uppercase">Check-outs Aujourd'hui</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-info mb-1">{{ real_time_stats.current_guests|default:0 }}</div>
+                                <div class="text-xs font-weight-bold text-info text-uppercase">Clients Actuels</div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="border rounded p-3">
+                                <div class="h4 text-secondary mb-1">{{ real_time_stats.pending_reservations|default:0 }}</div>
+                                <div class="text-xs font-weight-bold text-secondary text-uppercase">En Attente</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rapports mensuels récents -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-history me-2"></i>
+                        Rapports Mensuels Récents
+                    </h6>
+                    <a href="{% url 'analytics:booking_trends' %}" class="btn btn-sm btn-primary">
+                        Voir toutes les tendances
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if monthly_reports %}
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mois</th>
+                                    <th>Revenu</th>
+                                    <th>Occupation</th>
+                                    <th>Réservations</th>
+                                    <th>Annulations</th>
+                                    <th>Durée Moyenne</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for report in monthly_reports %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ report.month_name|default:report.month|date:"F Y" }}</strong>
+                                    </td>
+                                    <td class="text-success font-weight-bold">
+                                        {{ report.total_revenue|default:0|floatformat:0 }} XOF
+                                    </td>
+                                    <td>
+                                        <span class="badge {% if report.occupancy_rate > 70 %}bg-success{% elif report.occupancy_rate > 40 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ report.occupancy_rate|default:0 }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ report.total_bookings|default:0 }}</td>
+                                    <td>
+                                        <span class="badge {% if report.cancellation_rate < 10 %}bg-success{% elif report.cancellation_rate < 20 %}bg-warning{% else %}bg-danger{% endif %}">
+                                            {{ report.cancellation_rate|default:0 }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ report.average_stay_duration|default:0 }} jours</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center">Aucun rapport mensuel disponible</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Aucun rapport mensuel disponible</p>
+                        <a href="{% url 'analytics:booking_trends' %}" class="btn btn-primary">
+                            Générer les rapports
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique circulaire des revenus par type de chambre
+    {% if revenue_by_room_type %}
+    var revenueCtx = document.getElementById('revenuePieChart');
+    if (revenueCtx) {
+        var revenueChart = new Chart(revenueCtx.getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: [
+                    {% for item in revenue_by_room_type %}
+                    '{{ item.room_type }}',
+                    {% endfor %}
+                ],
+                datasets: [{
+                    data: [
+                        {% for item in revenue_by_room_type %}
+                        {{ item.revenue|default:0 }},
+                        {% endfor %}
+                    ],
+                    backgroundColor: [
+                        {% for item in revenue_by_room_type %}
+                        '{{ item.color }}',
+                        {% endfor %}
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.raw || 0;
+                                var total = {{ total_revenue|default:0 }};
+                                var percentage = total > 0 ? (value / total * 100) : 0;
+                                return label + ': ' + value.toLocaleString() + ' XOF (' + percentage.toFixed(1) + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+
+    // Mise à jour automatique des statistiques toutes les 5 minutes
+    setTimeout(function() {
+        window.location.reload();
+    }, 300000); // 5 minutes
+});
+</script>
+{% endblock %}

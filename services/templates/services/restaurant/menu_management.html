@@ -1,0 +1,417 @@
+<!-- services/templates/services/restaurant/menu_management.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Gestion du Menu - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item active">Gestion du Menu</li>
+{% endblock %}
+
+{% block page_title %}Gestion du Menu{% endblock %}
+{% block page_subtitle %}Configuration de la carte du restaurant{% endblock %}
+
+{% block content %}
+<!-- Messages d'alerte -->
+{% if messages %}
+<div class="container-fluid mb-4">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        <div class="d-flex align-items-center">
+            {% if message.tags == 'success' %}
+            <i class="fas fa-check-circle me-3 fs-5"></i>
+            {% elif message.tags == 'error' %}
+            <i class="fas fa-exclamation-triangle me-3 fs-5"></i>
+            {% else %}
+            <i class="fas fa-info-circle me-3 fs-5"></i>
+            {% endif %}
+            <div class="flex-grow-1">
+                {{ message }}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Cartes de statistiques CORRIGÉES -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2 fw-semibold">TOTAL PLATS</h6>
+                        <h3 class="mb-0 fw-bold text-primary">{{ total_items }}</h3>
+                        <small class="text-muted">Dans le menu</small>
+                    </div>
+                    <div class="icon-shape bg-primary bg-opacity-10 rounded-3 p-3">
+                        <i class="fas fa-utensils fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2 fw-semibold">PLATS DISPONIBLES</h6>
+                        <h3 class="mb-0 fw-bold text-success">{{ available_items }}</h3>
+                        <small class="text-muted">En service</small>
+                    </div>
+                    <div class="icon-shape bg-success bg-opacity-10 rounded-3 p-3">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2 fw-semibold">CATÉGORIES</h6>
+                        <h3 class="mb-0 fw-bold text-warning">{{ categories.count }}</h3>
+                        <small class="text-muted">Actives</small>
+                    </div>
+                    <div class="icon-shape bg-warning bg-opacity-10 rounded-3 p-3">
+                        <i class="fas fa-list fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2 fw-semibold">ACTIONS RAPIDES</h6>
+                        <div class="btn-group mt-1">
+                            <a href="{% url 'services:create_menu_item' %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i>Nouveau Plat
+                            </a>
+                            <a href="{% url 'services:food_categories' %}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-folder me-1"></i>Catégories
+                            </a>
+                        </div>
+                    </div>
+                    <div class="icon-shape bg-info bg-opacity-10 rounded-3 p-3">
+                        <i class="fas fa-bolt fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Affichage des catégories et plats -->
+<div class="row">
+    {% for category in categories %}
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    {{ category.name }}
+                </h5>
+                <span class="badge bg-{% if category.available %}success{% else %}secondary{% endif %}">
+                    {{ category.menuitem_set.count }} plat(s)
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Plat</th>
+                                <th>Prix</th>
+                                <th>Temps</th>
+                                <th>Statut</th>
+                                <th class="text-end pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in category.menuitem_set.all %}
+                            <tr id="menu-item-{{ item.id }}">
+                                <td class="ps-4">
+                                    <div class="fw-bold text-dark">{{ item.name }}</div>
+                                    <small class="text-muted">{{ item.description|truncatewords:5|default:"Aucune description" }}</small>
+                                </td>
+                                <td class="fw-bold text-success">{{ item.price }} XOF</td>
+                                <td>
+                                    <small class="text-muted">{{ item.preparation_time }}min</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if item.available %}success{% else %}danger{% endif %}">
+                                        {% if item.available %}Disponible{% else %}Indisponible{% endif %}
+                                    </span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group">
+                                        <a href="{% url 'services:edit_menu_item' item.id %}" 
+                                           class="btn btn-sm btn-outline-warning"
+                                           data-bs-toggle="tooltip" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <button type="button" 
+                                                class="btn btn-sm btn-outline-danger delete-menu-item"
+                                                data-item-id="{{ item.id }}"
+                                                data-item-name="{{ item.name }}"
+                                                data-bs-toggle="tooltip" title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <i class="fas fa-utensils fa-2x text-muted mb-2"></i>
+                                    <p class="text-muted">Aucun plat dans cette catégorie</p>
+                                    <a href="{% url 'services:create_menu_item' %}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Ajouter un plat
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-utensils fa-4x text-muted mb-3 opacity-50"></i>
+                <h5 class="text-muted">Aucune catégorie de menu</h5>
+                <p class="text-muted mb-4">Commencez par créer des catégories pour organiser votre menu.</p>
+                <a href="{% url 'services:food_categories' %}" class="btn btn-primary">
+                    <i class="fas fa-folder-plus me-2"></i>Créer des catégories
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Fonction pour afficher les messages d'alerte
+function showAlert(message, type) {
+    const alertClass = 'alert-' + type;
+    const iconClass = type === 'success' ? 'fa-check-circle' : 
+                     type === 'danger' ? 'fa-exclamation-triangle' : 
+                     'fa-info-circle';
+    
+    const alertHtml = `
+        <div class="alert ${alertClass} alert-dismissible fade show" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="fas ${iconClass} me-3 fs-5"></i>
+                <div class="flex-grow-1">
+                    ${message}
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    `;
+    
+    // Ajouter l'alerte en haut du contenu principal
+    const contentBlock = document.querySelector('.container-fluid') || document.querySelector('.container');
+    if (contentBlock) {
+        contentBlock.insertAdjacentHTML('afterbegin', alertHtml);
+    }
+    
+    // Auto-supprimer après 5 secondes
+    setTimeout(() => {
+        const alert = document.querySelector('.alert');
+        if (alert) {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        }
+    }, 5000);
+}
+
+// Fonction pour mettre à jour les statistiques
+function updateStats() {
+    // Recharger la page pour mettre à jour les statistiques
+    setTimeout(() => { 
+        location.reload(); 
+    }, 1000);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialisation des tooltips Bootstrap
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Gestion de la suppression AJAX
+    document.querySelectorAll('.delete-menu-item').forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const itemId = this.getAttribute('data-item-id');
+            const itemName = this.getAttribute('data-item-name');
+            const row = document.getElementById(`menu-item-${itemId}`);
+            
+            // Confirmation avant suppression
+            if (confirm(`Êtes-vous sûr de vouloir supprimer le plat "${itemName}" ?\n\nCette action est irréversible.`)) {
+                
+                // Désactiver le bouton pendant la requête
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                
+                // AJAX call
+                fetch("{% url 'services:delete_menu_item_ajax' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify({
+                        'item_id': itemId
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erreur réseau');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        // Animation de suppression fluide
+                        if (row) {
+                            row.style.transition = 'all 0.6s ease';
+                            row.style.opacity = '0';
+                            row.style.transform = 'translateX(-100px)';
+                            
+                            setTimeout(() => {
+                                if (row && row.parentNode) {
+                                    row.remove();
+                                    showAlert(data.message || `Plat "${itemName}" supprimé avec succès!`, 'success');
+                                    updateStats();
+                                }
+                            }, 600);
+                        }
+                    } else {
+                        this.disabled = false;
+                        this.innerHTML = '<i class="fas fa-trash"></i>';
+                        showAlert(data.error || 'Erreur lors de la suppression', 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-trash"></i>';
+                    showAlert('Erreur de connexion lors de la suppression', 'danger');
+                });
+            }
+        });
+    });
+});
+</script>
+
+<style>
+/* Styles pour les cartes statistiques */
+.card {
+    transition: all 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+.icon-shape {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+}
+
+/* Styles pour les alertes */
+.alert {
+    border: none;
+    border-left: 4px solid;
+    border-radius: 0.375rem;
+}
+
+.alert-success {
+    border-left-color: #198754;
+    background-color: #f8fff9;
+}
+
+.alert-danger {
+    border-left-color: #dc3545;
+    background-color: #fff8f8;
+}
+
+.alert-warning {
+    border-left-color: #ffc107;
+    background-color: #fffef8;
+}
+
+.alert-info {
+    border-left-color: #0dcaf0;
+    background-color: #f8fdff;
+}
+
+/* Styles pour le tableau */
+.table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.02);
+}
+
+/* Badges améliorés */
+.badge {
+    font-size: 0.75em;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+/* Boutons désactivés */
+.btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Responsive amélioré */
+@media (max-width: 768px) {
+    .icon-shape {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .icon-shape i {
+        font-size: 1.2rem !important;
+    }
+    
+    .btn-group {
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        margin-bottom: 0.25rem;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Facture #{{ payment.id }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { text-align: center; margin-bottom: 30px; }
+        .hotel-info { margin-bottom: 20px; }
+        .client-info { margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .total { font-weight: bold; font-size: 1.1em; }
+        .footer { margin-top: 50px; text-align: center; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HÔTEL SÉNÉGALAIS</h1>
+        <p>Dakar, Sénégal | +221 77 394 15 73 | contact@hotelsenegalais.sn</p>
+        <h2>FACTURE</h2>
+    </div>
+
+    <div class="hotel-info">
+        <p><strong>Date d'émission :</strong> {{ payment.created_at|date:"d/m/Y" }}</p>
+        <p><strong>Référence :</strong> {{ payment.payment_id }}</p>
+    </div>
+
+    <div class="client-info">
+        <h3>Client</h3>
+        <p><strong>Nom :</strong> {{ payment.user.get_full_name }}</p>
+        <p><strong>Email :</strong> {{ payment.user.email }}</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Chambre</th>
+                <th>Période</th>
+                <th>Montant</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Réservation #{{ payment.reservation.id }}</td>
+                <td>Chambre {{ payment.reservation.room.number }}</td>
+                <td>
+                    {{ payment.reservation.check_in|date:"d/m/Y" }} - 
+                    {{ payment.reservation.check_out|date:"d/m/Y" }}
+                </td>
+                <td>{{ payment.amount }} XOF</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total">
+        <p><strong>Total : {{ payment.amount }} XOF</strong></p>
+        <p><strong>Méthode de paiement :</strong> {{ payment.method.get_name_display }}</p>
+        <p><strong>Statut :</strong> {{ payment.get_status_display }}</p>
+        {% if payment.transaction_id %}
+        <p><strong>Référence transaction :</strong> {{ payment.transaction_id }}</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <p>Merci pour votre confiance !</p>
+        <p>Hôtel Sénégalais - Dakar</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,314 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-{{ room_type|yesno:'edit,plus' }} me-2"></i>
+                        {{ title }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="roomTypeForm">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="row">
+                            <!-- Informations de base -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.name.id_for_label }}" class="form-label">
+                                        Nom du type *
+                                    </label>
+                                    {{ form.name }}
+                                    {% if form.name.errors %}
+                                    <div class="text-danger small">{{ form.name.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.price.id_for_label }}" class="form-label">
+                                        Prix/nuit (XOF) *
+                                    </label>
+                                    {{ form.price }}
+                                    {% if form.price.errors %}
+                                    <div class="text-danger small">{{ form.price.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-3">
+                                <div class="mb-3">
+                                    <label for="{{ form.capacity.id_for_label }}" class="form-label">
+                                        Capacité *
+                                    </label>
+                                    {{ form.capacity }}
+                                    {% if form.capacity.errors %}
+                                    <div class="text-danger small">{{ form.capacity.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.size.id_for_label }}" class="form-label">
+                                        Superficie
+                                    </label>
+                                    {{ form.size }}
+                                    {% if form.size.errors %}
+                                    <div class="text-danger small">{{ form.size.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.is_available.id_for_label }}" class="form-label">
+                                        Disponible à la réservation
+                                    </label>
+                                    <div class="form-check form-switch mt-2">
+                                        {{ form.is_available }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Description
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image -->
+                        <div class="mb-4">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                Image représentative
+                            </label>
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                            <div class="text-danger small">{{ form.image.errors }}</div>
+                            {% endif %}
+                            
+                            {% if room_type and room_type.image %}
+                            <div class="mt-2">
+                                <img src="{{ room_type.image.url }}" alt="Image actuelle" 
+                                     class="img-thumbnail" style="max-height: 150px;">
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" 
+                                           name="image-clear" id="image-clear">
+                                    <label class="form-check-label text-muted" for="image-clear">
+                                        Supprimer l'image actuelle
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Équipements -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">Équipements inclus</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            {{ form.has_ac }}
+                                            <label class="form-check-label" for="{{ form.has_ac.id_for_label }}">
+                                                Climatisation
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.has_tv }}
+                                            <label class="form-check-label" for="{{ form.has_tv.id_for_label }}">
+                                                Télévision
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.has_wifi }}
+                                            <label class="form-check-label" for="{{ form.has_wifi.id_for_label }}">
+                                                Wi-Fi
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.has_minibar }}
+                                            <label class="form-check-label" for="{{ form.has_minibar.id_for_label }}">
+                                                Minibar
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-check mb-2">
+                                            {{ form.has_safe }}
+                                            <label class="form-check-label" for="{{ form.has_safe.id_for_label }}">
+                                                Coffre-fort
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.private_bathroom }}
+                                            <label class="form-check-label" for="{{ form.private_bathroom.id_for_label }}">
+                                                Salle de bain privée
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.balcony }}
+                                            <label class="form-check-label" for="{{ form.balcony.id_for_label }}">
+                                                Balcon
+                                            </label>
+                                        </div>
+                                        <div class="form-check mb-2">
+                                            {{ form.ocean_view }}
+                                            <label class="form-check-label" for="{{ form.ocean_view.id_for_label }}">
+                                                Vue sur mer
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Aperçu en temps réel -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h6 class="mb-0">Aperçu du type de chambre</h6>
+                            </div>
+                            <div class="card-body">
+                                <div id="typePreview" class="text-center">
+                                    <div class="mb-3">
+                                        <h5 id="previewName">{{ form.name.value|default:"Nom du type" }}</h5>
+                                        <div class="text-muted" id="previewDescription">
+                                            {{ form.description.value|default:"Description du type de chambre..." }}
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <strong id="previewPrice">{{ form.price.value|default:"0" }} XOF</strong>
+                                            <br><small>par nuit</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong id="previewCapacity">{{ form.capacity.value|default:"1" }}</strong>
+                                            <br><small>personne(s)</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <strong id="previewSize">{{ form.size.value|default:"-" }}</strong>
+                                            <br><small>superficie</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Boutons -->
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'rooms:roomtype_admin_list' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save me-2"></i>Enregistrer
+                                </button>
+                                {% if room_type %}
+                                <a href="{% url 'rooms:roomtype_admin_list' %}" class="btn btn-outline-primary">
+                                    <i class="fas fa-list me-2"></i>Liste
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Ajouter des classes Bootstrap aux champs
+    const inputs = document.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.type !== 'checkbox' && input.type !== 'file') {
+            input.classList.add('form-control');
+        } else if (input.type === 'file') {
+            input.classList.add('form-control');
+        } else if (input.type === 'checkbox') {
+            input.classList.add('form-check-input');
+            // Ajouter un label parent si nécessaire
+            if (input.parentElement.classList.contains('form-check')) {
+                input.parentElement.querySelector('label').classList.add('form-check-label');
+            }
+        }
+    });
+
+    // Mise à jour en temps réel de l'aperçu
+    function updatePreview() {
+        document.getElementById('previewName').textContent = 
+            document.getElementById('{{ form.name.id_for_label }}').value || 'Nom du type';
+        
+        document.getElementById('previewDescription').textContent = 
+            document.getElementById('{{ form.description.id_for_label }}').value || 'Description du type de chambre...';
+        
+        document.getElementById('previewPrice').textContent = 
+            document.getElementById('{{ form.price.id_for_label }}').value || '0';
+        
+        document.getElementById('previewCapacity').textContent = 
+            document.getElementById('{{ form.capacity.id_for_label }}').value || '1';
+        
+        document.getElementById('previewSize').textContent = 
+            document.getElementById('{{ form.size.id_for_label }}').value || '-';
+    }
+
+    // Écouter les changements
+    const fieldsToWatch = ['{{ form.name.id_for_label }}', '{{ form.description.id_for_label }}', 
+                          '{{ form.price.id_for_label }}', '{{ form.capacity.id_for_label }}',
+                          '{{ form.size.id_for_label }}'];
+    
+    fieldsToWatch.forEach(fieldId => {
+        const field = document.getElementById(fieldId);
+        if (field) {
+            field.addEventListener('input', updatePreview);
+        }
+    });
+
+    // Initialiser l'aperçu
+    updatePreview();
+});
+</script>
+
+<style>
+.form-check-label {
+    margin-left: 0.5rem;
+}
+.card {
+    border: 1px solid #dee2e6;
+}
+#typePreview {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 0.375rem;
+    padding: 2rem;
+}
+</style>
+{% endblock %}

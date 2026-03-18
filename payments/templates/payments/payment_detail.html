@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Détails du Paiement - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Détails du Paiement
+                    </h4>
+                    <div>
+                        <a href="{% url 'payments:download_invoice' payment.id %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-file-pdf me-1"></i>Facture PDF
+                        </a>
+                        <a href="{% url 'payments:my_payments' %}" class="btn btn-light btn-sm">
+                            <i class="fas fa-arrow-left me-1"></i>Retour
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Informations du Paiement</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Référence:</th>
+                                    <td>{{ payment.payment_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Date:</th>
+                                    <td>{{ payment.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Montant:</th>
+                                    <td class="fw-bold text-success">{{ payment.amount }} XOF</td>
+                                </tr>
+                                <tr>
+                                    <th>Méthode:</th>
+                                    <td>
+                                        <span class="badge bg-info">{{ payment.method.get_name_display }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Statut:</th>
+                                    <td>
+                                        <span class="badge bg-{% if payment.status == 'completed' %}success{% elif payment.status == 'pending' %}warning{% elif payment.status == 'failed' %}danger{% else %}secondary{% endif %}">
+                                            {{ payment.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% if payment.transaction_id %}
+                                <tr>
+                                    <th>Transaction ID:</th>
+                                    <td><code>{{ payment.transaction_id }}</code></td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h5>Informations de la Réservation</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Réservation:</th>
+                                    <td>
+                                        <a href="{% url 'reservations:reservation_detail' payment.reservation.id %}">
+                                            #{{ payment.reservation.id }}
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Chambre:</th>
+                                    <td>Chambre {{ payment.reservation.room.number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Période:</th>
+                                    <td>
+                                        {{ payment.reservation.check_in|date:"d/m/Y" }} - 
+                                        {{ payment.reservation.check_out|date:"d/m/Y" }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Durée:</th>
+                                    <td>{{ payment.reservation.duration }} nuit(s)</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if payment.status == 'completed' and payment.paid_at %}
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                Paiement effectué le {{ payment.paid_at|date:"d/m/Y à H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

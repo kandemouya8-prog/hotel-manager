@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hôtel Sénégalais - Excellence et confort au cœur de Dakar. Réservez votre séjour dans notre établissement 4 étoiles.">
+    <meta name="keywords" content="hôtel Sénégal, Dakar, réservation, chambre, restaurant, spa">
+    <meta name="author" content="Hôtel Sénégalais">
+    
+    <title>{% block title %}Hôtel Sénégalais - Excellence et Confort{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #0088cc;
+            --primary-dark: #006699;
+            --secondary-color: #d4af37;
+            --accent-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --gradient-primary: linear-gradient(135deg, #0088cc 0%, #006699 100%);
+            --gradient-gold: linear-gradient(135deg, #d4af37 0%, #f7ef8a 100%);
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.12);
+            --shadow-large: 0 15px 50px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.7;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation améliorée */
+        .navbar {
+            background: var(--gradient-primary) !important;
+            padding: 0.8rem 0;
+            box-shadow: var(--shadow-medium);
+            transition: var(--transition);
+            backdrop-filter: blur(20px);
+            border-bottom: 3px solid var(--secondary-color);
+        }
+
+        .navbar.scrolled {
+            padding: 0.4rem 0;
+            background: rgba(0, 86, 128, 0.98) !important;
+            backdrop-filter: blur(30px);
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            transition: var(--transition);
+        }
+
+        .navbar-brand:hover {
+            transform: translateY(-1px);
+        }
+
+        .navbar-brand i {
+            color: var(--secondary-color);
+            font-size: 2rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        .brand-text {
+            background: linear-gradient(135deg, #fff 0%, #f0f0f0 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.95) !important;
+            font-weight: 600;
+            padding: 0.75rem 1.25rem !important;
+            margin: 0 0.15rem;
+            border-radius: 10px;
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link:hover {
+            color: white !important;
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.1) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white !important;
+        }
+
+        .nav-link i {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: var(--secondary-color);
+            transition: var(--transition);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 70%;
+        }
+
+        /* Dropdown amélioré */
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-large);
+            background: white;
+            padding: 0.5rem;
+            margin-top: 0.5rem !important;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .dropdown-item {
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            margin: 0.15rem 0;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dropdown-item:hover {
+            background: var(--gradient-primary);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        /* Badge de notification amélioré */
+        .notification-badge {
+            position: relative;
+            animation: pulse 2s infinite;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.35em 0.65em;
+            border: 2px solid white;
+        }
+
+        /* Boutons améliorés */
+        .btn {
+            border-radius: var(--border-radius);
+            padding: 0.75rem 1.75rem;
+            font-weight: 600;
+            transition: var(--transition);
+            border: none;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: var(--transition);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-medium);
+            color: white;
+        }
+
+        .btn-outline-light {
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            background: transparent;
+        }
+
+        .btn-outline-light:hover {
+            background: white;
+            color: var(--primary-color);
+            border-color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Messages et alertes améliorés */
+        .alert {
+            border-radius: var(--border-radius);
+            border: none;
+            box-shadow: var(--shadow-soft);
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .alert-warning {
+            border-left-color: #ffc107;
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+        }
+
+        .alert-danger {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .alert-info {
+            border-left-color: #17a2b8;
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+        }
+
+        /* Contenu principal optimisé */
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+            margin-top: 76px;
+            min-height: calc(100vh - 76px);
+            width: 100%;
+        }
+
+        .container-fluid {
+            max-width: 100%;
+            padding: 0 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .container-fluid {
+                padding: 0 1rem;
+            }
+        }
+
+        /* Cartes améliorées */
+        .card {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .card-header {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+        }
+
+        /* Footer amélioré */
+        footer {
+            background: linear-gradient(135deg, var(--dark-color) 0%, #1a2530 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: auto;
+            border-top: 3px solid var(--secondary-color);
+        }
+
+        footer a {
+            color: var(--light-color);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        footer a:hover {
+            color: var(--secondary-color);
+            transform: translateX(5px);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.25rem;
+            margin: 2rem 0;
+        }
+
+        .social-links a {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            border: 2px solid transparent;
+        }
+
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-5px) scale(1.1);
+            border-color: var(--secondary-color);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Animations améliorées */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        /* Back to top button amélioré */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            box-shadow: var(--shadow-large);
+            transition: var(--transition);
+            opacity: 0;
+            visibility: hidden;
+            z-index: 1000;
+            border: 3px solid white;
+        }
+
+        .back-to-top.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px) scale(1.1);
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        /* Hero section améliorée */
+        .hero-section {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), 
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            min-height: 70vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Section styles */
+        .section-padding {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: var(--gradient-primary);
+            border-radius: 2px;
+        }
+
+        /* Avatar utilisateur */
+        .user-avatar {
+            transition: var(--transition);
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .nav-text {
+            font-size: 0.95rem;
+        }
+
+        /* Responsive design avancé */
+        @media (max-width: 1200px) {
+            .nav-link {
+                padding: 0.6rem 1rem !important;
+                font-size: 0.95rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.4rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .navbar-collapse {
+                background: rgba(0, 86, 128, 0.98);
+                backdrop-filter: blur(20px);
+                border-radius: var(--border-radius);
+                padding: 1rem;
+                margin-top: 1rem;
+                box-shadow: var(--shadow-large);
+            }
+            
+            .nav-link {
+                margin: 0.25rem 0;
+                text-align: left;
+                justify-content: flex-start;
+            }
+            
+            .btn-outline-light {
+                width: auto;
+                margin: 0.5rem 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar-brand {
+                font-size: 1.3rem;
+            }
+            
+            .navbar-brand i {
+                font-size: 1.6rem;
+            }
+            
+            .footer-links {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .container-fluid {
+                padding: 0 0.5rem;
+            }
+            
+            .main-content {
+                margin-top: 70px;
+                min-height: calc(100vh - 70px);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .navbar-brand span.brand-text {
+                display: none;
+            }
+            
+            .navbar-brand i {
+                font-size: 1.8rem;
+            }
+            
+            .back-to-top {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+
+        /* Utilitaires étendus */
+        .text-gradient {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .bg-gradient-primary {
+            background: var(--gradient-primary) !important;
+        }
+
+        .shadow-custom {
+            box-shadow: var(--shadow-soft);
+        }
+
+        .hover-lift {
+            transition: var(--transition);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-5px);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Optimisation pour grands écrans */
+        @media (min-width: 1400px) {
+            .container-fluid {
+                padding: 0 3rem;
+            }
+        }
+
+        @media (min-width: 1600px) {
+            .container-fluid {
+                padding: 0 4rem;
+            }
+        }
+
+        /* Scrollbar personnalisée */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Indicateur de lien actif */
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 70%;
+            height: 3px;
+            background: var(--secondary-color);
+            transform: translateX(-50%);
+            border-radius: 2px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                width: 0;
+            }
+            to {
+                width: 70%;
+            }
+        }
+        
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Navigation améliorée -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{% url 'rooms:home' %}">
+                <i class="fas fa-hotel"></i>
+                <span class="brand-text">Hôtel Sénégalais</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    {% if user.is_authenticated %}
+                        <!-- Accueil -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'rooms:home' %}">
+                                <i class="fas fa-home"></i>
+                                <span class="nav-text">Accueil</span>
+                            </a>
+                        </li>
+                        
+                        <!-- Tableau de bord -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span class="nav-text">Tableau de bord</span>
+                            </a>
+                        </li>
+
+                        {% if user.is_staff or user.is_superuser %}
+                        <!-- Administration - Uniquement pour les admins -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'admin' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'accounts:admin_dashboard' %}">
+                                <i class="fas fa-cogs"></i>
+                                <span class="nav-text">Administration</span>
+                                {% if admin_notifications_count > 0 %}
+                                <span class="badge bg-danger ms-1">{{ admin_notifications_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        {% else %}
+                        <!-- Réservations avec badge - Uniquement pour les clients normaux -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'reservations' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'reservations:my_reservations' %}">
+                                <i class="fas fa-calendar-check"></i>
+                                <span class="nav-text">Mes Réservations</span>
+                                {% if active_reservations_count > 0 %}
+                                <span class="badge bg-success ms-1">{{ active_reservations_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        
+                        <!-- Paiements avec notification - Uniquement pour les clients normaux -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'payments' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'payments:my_payments' %}">
+                                <i class="fas fa-credit-card"></i>
+                                <span class="nav-text">Mes Paiements</span>
+                                {% if pending_payments_count > 0 %}
+                                <span class="badge bg-warning ms-1 notification-badge">{{ pending_payments_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+
+                        <!-- ==== AJOUT SUPPORT MESSAGERIE ==== -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'messaging:client_conversations' %}">
+                                <i class="fab fa-whatsapp me-1"></i>Support
+                                {% if user_unread_messages_count > 0 %}
+                                <span class="badge bg-danger badge-notification">{{ user_unread_messages_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <!-- ==== FIN AJOUT SUPPORT ==== -->
+                        
+                        {% endif %}
+                        
+                        <!-- Services amélioré -->
+                        <!-- Dans votre template de base -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-concierge-bell"></i>
+                                <span class="nav-text">Services</span>
+                                <i class="fas fa-chevron-down ms-1 small"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:restaurant_service' %}">
+                                        <i class="fas fa-utensils text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Restaurant</span>
+                                            <small class="d-block text-muted">Commander en chambre</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:spa_service' %}">
+                                        <i class="fas fa-spa text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Spa & Bien-être</span>
+                                            <small class="d-block text-muted">Détente et relaxation</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:pool_service' %}">
+                                        <i class="fas fa-swimming-pool text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Piscine</span>
+                                            <small class="d-block text-muted">Accès illimité</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-2"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:wifi_service' %}">
+                                        <i class="fas fa-wifi text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Wi-Fi Premium</span>
+                                            <small class="d-block text-muted">Haut débit gratuit</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:fitness_service' %}">
+                                        <i class="fas fa-dumbbell text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Fitness Center</span>
+                                            <small class="d-block text-muted">Salle de sport</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider my-2"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:request_service' %}">
+                                        <i class="fas fa-plus-circle text-success me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Demander un service</span>
+                                            <small class="d-block text-muted">Service personnalisé</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'services:my_service_requests' %}">
+                                        <i class="fas fa-history text-info me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Mes demandes</span>
+                                            <small class="d-block text-muted">Historique et suivi</small>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        
+                        <!-- Profil utilisateur avec dropdown -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="user-avatar me-2">
+                                    <img src="https://ui-avatars.com/api/?name={{ user.get_full_name }}&background=0088cc&color=fff&size=32" 
+                                        alt="Avatar" class="rounded-circle" width="32" height="32">
+                                </div>
+                                <span class="nav-text">{{ user.first_name|default:user.username }}</span>
+                                <i class="fas fa-chevron-down ms-1 small"></i>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'accounts:profile' %}">
+                                        <i class="fas fa-user-circle text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Mon Profil</span>
+                                            <small class="d-block text-muted">Gérer mon compte</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'accounts:dashboard' %}">
+                                        <i class="fas fa-tachometer-alt text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Tableau de bord</span>
+                                            <small class="d-block text-muted">Vue d'ensemble</small>
+                                        </div>
+                                    </a>
+                                </li>
+
+                                {% if user.is_staff or user.is_superuser %}
+                                <!-- Lien administration dans le dropdown pour les admins -->
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'accounts:admin_dashboard' %}">
+                                        <i class="fas fa-cogs text-warning me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Administration</span>
+                                            <small class="d-block text-muted">Panel d'administration</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <!-- Liens clients normaux dans le dropdown -->
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'reservations:my_reservations' %}">
+                                        <i class="fas fa-calendar-check text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Mes Réservations</span>
+                                            <small class="d-block text-muted">Voir mes réservations</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'payments:my_payments' %}">
+                                        <i class="fas fa-credit-card text-primary me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Mes Paiements</span>
+                                            <small class="d-block text-muted">Historique des paiements</small>
+                                        </div>
+                                    </a>
+                                </li>
+                                
+                                {% endif %}
+
+                                <li><hr class="dropdown-divider my-2"></li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2" href="{% url 'accounts:logout' %}">
+                                        <i class="fas fa-sign-out-alt text-danger me-3"></i>
+                                        <div>
+                                            <span class="fw-semibold">Déconnexion</span>
+                                            <small class="d-block text-muted">Quitter la session</small>
+                                        </div>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <!-- Utilisateur non connecté -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if 'login' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'accounts:login' %}">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <span class="nav-text">Connexion</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-light ms-lg-2 mt-2 mt-lg-0 px-3" href="{% url 'accounts:register' %}">
+                                <i class="fas fa-user-plus me-2"></i>
+                                <span>Créer un compte</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages améliorés -->
+    {% if messages %}
+    <div class="container-fluid mt-5 pt-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-lg-10 col-xl-8">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show slide-in-right" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="fas 
+                            {% if message.tags == 'success' %}fa-check-circle
+                            {% elif message.tags == 'error' or message.tags == 'danger' %}fa-exclamation-triangle
+                            {% elif message.tags == 'warning' %}fa-exclamation-circle
+                            {% else %}fa-info-circle{% endif %} 
+                            me-3 fs-5"></i>
+                        <div class="flex-grow-1">
+                            <strong class="me-2">
+                                {% if message.tags == 'success' %}Succès !
+                                {% elif message.tags == 'error' or message.tags == 'danger' %}Erreur !
+                                {% elif message.tags == 'warning' %}Attention !
+                                {% else %}Information{% endif %}
+                            </strong>
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Contenu principal optimisé -->
+    <main class="main-content">
+        {% block content %}
+        <!-- Le contenu spécifique à chaque page viendra ici -->
+        {% endblock %}
+    </main>
+
+    <!-- Footer amélioré -->
+    <footer class="bg-dark text-white">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="mb-3 fw-bold">
+                        <i class="fas fa-hotel me-2 text-secondary"></i>Hôtel Sénégalais
+                    </h5>
+                    <p class="text-light mb-3">
+                        Votre oasis de confort et d'élégance au cœur de Dakar. 
+                        Découvrez l'excellence du service sénégalais dans un cadre exceptionnel.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" title="Facebook" class="facebook">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" title="Instagram" class="instagram">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" title="Twitter" class="twitter">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" title="LinkedIn" class="linkedin">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 mb-4 mb-lg-0">
+                    <h5 class="mb-3 fw-bold">Contact</h5>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-map-marker-alt me-3 text-secondary mt-1"></i>
+                            <div>
+                                <strong>Adresse</strong>
+                                <p class="mb-0 text-light">Av. Léopold Sédar Senghor, Dakar, Sénégal</p>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-phone me-3 text-secondary"></i>
+                            <a href="tel:+221773941573" class="text-light">+221 77 394 15 73</a>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-envelope me-3 text-secondary"></i>
+                            <a href="mailto:contact@hotelsenegalais.sn" class="text-light">contact@hotelsenegalais.sn</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <h5 class="mb-3 fw-bold">Liens rapides</h5>
+                    <div class="footer-links">
+                        <a href="{% url 'rooms:home' %}"><i class="fas fa-home me-1"></i> Accueil</a>
+                        <a href="{% url 'rooms:room_list' %}"><i class="fas fa-bed me-1"></i> Chambres</a>
+                        <a href="#"><i class="fas fa-swimming-pool me-1"></i> Services</a>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'accounts:dashboard' %}"><i class="fas fa-tachometer-alt me-1"></i> Tableau de bord</a>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}"><i class="fas fa-sign-in-alt me-1"></i> Connexion</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="my-4 border-secondary opacity-50">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0 text-light">&copy; 2025 Hôtel Sénégalais. Tous droits réservés.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <div class="d-flex justify-content-center justify-content-md-end gap-4">
+                        <a href="#" class="text-light small">Mentions légales</a>
+                        <a href="#" class="text-light small">Politique de confidentialité</a>
+                        <a href="#" class="text-light small">CGV</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to top button amélioré -->
+    <a href="#" class="back-to-top" id="backToTop" title="Retour en haut">
+        <i class="fas fa-chevron-up"></i>
+    </a>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Navigation scroll effect amélioré
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            const backToTopButton = document.getElementById('backToTop');
+            
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+            
+            if (window.pageYOffset > 400) {
+                backToTopButton.classList.add('show');
+            } else {
+                backToTopButton.classList.remove('show');
+            }
+        });
+
+        // Back to top button
+        document.getElementById('backToTop').addEventListener('click', function(e) {
+            e.preventDefault();
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Animation de notification améliorée
+        setTimeout(function() {
+            const notificationBadges = document.querySelectorAll('.notification-badge');
+            notificationBadges.forEach(function(badge) {
+                badge.style.animation = 'pulse 3s ease-in-out infinite';
+            });
+        }, 5000);
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Amélioration des dropdowns
+        document.querySelectorAll('.dropdown-menu').forEach(function(dropdown) {
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+
+        // Optimisation pour le chargement
+        document.addEventListener('DOMContentLoaded', function() {
+            // Préchargement des effets
+            const navbar = document.querySelector('.navbar');
+            navbar.style.opacity = '1';
+            
+            // Animation progressive du contenu
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.style.opacity = '0';
+                mainContent.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    mainContent.style.transition = 'all 0.6s ease';
+                    mainContent.style.opacity = '1';
+                    mainContent.style.transform = 'translateY(0)';
+                }, 100);
+            }
+
+            // Highlight automatique des liens actifs
+            function highlightActiveNav() {
+                const currentPath = window.location.pathname;
+                const navLinks = document.querySelectorAll('.nav-link');
+                
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    const href = link.getAttribute('href');
+                    if (href && currentPath.startsWith(href) && href !== '/') {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            highlightActiveNav();
+        });
+
+        // Animation des dropdowns
+        const dropdowns = document.querySelectorAll('.dropdown');
+        dropdowns.forEach(dropdown => {
+            dropdown.addEventListener('show.bs.dropdown', function() {
+                const menu = this.querySelector('.dropdown-menu');
+                menu.style.opacity = '0';
+                menu.style.transform = 'translateY(-10px)';
+                
+                setTimeout(() => {
+                    menu.style.transition = 'all 0.3s ease';
+                    menu.style.opacity = '1';
+                    menu.style.transform = 'translateY(0)';
+                }, 10);
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!-- services/templates/services/client/spa_service.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Spa & Bien-être - Services{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-4 fw-bold text-gradient mb-3">
+                <i class="fas fa-spa me-3"></i>Spa & Bien-être
+            </h1>
+            <p class="lead text-muted mb-4">
+                Découvrez notre univers de détente et de relaxation
+            </p>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="alert alert-info border-0 bg-light">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle fa-2x text-primary me-3"></i>
+                            <div>
+                                <h5 class="mb-1">Espace Bien-être Exclusif</h5>
+                                <p class="mb-0">Profitez de nos soins personnalisés dans un cadre apaisant et luxueux.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services par catégorie -->
+    {% for service_type, services in services_by_type.items %}
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-gradient-primary text-white py-4">
+                    <h3 class="card-title mb-0 text-center">
+                        <i class="fas 
+                            {% if service_type == 'massage' %}fa-hands
+                            {% elif service_type == 'soin_visage' %}fa-user-circle
+                            {% elif service_type == 'soin_corps' %}fa-user
+                            {% elif service_type == 'detente' %}fa-couch
+                            {% else %}fa-star{% endif %} 
+                            me-3"></i>
+                        {{ services.0.get_service_type_display }}
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        {% for service in services %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100 border-0 shadow-sm service-card">
+                                {% if service.image %}
+                                <img src="{{ service.image.url }}" class="card-img-top service-image" alt="{{ service.name }}" style="height: 200px; object-fit: cover;">
+                                {% else %}
+                                <div class="card-img-top service-image d-flex align-items-center justify-content-center bg-light" style="height: 200px;">
+                                    <i class="fas fa-spa fa-4x text-muted opacity-50"></i>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="card-body d-flex flex-column">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h5 class="card-title text-primary">{{ service.name }}</h5>
+                                        <span class="badge bg-primary fs-6">{{ service.duration }}min</span>
+                                    </div>
+                                    
+                                    <p class="card-text text-muted small flex-grow-1">{{ service.description }}</p>
+                                    
+                                    {% if service.includes %}
+                                    <div class="mb-3">
+                                        <small class="text-muted">
+                                            <strong>Inclus:</strong> {{ service.includes }}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if service.benefits %}
+                                    <div class="mb-3">
+                                        <small class="text-success">
+                                            <strong>Bénéfices:</strong> {{ service.benefits }}
+                                        </small>
+                                    </div>
+                                    {% endif %}
+                                    
+                                    <div class="mt-auto">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <span class="h4 text-primary mb-0">{{ service.price }} XOF</span>
+                                            <small class="text-muted">{{ service.get_duration_display }}</small>
+                                        </div>
+                                        
+                                        <button class="btn btn-primary w-100 book-spa-btn" 
+                                                data-service-id="{{ service.id }}"
+                                                data-service-name="{{ service.name }}"
+                                                data-service-price="{{ service.price }}"
+                                                data-service-duration="{{ service.duration }}">
+                                            <i class="fas fa-calendar-plus me-2"></i>
+                                            Réserver
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+                <h4 class="d-inline">Aucun service disponible pour le moment</h4>
+                <p class="mb-0 mt-2">Nos services spa sont en cours de préparation.</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Informations pratiques -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card border-0 bg-light">
+                <div class="card-body p-5 text-center">
+                    <h3 class="text-primary mb-4">Informations Pratiques</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-clock fa-2x text-primary me-3"></i>
+                                <div class="text-start">
+                                    <h5 class="mb-1">Horaires</h5>
+                                    <p class="mb-0 text-muted">9h00 - 20h00</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-user-clock fa-2x text-primary me-3"></i>
+                                <div class="text-start">
+                                    <h5 class="mb-1">Réservation</h5>
+                                    <p class="mb-0 text-muted">24h à l'avance</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="d-flex align-items-center justify-content-center">
+                                <i class="fas fa-phone fa-2x text-primary me-3"></i>
+                                <div class="text-start">
+                                    <h5 class="mb-1">Contact</h5>
+                                    <p class="mb-0 text-muted">Extension: 1234</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de réservation Spa -->
+<div class="modal fade" id="spaBookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-gradient-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-plus me-2"></i>Réserver un soin
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="spaBookingForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="spaServiceId" name="service_id">
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <!-- Informations du service -->
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h4 id="spaServiceName" class="text-primary mb-3">Nom du service</h4>
+                                    <div class="mb-3">
+                                        <strong>Durée:</strong> <span id="spaServiceDuration" class="text-muted">0 min</span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <strong>Prix:</strong> <span id="spaServicePrice" class="h5 text-primary">0 XOF</span>
+                                    </div>
+                                    <div id="spaServiceDescription" class="text-muted small">
+                                        Description du service...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <!-- Formulaire de réservation -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Date de réservation</label>
+                                <input type="date" class="form-control" id="spaBookingDate" name="booking_date" min="{{ today|date:'Y-m-d' }}" required>
+                                <div class="form-text">Sélectionnez une date à partir d'aujourd'hui</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Heure de réservation</label>
+                                <select class="form-select" id="spaBookingTime" name="booking_time" required>
+                                    <option value="">Choisir une heure</option>
+                                    <!-- Les options seront générées par JavaScript -->
+                                </select>
+                                <div class="form-text">Horaires disponibles: 9h00 - 20h00</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Demandes spéciales</label>
+                                <textarea class="form-control" id="spaSpecialRequests" name="special_requests" rows="3" placeholder="Allergies, préférences, zones à éviter..."></textarea>
+                                <div class="form-text">Ces informations aideront notre équipe à personnaliser votre expérience</div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Annuler
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmSpaBooking">
+                    <i class="fas fa-check me-2"></i>Confirmer la réservation
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast de confirmation -->
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="spaToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="spaToastMessage"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/spa_service.js' %}"></script>
+{% endblock %}  

@@ -1,0 +1,205 @@
+<!-- services/templates/services/client/restaurant_simple.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Restaurant - Services{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <h1>Restaurant - Test Modal</h1>
+            <p class="text-muted">Test du modal restaurant</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5>Pizza Test</h5>
+                    <p>Délicieuse pizza maison</p>
+                    <p class="h4 text-primary">5000 XOF</p>
+                    <button class="btn btn-primary w-100 test-command-btn" 
+                            data-id="1"
+                            data-name="Pizza Test"
+                            data-price="5000">
+                        <i class="fas fa-cart-plus me-2"></i>Commander
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal SIMPLIFIÉ -->
+<div class="modal fade" id="testModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">Ajouter au panier</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h4 id="modalItemName">Nom du plat</h4>
+                <p id="modalItemPrice" class="text-primary">0 XOF</p>
+                
+                <div class="mb-3">
+                    <label class="form-label">Quantité:</label>
+                    <div class="input-group" style="max-width: 150px;">
+                        <button type="button" class="btn btn-outline-primary" id="modalMinus">-</button>
+                        <input type="number" class="form-control text-center" id="modalQuantity" value="1" min="1" max="10">
+                        <button type="button" class="btn btn-outline-primary" id="modalPlus">+</button>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center p-3 bg-light rounded">
+                    <strong>Total:</strong>
+                    <span id="modalTotal" class="h5 text-primary mb-0">0 XOF</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="modalConfirm">Ajouter au panier</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BOUTONS DE TEST -->
+<div class="position-fixed bottom-0 start-0 m-3">
+    <div class="d-flex gap-2">
+        <button class="btn btn-warning btn-sm" onclick="testBootstrap()">
+            <i class="fas fa-bug me-1"></i>TEST BOOTSTRAP
+        </button>
+        <button class="btn btn-info btn-sm" onclick="testModal()">
+            <i class="fas fa-play me-1"></i>TEST MODAL
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// CODE SIMPLE ET DIRECT
+console.log('🎯 Restaurant script loading...');
+
+// Vérifier que Bootstrap est chargé
+console.log('Bootstrap disponible:', typeof bootstrap !== 'undefined');
+console.log('Modal element:', document.getElementById('testModal'));
+
+let currentItem = null;
+
+// Fonction pour ouvrir le modal
+function openTestModal(item) {
+    console.log('Opening modal with:', item);
+    currentItem = item;
+    
+    // Remplir les infos
+    document.getElementById('modalItemName').textContent = item.name;
+    document.getElementById('modalItemPrice').textContent = item.price + ' XOF';
+    document.getElementById('modalQuantity').value = 1;
+    
+    // Calculer le total
+    updateModalTotal();
+    
+    // Ouvrir le modal
+    const modal = new bootstrap.Modal(document.getElementById('testModal'));
+    modal.show();
+}
+
+// Mettre à jour le total
+function updateModalTotal() {
+    if (!currentItem) return;
+    
+    const quantity = parseInt(document.getElementById('modalQuantity').value) || 1;
+    const total = currentItem.price * quantity;
+    document.getElementById('modalTotal').textContent = total + ' XOF';
+}
+
+// === ATTACHEMENT DIRECT DES ÉVÉNEMENTS ===
+
+// Boutons Commander
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔧 Attaching event listeners...');
+    
+    // Boutons de commande
+    document.querySelectorAll('.test-command-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const item = {
+                id: this.getAttribute('data-id'),
+                name: this.getAttribute('data-name'),
+                price: parseInt(this.getAttribute('data-price'))
+            };
+            openTestModal(item);
+        });
+    });
+    
+    // Boutons du modal
+    const plusBtn = document.getElementById('modalPlus');
+    const minusBtn = document.getElementById('modalMinus');
+    const confirmBtn = document.getElementById('modalConfirm');
+    const quantityInput = document.getElementById('modalQuantity');
+    
+    if (plusBtn) {
+        plusBtn.addEventListener('click', function() {
+            console.log('➕ Plus clicked');
+            const input = document.getElementById('modalQuantity');
+            let qty = parseInt(input.value) || 1;
+            if (qty < 10) {
+                input.value = qty + 1;
+                updateModalTotal();
+            }
+        });
+    }
+    
+    if (minusBtn) {
+        minusBtn.addEventListener('click', function() {
+            console.log('➖ Minus clicked');
+            const input = document.getElementById('modalQuantity');
+            let qty = parseInt(input.value) || 1;
+            if (qty > 1) {
+                input.value = qty - 1;
+                updateModalTotal();
+            }
+        });
+    }
+    
+    if (confirmBtn) {
+        confirmBtn.addEventListener('click', function() {
+            console.log('✅ Confirm clicked');
+            alert('Article ajouté au panier!');
+            const modal = bootstrap.Modal.getInstance(document.getElementById('testModal'));
+            modal.hide();
+        });
+    }
+    
+    if (quantityInput) {
+        quantityInput.addEventListener('change', updateModalTotal);
+    }
+    
+    console.log('🎉 Event listeners attached successfully');
+});
+
+// Fonctions de test
+function testBootstrap() {
+    console.log('=== TEST BOOTSTRAP ===');
+    console.log('Bootstrap:', bootstrap);
+    console.log('Modal:', bootstrap.Modal);
+    alert('Bootstrap fonctionne!');
+}
+
+function testModal() {
+    console.log('=== TEST MODAL DIRECT ===');
+    const modal = new bootstrap.Modal(document.getElementById('testModal'));
+    
+    // Remplir avec des données de test
+    document.getElementById('modalItemName').textContent = 'TEST DIRECT';
+    document.getElementById('modalItemPrice').textContent = '2500 XOF';
+    document.getElementById('modalTotal').textContent = '2500 XOF';
+    
+    modal.show();
+    console.log('Modal ouvert directement');
+}
+</script>
+{% endblock %}

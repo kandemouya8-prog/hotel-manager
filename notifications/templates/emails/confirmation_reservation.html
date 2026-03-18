@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .header { background: #2c3e50; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; max-width: 600px; margin: 0 auto; }
+        .reservation-details { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .footer { background: #34495e; color: white; padding: 15px; text-align: center; }
+        .detail-item { margin: 10px 0; }
+        .detail-label { font-weight: bold; color: #2c3e50; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Confirmation de Réservation</h1>
+    </div>
+    
+    <div class="content">
+        <p>Bonjour {{ client.get_full_name }},</p>
+        
+        <p>Votre réservation a été confirmée avec succès.</p>
+        
+        <div class="reservation-details">
+            <h3>Détails de votre réservation :</h3>
+            
+            <div class="detail-item">
+                <span class="detail-label">Référence :</span> #{{ reservation.id }}
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Hôtel :</span> {{ hotel.name }}
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Chambre :</span> {{ room.number }} - {{ room.room_type.name }}
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Arrivée :</span> {{ reservation.check_in|date:"d/m/Y" }} (à partir de 14h)
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Départ :</span> {{ reservation.check_out|date:"d/m/Y" }} (avant 12h)
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Nombre de personnes :</span> {{ reservation.number_of_guests }}
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Durée du séjour :</span> {{ reservation.duree_sejour }} nuit(s)
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Prix total :</span> {{ reservation.total_price }} XOF
+            </div>
+            
+            {% if reservation.special_requests %}
+            <div class="detail-item">
+                <span class="detail-label">Demandes spéciales :</span> {{ reservation.special_requests }}
+            </div>
+            {% endif %}
+        </div>
+        
+        <p>Nous avons hâte de vous accueillir !</p>
+        
+        <p>Pour toute modification ou question, n'hésitez pas à nous contacter.</p>
+    </div>
+    
+    <div class="footer">
+        <p><strong>{{ hotel.name }}</strong></p>
+        <p>{{ hotel.address }}</p>
+        <p>Tél: {{ hotel.phone }} | Email: {{ hotel.email }}</p>
+    </div>
+</body>
+</html>

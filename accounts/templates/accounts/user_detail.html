@@ -1,0 +1,465 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}{{ user.get_full_name }} - Détails{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">
+            <i class="fas fa-user me-2"></i>{{ user.get_full_name }}
+        </h1>
+        <div>
+            <a href="{% url 'accounts:user_edit' user.pk %}" class="btn btn-primary btn-icon-split">
+                <span class="icon text-white-50">
+                    <i class="fas fa-edit"></i>
+                </span>
+                <span class="text">Modifier</span>
+            </a>
+            <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary btn-icon-split">
+                <span class="icon text-white-50">
+                    <i class="fas fa-arrow-left"></i>
+                </span>
+                <span class="text">Retour à la liste</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <!-- Carte des informations personnelles -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-id-card me-1"></i>Informations personnelles
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <!-- Placeholder pour photo de profil -->
+                            <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3" 
+                                 style="width: 150px; height: 150px;">
+                                <i class="fas fa-user fa-3x text-muted"></i>
+                            </div>
+                            <h5 class="text-primary">{{ user.get_full_name }}</h5>
+                            <span class="badge {% if user.is_active %}bg-success text-white{% else %}bg-secondary text-white{% endif %} p-2">
+                                {% if user.is_active %}Actif{% else %}Inactif{% endif %}
+                            </span>
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-bordered">
+                                <tbody>
+                                    <tr>
+                                        <th width="30%">Nom complet</th>
+                                        <td>{{ user.get_full_name|default:"Non spécifié" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email</th>
+                                        <td>{{ user.email|default:"Non spécifié" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Téléphone</th>
+                                        <td>{{ user.phone_number|default:"Non spécifié" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Type d'utilisateur</th>
+                                        <td>
+                                            {% if user.user_type %}
+                                                <span class="badge 
+                                                    {% if user.user_type == 'client' %}bg-success text-white
+                                                    {% elif user.user_type == 'reception' %}bg-warning text-dark
+                                                    {% else %}bg-primary text-white{% endif %} p-2">
+                                                    {{ user.get_user_type_display }}
+                                                </span>
+                                            {% else %}
+                                                <span class="text-muted">Non défini</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Rôle système</th>
+                                        <td>
+                                            {% if user.is_superuser %}
+                                                <span class="badge bg-danger text-white p-2">Administrateur</span>
+                                            {% elif user.is_staff %}
+                                                <span class="badge bg-warning text-dark p-2">Personnel</span>
+                                            {% else %}
+                                                <span class="badge bg-info text-white p-2">Client</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date d'inscription</th>
+                                        <td>{{ user.date_joined|date:"d/m/Y H:i"|default:"Non spécifié" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Dernière connexion</th>
+                                        <td>
+                                            {% if user.last_login %}
+                                                {{ user.last_login|date:"d/m/Y H:i" }}
+                                            {% else %}
+                                                <span class="text-muted">Jamais connecté</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th>Statut du compte</th>
+                                        <td>
+                                            {% if user.is_active %}
+                                                <span class="badge bg-success text-white p-2">
+                                                    <i class="fas fa-check me-1"></i> Actif
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary text-white p-2">
+                                                    <i class="fas fa-times me-1"></i> Inactif
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% if user.user_type == 'client' %}
+                                    <tr>
+                                        <th>Nombre de réservations</th>
+                                        <td>
+                                            <span class="badge bg-primary text-white p-2">
+                                                {{ user.reservations.count }} réservation(s)
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Réservations (si client) -->
+            {% if user.user_type == 'client' and user.reservations.exists %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-alt me-1"></i>Dernières réservations
+                    </h6>
+                    <span class="badge bg-primary text-white p-2">{{ user.reservations.count }} réservation(s)</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover" width="100%" cellspacing="0">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>Référence</th>
+                                    <th>Chambre</th>
+                                    <th>Dates</th>
+                                    <th>Statut</th>
+                                    <th>Montant</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for reservation in user.reservations.all|slice:":5" %}
+                                    <tr>
+                                        <td>#{{ reservation.id }}</td>
+                                        <td>Ch. {{ reservation.room.number }}</td>
+                                        <td>
+                                            {{ reservation.check_in|date:"d/m/Y" }} - 
+                                            {{ reservation.check_out|date:"d/m/Y" }}
+                                        </td>
+                                        <td>
+                                            <span class="badge 
+                                                {% if reservation.status == 'confirmed' %}bg-primary text-white
+                                                {% elif reservation.status == 'checked_in' %}bg-success text-white
+                                                {% elif reservation.status == 'checked_out' %}bg-secondary text-white
+                                                {% elif reservation.status == 'cancelled' %}bg-danger text-white
+                                                {% else %}bg-warning text-dark{% endif %} p-2">
+                                                {{ reservation.get_status_display }}
+                                            </span>
+                                        </td>
+                                        <td><strong>{{ reservation.total_price }} XOF</strong></td>
+                                        <td>
+                                            <a href="{% url 'reservations:reservation_detail' reservation.pk %}" 
+                                               class="btn btn-sm btn-outline-primary">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if user.reservations.count > 5 %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'reservations:reservation_list' %}?client={{ user.pk }}" class="btn btn-sm btn-outline-primary">
+                                Voir toutes les réservations ({{ user.reservations.count }})
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% elif user.user_type == 'client' %}
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-calendar-alt me-1"></i>Réservations
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-center text-muted py-3">
+                        <i class="fas fa-calendar-times fa-2x mb-2"></i><br>
+                        Aucune réservation pour ce client
+                    </p>
+                    <div class="text-center">
+                        <a href="{% url 'reservations:reservation_create' %}?client={{ user.pk }}" class="btn btn-primary">
+                            <i class="fas fa-calendar-plus me-1"></i> Créer une réservation
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Actions rapides -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-bolt me-1"></i>Actions rapides
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'accounts:user_edit' user.pk %}" class="btn btn-primary">
+                            <i class="fas fa-edit me-1"></i> Modifier le profil
+                        </a>
+                        
+                        {% if user.user_type == 'client' %}
+                            <a href="{% url 'rooms:room_list' %}?client={{ user.pk }}"
+                            class="btn btn-success">
+                                <i class="fas fa-bed me-1"></i> Réserver une chambre
+                            </a>
+                        {% endif %}
+                        
+                        {% if user != request.user %}
+                            {% if user.is_active %}
+                                <a href="{% url 'accounts:user_toggle_active' user.pk %}" 
+                                class="btn btn-warning confirm-action"
+                                data-message="Êtes-vous sûr de vouloir désactiver cet utilisateur ?">
+                                    <i class="fas fa-user-slash me-1"></i> Désactiver
+                                </a>
+                            {% else %}
+                                <a href="{% url 'accounts:user_toggle_active' user.pk %}" 
+                                class="btn btn-success confirm-action"
+                                data-message="Êtes-vous sûr de vouloir activer cet utilisateur ?">
+                                    <i class="fas fa-user-check me-1"></i> Activer
+                                </a>
+                            {% endif %}
+                            
+                            <!-- Version SIMPLE et FONCTIONNELLE pour Supprimer -->
+                            <form method="post" 
+                                action="{% url 'accounts:user_delete' user.pk %}" 
+                                class="d-inline w-100"
+                                onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer {{ user.get_full_name }} ? Cette action est irréversible.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger w-100">
+                                    <i class="fas fa-trash me-1"></i> Supprimer définitivement
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-outline-secondary w-100" disabled>
+                                <i class="fas fa-info-circle me-1"></i> Votre compte
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistiques -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-chart-bar me-1"></i>Statistiques
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Inscrit depuis
+                            <span class="text-muted">{{ user.date_joined|timesince }}</span>
+                        </div>
+                        
+                        {% if user.user_type == 'client' %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Réservations totales
+                                <span class="badge bg-primary text-white rounded-pill px-2 py-1">
+                                    {{ user.reservations.count }}
+                                </span>
+                            </div>
+                            
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Réservations actives
+                                <span class="badge bg-success text-white rounded-pill px-2 py-1">
+                                    {% with user.reservations.all as reservations %}
+                                        {{ reservations|length }}
+                                    {% endwith %}
+                                </span>
+                            </div>
+                            
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                Dépenses totales
+                                <span class="badge bg-info text-white rounded-pill px-2 py-1">
+                                    {% with total=user.reservations.all %}
+                                        {% if total.0.total_price %}
+                                            {{ total.0.total_price }} XOF
+                                        {% else %}
+                                            0 XOF
+                                        {% endif %}
+                                    {% endwith %}
+                                </span>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Dernière activité
+                            <span class="text-muted">
+                                {% if user.last_login %}
+                                    {{ user.last_login|timesince }}
+                                {% else %}
+                                    Jamais
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations de contact -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-address-card me-1"></i>Contact
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-envelope text-primary me-3 fa-fw"></i>
+                        <div>
+                            <div><strong>Email</strong></div>
+                            <a href="mailto:{{ user.email }}" class="text-break">{{ user.email }}</a>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-phone text-primary me-3 fa-fw"></i>
+                        <div>
+                            <div><strong>Téléphone</strong></div>
+                            <a href="tel:{{ user.phone_number }}" class="text-break">{{ user.phone_number }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations de sécurité -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-shield-alt me-1"></i>Sécurité
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Mot de passe
+                            <span class="badge bg-secondary text-white">Défini</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Double authentification
+                            <span class="badge bg-warning text-dark">Non activée</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Sessions actives
+                            <span class="badge bg-info text-white">1</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de suppression -->
+{% if user != request.user %}
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Confirmer la suppression</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong>{{ user.get_full_name }}</strong> ?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Attention :</strong> Cette action est irréversible. 
+                    Toutes les données associées à cet utilisateur seront perdues.
+                    {% if user.reservations.exists %}
+                        <br><strong>{{ user.reservations.count }} réservation(s)</strong> seront également supprimées.
+                    {% endif %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
+                <a href="{% url 'accounts:user_delete' user.pk %}" class="btn btn-danger">
+                    <i class="fas fa-trash me-1"></i> Supprimer définitivement
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Confirmation pour les actions
+    $('.confirm-action').on('click', function(e) {
+        e.preventDefault();
+        const message = $(this).data('message');
+        const url = $(this).attr('href');
+        
+        if (confirm(message)) {
+            window.location.href = url;
+        }
+    });
+});
+</script>
+
+<style>
+/* Styles supplémentaires pour une meilleure visibilité */
+.badge {
+    font-size: 0.85em;
+    font-weight: 600;
+    min-width: 80px;
+    text-align: center;
+}
+
+.table th {
+    background-color: #f8f9fc;
+    font-weight: 600;
+}
+
+.card-header {
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.list-group-item {
+    border: none;
+    padding: 0.75rem 0;
+}
+</style>
+{% endblock %}

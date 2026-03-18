@@ -1,0 +1,83 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Supprimer l'offre - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'offers:dashboard_offer_list' %}">Offres Spéciales</a></li>
+<li class="breadcrumb-item active">Supprimer l'offre</li>
+{% endblock %}
+
+{% block page_title %}<i class="fas fa-trash-alt me-2 text-danger"></i>Supprimer l'offre{% endblock %}
+
+{% block page_subtitle %}Confirmez la suppression de l'offre "{{ offer.title }}"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmation de suppression
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if reservation_count > 0 %}
+                <div class="alert alert-warning">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-circle me-2"></i>Attention !
+                    </h6>
+                    <p class="mb-0">
+                        Cette offre ne peut pas être supprimée car <strong>{{ reservation_count }} réservation(s)</strong> y sont associées.
+                        Vous devez d'abord traiter ces réservations avant de pouvoir supprimer l'offre.
+                    </p>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{% url 'offers:dashboard_offer_list' %}" class="btn btn-primary">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                    </a>
+                </div>
+                
+                {% else %}
+                <div class="alert alert-danger">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Action irréversible
+                    </h6>
+                    <p class="mb-0">
+                        Vous êtes sur le point de supprimer définitivement l'offre <strong>"{{ offer.title }}"</strong>.
+                        Cette action ne peut pas être annulée.
+                    </p>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h6>Détails de l'offre :</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Titre :</strong> {{ offer.title }}</li>
+                            <li><strong>Type :</strong> {{ offer.get_offer_type_display }}</li>
+                            <li><strong>Réduction :</strong> -{{ offer.discount_value }}{% if offer.discount_type == 'percentage' %}%{% else %} XOF{% endif %}</li>
+                            <li><strong>Période :</strong> {{ offer.start_date|date:"d/m/Y" }} - {{ offer.end_date|date:"d/m/Y" }}</li>
+                            <li><strong>Statut :</strong> <span class="badge bg-{% if offer.status == 'active' %}success{% else %}secondary{% endif %}">{{ offer.get_status_display }}</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'offers:dashboard_offer_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash-alt me-2"></i>Confirmer la suppression
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,402 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Modifier Réservation #{{ reservation.id }} - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reservations:reservation_list' %}">Réservations</a></li>
+<li class="breadcrumb-item"><a href="{% url 'reservations:reservation_detail_staff' reservation.id %}">#{{ reservation.id }}</a></li>
+<li class="breadcrumb-item active">Modifier</li>
+{% endblock %}
+
+{% block page_title %}Modifier Réservation #{{ reservation.id }}{% endblock %}
+
+{% block page_subtitle %}Modifiez les informations de cette réservation{% endblock %}
+
+{% block content %}
+<!-- Messages -->
+{% if messages %}
+<div class="row mb-4">
+    <div class="col-12">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                <div>{{ message }}</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Formulaire de modification -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h5 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-edit me-2"></i>Modifier la Réservation
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" id="reservationForm">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <!-- Client -->
+                        <div class="col-md-6 mb-3">
+                            <label for="client" class="form-label fw-semibold">Client</label>
+                            <select class="form-select" id="client" name="client" required>
+                                <option value="">Sélectionner un client</option>
+                                {% for client in clients %}
+                                <option value="{{ client.id }}" 
+                                        {% if client.id == reservation.client.id %}selected{% endif %}>
+                                    {{ client.get_full_name }} - {{ client.email }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Sélectionnez le client pour cette réservation</div>
+                        </div>
+
+                        <!-- Chambre -->
+                        <div class="col-md-6 mb-3">
+                            <label for="room" class="form-label fw-semibold">Chambre</label>
+                            <select class="form-select" id="room" name="room" required>
+                                <option value="">Sélectionner une chambre</option>
+                                {% for room in available_rooms %}
+                                <option value="{{ room.id }}" 
+                                        {% if room.id == reservation.room.id %}selected{% endif %}
+                                        data-price="{{ room.room_type.price_per_night }}">
+                                    Chambre {{ room.number }} - {{ room.room_type.name }} ({{ room.room_type.price_per_night }} XOF/nuit)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text">Chambres disponibles pour les dates sélectionnées</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Date d'arrivée -->
+                        <div class="col-md-6 mb-3">
+                            <label for="check_in" class="form-label fw-semibold">Date d'arrivée</label>
+                            <input type="date" class="form-control" id="check_in" name="check_in" 
+                                   value="{{ reservation.check_in|date:'Y-m-d' }}" required>
+                            <div class="form-text">Date à laquelle le client arrive</div>
+                        </div>
+
+                        <!-- Date de départ -->
+                        <div class="col-md-6 mb-3">
+                            <label for="check_out" class="form-label fw-semibold">Date de départ</label>
+                            <input type="date" class="form-control" id="check_out" name="check_out" 
+                                   value="{{ reservation.check_out|date:'Y-m-d' }}" required>
+                            <div class="form-text">Date à laquelle le client part</div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Nombre d'adultes -->
+                        <div class="col-md-4 mb-3">
+                            <label for="number_of_guests" class="form-label fw-semibold">Nombre de personnes</label>
+                            <input type="number" class="form-control" id="number_of_guests" name="number_of_guests" 
+                                   value="{{ reservation.number_of_guests }}" min="1" max="{{ reservation.room.room_type.max_occupancy }}" required>
+                            <div class="form-text">Maximum: {{ reservation.room.room_type.max_occupancy }} personnes</div>
+                        </div>
+
+                        <!-- Statut -->
+                        <div class="col-md-4 mb-3">
+                            <label for="status" class="form-label fw-semibold">Statut</label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="pending" {% if reservation.status == 'pending' %}selected{% endif %}>En attente</option>
+                                <option value="confirmed" {% if reservation.status == 'confirmed' %}selected{% endif %}>Confirmée</option>
+                                <option value="checked_in" {% if reservation.status == 'checked_in' %}selected{% endif %}>En séjour</option>
+                                <option value="checked_out" {% if reservation.status == 'checked_out' %}selected{% endif %}>Terminée</option>
+                                <option value="cancelled" {% if reservation.status == 'cancelled' %}selected{% endif %}>Annulée</option>
+                            </select>
+                            <div class="form-text">Statut actuel de la réservation</div>
+                        </div>
+
+                        <!-- Prix total -->
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-semibold">Prix total</label>
+                            <div class="alert alert-light border">
+                                <div class="text-center">
+                                    <div id="totalPrice" class="h4 mb-0 text-success fw-bold">{{ reservation.calculated_total }} XOF</div>
+                                    <small class="text-muted" id="nightsInfo">
+                                        {{ reservation.nights_count }} nuit(s)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Demandes spéciales -->
+                    <div class="mb-4">
+                        <label for="special_requests" class="form-label fw-semibold">Demandes spéciales</label>
+                        <textarea class="form-control" id="special_requests" name="special_requests" 
+                                  rows="3" placeholder="Demandes particulières du client (régime alimentaire, préférences, etc.)">{{ reservation.special_requests|default:'' }}</textarea>
+                        <div class="form-text">Informations supplémentaires ou demandes spécifiques du client</div>
+                    </div>
+
+                    <!-- Boutons d'action -->
+                    <div class="d-flex gap-2 pt-3 border-top">
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                        </button>
+                        <a href="{% url 'reservations:reservation_detail_staff' reservation.id %}" 
+                           class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <a href="{% url 'reservations:reservation_list' %}" 
+                           class="btn btn-outline-secondary ms-auto">
+                            <i class="fas fa-list me-2"></i>Retour à la liste
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Informations de calcul -->
+        <div class="card stat-card mb-4">
+            <div class="card-header bg-transparent py-3">
+                <h6 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-calculator me-2"></i>Détails du Calcul
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="calculation-details">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="text-muted">Nuitées:</span>
+                        <strong id="nightsCount">{{ reservation.nights_count }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="text-muted">Prix par nuit:</span>
+                        <strong id="nightPrice">{{ reservation.room.room_type.price_per_night }} XOF</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <span class="text-muted">Sous-total:</span>
+                        <strong id="subtotal">{{ reservation.calculated_total }} XOF</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <span class="text-muted">Total:</span>
+                        <strong id="finalTotal" class="text-primary h5">{{ reservation.calculated_total }} XOF</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aide et informations -->
+        <div class="card stat-card">
+            <div class="card-header bg-transparent py-3">
+                <h6 class="m-0 font-weight-semibold text-primary">
+                    <i class="fas fa-info-circle me-2"></i>Informations Importantes
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <div class="d-flex">
+                        <i class="fas fa-lightbulb text-warning me-3 mt-1"></i>
+                        <div>
+                            <strong>Conseils de modification:</strong>
+                            <ul class="mb-0 mt-2 ps-3">
+                                <li>Vérifiez la disponibilité des chambres</li>
+                                <li>Confirmez les dates avec le client</li>
+                                <li>Mettez à jour le statut si nécessaire</li>
+                                <li>Enregistrez les demandes spéciales</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-info">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted">Référence:</small>
+                        <strong>#{{ reservation.id }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-muted">Créée le:</small>
+                        <strong>{{ reservation.created_at|date:"d/m/Y" }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-0">
+                        <small class="text-muted">Dernière modification:</small>
+                        <strong>{{ reservation.updated_at|date:"d/m/Y" }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roomSelect = document.getElementById('room');
+    const checkInInput = document.getElementById('check_in');
+    const checkOutInput = document.getElementById('check_out');
+    const guestsInput = document.getElementById('number_of_guests');
+    const totalPriceElement = document.getElementById('totalPrice');
+    const nightsInfoElement = document.getElementById('nightsInfo');
+    
+    // Éléments d'information détaillée
+    const nightsCountElement = document.getElementById('nightsCount');
+    const nightPriceElement = document.getElementById('nightPrice');
+    const subtotalElement = document.getElementById('subtotal');
+    const finalTotalElement = document.getElementById('finalTotal');
+
+    function calculateTotal() {
+        const checkIn = new Date(checkInInput.value);
+        const checkOut = new Date(checkOutInput.value);
+        const selectedRoom = roomSelect.options[roomSelect.selectedIndex];
+        const roomPrice = selectedRoom ? parseFloat(selectedRoom.dataset.price) : 0;
+        
+        if (checkIn && checkOut && checkOut > checkIn && roomPrice > 0) {
+            const nights = Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24));
+            const subtotal = nights * roomPrice;
+            const total = subtotal;
+            
+            // Mise à jour de l'affichage principal
+            totalPriceElement.textContent = total.toLocaleString('fr-FR') + ' XOF';
+            nightsInfoElement.textContent = `${nights} nuit(s)`;
+            
+            // Mise à jour des informations détaillées
+            nightsCountElement.textContent = nights;
+            nightPriceElement.textContent = roomPrice.toLocaleString('fr-FR') + ' XOF';
+            subtotalElement.textContent = subtotal.toLocaleString('fr-FR') + ' XOF';
+            finalTotalElement.textContent = total.toLocaleString('fr-FR') + ' XOF';
+            
+            // Mise à jour du nombre maximum de personnes
+            if (selectedRoom) {
+                const maxGuests = selectedRoom.text.match(/Max: (\d+)/);
+                if (maxGuests) {
+                    guestsInput.max = maxGuests[1];
+                }
+            }
+        } else {
+            totalPriceElement.textContent = '0 XOF';
+            nightsInfoElement.textContent = 'Sélectionnez les dates et une chambre';
+            
+            // Réinitialiser les informations détaillées
+            nightsCountElement.textContent = '0';
+            nightPriceElement.textContent = '0 XOF';
+            subtotalElement.textContent = '0 XOF';
+            finalTotalElement.textContent = '0 XOF';
+        }
+    }
+
+    function validateDates() {
+        if (checkInInput.value && checkOutInput.value) {
+            const checkIn = new Date(checkInInput.value);
+            const checkOut = new Date(checkOutInput.value);
+            
+            if (checkOut <= checkIn) {
+                checkOutInput.setCustomValidity('La date de départ doit être après la date d\'arrivée');
+                checkOutInput.classList.add('is-invalid');
+            } else {
+                checkOutInput.setCustomValidity('');
+                checkOutInput.classList.remove('is-invalid');
+            }
+        }
+    }
+
+    function validateGuests() {
+        const selectedRoom = roomSelect.options[roomSelect.selectedIndex];
+        if (selectedRoom) {
+            const maxGuests = selectedRoom.text.match(/Max: (\d+)/);
+            if (maxGuests && parseInt(guestsInput.value) > parseInt(maxGuests[1])) {
+                guestsInput.setCustomValidity(`Cette chambre ne peut accueillir que ${maxGuests[1]} personnes maximum`);
+                guestsInput.classList.add('is-invalid');
+            } else {
+                guestsInput.setCustomValidity('');
+                guestsInput.classList.remove('is-invalid');
+            }
+        }
+    }
+
+    // Écouteurs d'événements
+    roomSelect.addEventListener('change', function() {
+        calculateTotal();
+        validateGuests();
+    });
+    
+    checkInInput.addEventListener('change', function() {
+        if (this.value) {
+            const nextDay = new Date(this.value);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutInput.min = nextDay.toISOString().split('T')[0];
+            
+            if (checkOutInput.value && new Date(checkOutInput.value) <= new Date(this.value)) {
+                checkOutInput.value = '';
+            }
+        }
+        validateDates();
+        calculateTotal();
+    });
+    
+    checkOutInput.addEventListener('change', function() {
+        validateDates();
+        calculateTotal();
+    });
+    
+    guestsInput.addEventListener('change', validateGuests);
+
+    // Configuration initiale
+    checkInInput.min = new Date().toISOString().split('T')[0];
+    
+    // Calcul initial
+    calculateTotal();
+
+    // Gestion de la soumission du formulaire
+    document.getElementById('reservationForm').addEventListener('submit', function(e) {
+        validateDates();
+        validateGuests();
+        
+        if (!this.checkValidity()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        this.classList.add('was-validated');
+    });
+});
+</script>
+
+<style>
+.calculation-details {
+    font-size: 0.9rem;
+}
+
+.form-text {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.was-validated .form-control:invalid,
+.was-validated .form-select:invalid {
+    border-color: #dc3545;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath d='m5.8 3.6.4.4.4-.4'/%3e%3cpath d='M6 7v1'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.was-validated .form-control:valid,
+.was-validated .form-select:valid {
+    border-color: #198754;
+    padding-right: calc(1.5em + 0.75rem);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.quick-info {
+    font-size: 0.85rem;
+}
+</style>
+{% endblock %}

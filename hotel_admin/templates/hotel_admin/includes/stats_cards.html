@@ -1,0 +1,37 @@
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <i class="fas fa-bed text-primary"></i>
+        <div class="stat-number">{{ stats.total_rooms }}</div>
+        <div class="stat-label">Chambres Total</div>
+    </div>
+    
+    <div class="stat-card success">
+        <i class="fas fa-users text-success"></i>
+        <div class="stat-number">{{ stats.occupied_rooms }}</div>
+        <div class="stat-label">Chambres Occupées</div>
+    </div>
+    
+    <div class="stat-card warning">
+        <i class="fas fa-calendar-day text-warning"></i>
+        <div class="stat-number">{{ stats.today_checkins }}</div>
+        <div class="stat-label">Check-ins Aujourd'hui</div>
+    </div>
+    
+    <div class="stat-card danger">
+        <i class="fas fa-user-check text-danger"></i>
+        <div class="stat-number">{{ stats.current_guests }}</div>
+        <div class="stat-label">Clients Actuels</div>
+    </div>
+    
+    <div class="stat-card primary">
+        <i class="fas fa-clock text-primary"></i>
+        <div class="stat-number">{{ stats.pending_reservations }}</div>
+        <div class="stat-label">Réservations En Attente</div>
+    </div>
+    
+    <div class="stat-card success">
+        <i class="fas fa-money-bill-wave text-success"></i>
+        <div class="stat-number">{{ monthly_revenue|floatformat:0 }} XOF</div>
+        <div class="stat-label">Revenu Mensuel</div>
+    </div>
+</div>

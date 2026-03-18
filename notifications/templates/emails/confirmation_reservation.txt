@@ -1,0 +1,28 @@
+CONFIRMATION DE RÉSERVATION
+
+Bonjour {{ client.get_full_name }},
+
+Votre réservation a été confirmée avec succès.
+
+DÉTAILS DE LA RÉSERVATION :
+Référence: #{{ reservation.id }}
+Hôtel: {{ hotel.name }}
+Chambre: {{ room.number }} - {{ room.room_type.name }}
+Arrivée: {{ reservation.check_in|date:"d/m/Y" }} (à partir de 14h)
+Départ: {{ reservation.check_out|date:"d/m/Y" }} (avant 12h)
+Nombre de personnes: {{ reservation.number_of_guests }}
+Durée du séjour: {{ reservation.duree_sejour }} nuit(s)
+Prix total: {{ reservation.total_price }} XOF
+
+{% if reservation.special_requests %}
+Demandes spéciales: {{ reservation.special_requests }}
+{% endif %}
+
+Nous avons hâte de vous accueillir !
+
+Pour toute modification ou question, n'hésitez pas à nous contacter.
+
+Cordialement,
+{{ hotel.name }}
+{{ hotel.address }}
+Tél: {{ hotel.phone }} | Email: {{ hotel.email }}

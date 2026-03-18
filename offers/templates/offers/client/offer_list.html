@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Offres Spéciales - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- En-tête -->
+    <div class="row mb-5">
+        <div class="col-12 text-center">
+            <h1 class="display-5 fw-bold text-primary mb-3">
+                <i class="fas fa-tags me-2"></i>Offres Spéciales
+            </h1>
+            <p class="lead text-muted">Profitez de nos promotions exclusives réservées à nos clients</p>
+        </div>
+    </div>
+
+    <!-- Statistiques client -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-primary text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-tags fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ offers.count }}</h3>
+                    <p class="card-text mb-0">Offres disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-success text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ client_reservations|length }}</h3>
+                    <p class="card-text mb-0">Offres utilisées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm bg-gradient-info text-white h-100">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex justify-content-center align-items-center mb-3">
+                        <i class="fas fa-piggy-bank fa-2x opacity-75"></i>
+                    </div>
+                    <h3 class="card-title fw-bold">{{ client_stats.total_savings|floatformat:0 }} XOF</h3>
+                    <p class="card-text mb-0">Économies totales</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres par type d'offre -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-3">
+                            <h6 class="mb-0">
+                                <i class="fas fa-filter me-2 text-primary"></i>
+                                Filtrer par type
+                            </h6>
+                        </div>
+                        <div class="col-md-9">
+                            <form method="get" class="d-flex flex-wrap gap-2">
+                                <a href="{% url 'offers:client_offer_list' %}" 
+                                   class="btn btn-sm {% if not offer_type_filter %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                    Toutes les offres
+                                </a>
+                                {% for type_value, type_label in offer_type_choices %}
+                                <a href="?offer_type={{ type_value }}" 
+                                   class="btn btn-sm {% if offer_type_filter == type_value %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                                    {{ type_label }}
+                                </a>
+                                {% endfor %}
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Liste des offres -->
+    <div class="row">
+        {% for offer in offers %}
+        <div class="col-lg-6 col-xl-4 mb-4">
+            <div class="card offer-card h-100 shadow-sm border-0 {% if offer.id in client_reservations %}border-success border-3{% endif %}"
+                 style="transition: all 0.3s ease;">
+                
+                <!-- Image -->
+                {% if offer.image %}
+                <img src="{{ offer.image.url }}" class="card-img-top" alt="{{ offer.title }}" 
+                     style="height: 200px; object-fit: cover;">
+                {% else %}
+                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                     style="height: 200px;">
+                    <i class="fas fa-image fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                
+                <!-- Badge de réduction -->
+                <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge bg-danger fs-5 py-2 px-3 shadow">
+                        {% if offer.discount_type == 'percentage' %}
+                        -{{ offer.discount_value }}%
+                        {% else %}
+                        -{{ offer.get_discount_value_display_xof }}
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="card-header bg-white border-0 pb-0">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <!-- Badge type d'offre avec couleur dynamique -->
+                            {% if offer.offer_type == 'early_booking' %}
+                            <span class="badge bg-info mb-2">
+                                <i class="fas fa-calendar-plus me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'last_minute' %}
+                            <span class="badge bg-warning text-dark mb-2">
+                                <i class="fas fa-bolt me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'honeymoon' %}
+                            <span class="badge bg-danger mb-2">
+                                <i class="fas fa-heart me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'family' %}
+                            <span class="badge bg-success mb-2">
+                                <i class="fas fa-users me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'business' %}
+                            <span class="badge bg-dark mb-2">
+                                <i class="fas fa-briefcase me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'romantic' %}
+                            <span class="badge bg-danger mb-2">
+                                <i class="fas fa-heart me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'adventure' %}
+                            <span class="badge bg-warning text-dark mb-2">
+                                <i class="fas fa-hiking me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% elif offer.offer_type == 'all_inclusive' %}
+                            <span class="badge bg-primary mb-2">
+                                <i class="fas fa-crown me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% else %}
+                            <span class="badge bg-info mb-2">
+                                <i class="fas fa-tag me-1"></i>{{ offer.get_offer_type_display }}
+                            </span>
+                            {% endif %}
+                            
+                            <!-- Badge si déjà utilisée -->
+                            {% if offer.id in client_reservations %}
+                            <span class="badge bg-success">
+                                <i class="fas fa-check me-1"></i>Déjà utilisée
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <h5 class="card-title fw-bold text-dark mb-2">{{ offer.title }}</h5>
+                </div>
+
+                <div class="card-body pt-0">
+                    <p class="card-text text-muted mb-3">{{ offer.description|truncatewords:20 }}</p>
+
+                    <!-- Conditions -->
+                    <div class="mb-3">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-moon text-primary me-2"></i>
+                                    <strong>Min {{ offer.min_stay_days }} nuit{{ offer.min_stay_days|pluralize }}</strong>
+                                    {% if offer.max_stay_days %} - Max {{ offer.max_stay_days }} nuits{% endif %}
+                                </small>
+                            </div>
+                            {% if offer.advance_booking_days > 0 %}
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar text-primary me-2"></i>
+                                    Réservation {{ offer.advance_booking_days }}j à l'avance
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="mb-3">
+                        <div class="row g-2">
+                            <div class="col-12">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar-alt text-primary me-2"></i>
+                                    Du {{ offer.start_date|date:"d/m/Y" }} au {{ offer.end_date|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                            <div class="col-12">
+                                {% if offer.days_remaining > 7 %}
+                                <small class="text-success fw-bold">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ offer.days_remaining }} jour{{ offer.days_remaining|pluralize }} restant{{ offer.days_remaining|pluralize }}
+                                </small>
+                                {% elif offer.days_remaining > 0 %}
+                                <small class="text-warning fw-bold">
+                                    <i class="fas fa-clock me-1"></i>
+                                    {{ offer.days_remaining }} jour{{ offer.days_remaining|pluralize }} restant{{ offer.days_remaining|pluralize }}
+                                </small>
+                                {% else %}
+                                <small class="text-danger fw-bold">
+                                    <i class="fas fa-exclamation-circle me-1"></i>
+                                    Offre expirée
+                                </small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white border-0 pt-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>
+                            {{ offer.max_uses_per_client }}/client
+                        </small>
+                        {% if offer.id in client_reservations and offer.max_uses_per_client > 1 %}
+                        <a href="{% url 'offers:client_offer_detail' offer.pk %}" 
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>Réserver à nouveau
+                        </a>
+                        {% else %}
+                        <a href="{% url 'offers:client_offer_detail' offer.pk %}" 
+                           class="btn btn-primary btn-sm">
+                            <i class="fas fa-calendar-check me-1"></i>Réserver maintenant
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body py-5">
+                    <i class="fas fa-tags fa-4x text-muted mb-4"></i>
+                    <h4 class="text-muted mb-3">Aucune offre disponible</h4>
+                    <p class="text-muted mb-4">Revenez plus tard pour découvrir nos nouvelles offres spéciales.</p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="/" class="btn btn-outline-primary">
+                            <i class="fas fa-home me-2"></i>Retour à l'accueil
+                        </a>
+                        <a href="{% url 'offers:offer_list' %}" class="btn btn-primary">
+                            <i class="fas fa-eye me-2"></i>Voir les offres publiques
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.offer-card {
+    border-radius: 1rem;
+    overflow: hidden;
+    position: relative;
+}
+
+.offer-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+}
+.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+}
+.bg-gradient-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #117a8b 100%);
+}
+
+.card {
+    border-radius: 1rem;
+}
+
+.badge {
+    font-size: 0.85em;
+    padding: 0.5em 0.8em;
+}
+
+/* Animation pour les cartes */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.offer-card {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+/* Effet hover sur les boutons */
+.btn {
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %}

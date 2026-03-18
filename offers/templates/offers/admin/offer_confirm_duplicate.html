@@ -1,0 +1,64 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Dupliquer l'offre - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'offers:dashboard_offer_list' %}">Offres Spéciales</a></li>
+<li class="breadcrumb-item active">Dupliquer l'offre</li>
+{% endblock %}
+
+{% block page_title %}<i class="fas fa-copy me-2 text-primary"></i>Dupliquer l'offre{% endblock %}
+
+{% block page_subtitle %}Créez une copie de l'offre "{{ offer.title }}"{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-copy me-2"></i>Confirmation de duplication
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h6 class="alert-heading">
+                        <i class="fas fa-info-circle me-2"></i>Duplication d'offre
+                    </h6>
+                    <p class="mb-0">
+                        Vous êtes sur le point de créer une copie de l'offre <strong>"{{ offer.title }}"</strong>.
+                        La nouvelle offre sera créée avec le statut "Inactive" et vous pourrez la modifier avant de l'activer.
+                    </p>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h6>Détails de l'offre originale :</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Titre :</strong> {{ offer.title }}</li>
+                            <li><strong>Type :</strong> {{ offer.get_offer_type_display }}</li>
+                            <li><strong>Réduction :</strong> -{{ offer.discount_value }}{% if offer.discount_type == 'percentage' %}%{% else %} XOF{% endif %}</li>
+                            <li><strong>Période :</strong> {{ offer.start_date|date:"d/m/Y" }} - {{ offer.end_date|date:"d/m/Y" }}</li>
+                            <li><strong>Statut :</strong> <span class="badge bg-{% if offer.status == 'active' %}success{% else %}secondary{% endif %}">{{ offer.get_status_display }}</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'offers:dashboard_offer_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-copy me-2"></i>Confirmer la duplication
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

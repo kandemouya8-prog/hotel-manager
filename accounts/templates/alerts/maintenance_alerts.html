@@ -1,0 +1,12 @@
+<div class="alert alert-info">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <i class="fas fa-tools me-2"></i>
+            <strong>Maintenance requise</strong>
+            <span class="badge bg-primary ms-2">{{ maintenance_tasks }}</span>
+        </div>
+        <a href="{% url 'maintenance:list' %}" class="btn btn-sm btn-outline-info">
+            Voir les tâches
+        </a>
+    </div>
+</div>

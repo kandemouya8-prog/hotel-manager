@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Demander un Service - Hôtel{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête de la page -->
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-plus-circle fa-2x text-success me-3"></i>
+                        <div>
+                            <h4 class="mb-0">Demander un Service</h4>
+                            <p class="text-sm text-muted mb-0">Service personnalisé selon vos besoins</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Formulaire de demande -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Nouvelle Demande de Service</h5>
+                </div>
+                <div class="card-body">
+                    <form id="serviceRequestForm" method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Informations client -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="room_number" class="form-label">Numéro de Chambre *</label>
+                                    <input type="text" class="form-control" id="room_number" name="room_number" 
+                                           required placeholder="Ex: 301">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_name" class="form-label">Nom du Client *</label>
+                                    <input type="text" class="form-control" id="guest_name" name="guest_name" 
+                                           required placeholder="Votre nom complet">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="guest_phone" class="form-label">Téléphone</label>
+                                    <input type="tel" class="form-control" id="guest_phone" name="guest_phone" 
+                                           placeholder="Votre numéro de téléphone">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="service_type" class="form-label">Type de Service *</label>
+                                    <select class="form-select" id="service_type" name="service_type" required>
+                                        <option value="">Sélectionnez un type de service</option>
+                                        <option value="housekeeping">Service de Ménage</option>
+                                        <option value="maintenance">Maintenance Technique</option>
+                                        <option value="concierge">Service Concierge</option>
+                                        <option value="transport">Transport/Navette</option>
+                                        <option value="luggage">Service Bagages</option>
+                                        <option value="other">Autre Service</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Description de la demande -->
+                        <div class="form-group mb-4">
+                            <label for="description" class="form-label">Description du Service Demandé *</label>
+                            <textarea class="form-control" id="description" name="description" rows="4" 
+                                      required placeholder="Décrivez en détail le service dont vous avez besoin..."></textarea>
+                            <div class="form-text">Soyez aussi précis que possible pour un traitement optimal.</div>
+                        </div>
+
+                        <!-- Instructions spéciales -->
+                        <div class="form-group mb-4">
+                            <label for="special_instructions" class="form-label">Instructions Spéciales</label>
+                            <textarea class="form-control" id="special_instructions" name="special_instructions" 
+                                      rows="3" placeholder="Heure spécifique, préférences particulières..."></textarea>
+                        </div>
+
+                        <!-- Priorité et durée estimée -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="priority" class="form-label">Priorité</label>
+                                    <select class="form-select" id="priority" name="priority">
+                                        <option value="low">Basse</option>
+                                        <option value="medium" selected>Moyenne</option>
+                                        <option value="high">Haute</option>
+                                        <option value="urgent">Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="estimated_duration" class="form-label">Durée Estimée (minutes)</label>
+                                    <select class="form-select" id="estimated_duration" name="estimated_duration">
+                                        <option value="15">15 minutes</option>
+                                        <option value="30" selected>30 minutes</option>
+                                        <option value="45">45 minutes</option>
+                                        <option value="60">1 heure</option>
+                                        <option value="90">1 heure 30</option>
+                                        <option value="120">2 heures</option>
+                                        <option value="180">3 heures ou plus</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Préférences de contact -->
+                        <div class="form-group mb-4">
+                            <label class="form-label">Préférences de Contact</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="contact_phone" name="contact_preferences" value="phone">
+                                <label class="form-check-label" for="contact_phone">
+                                    Appel téléphonique
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="contact_room" name="contact_preferences" value="room_visit" checked>
+                                <label class="form-check-label" for="contact_room">
+                                    Visite en chambre
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="contact_message" name="contact_preferences" value="message">
+                                <label class="form-check-label" for="contact_message">
+                                    Message électronique
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Boutons de soumission -->
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-paper-plane me-2"></i>Soumettre la Demande
+                            </button>
+                            <button type="reset" class="btn btn-outline-secondary">
+                                <i class="fas fa-redo me-2"></i>Réinitialiser
+                            </button>
+                            <a href="{% url 'services:my_service_requests' %}" class="btn btn-outline-primary ms-auto">
+                                <i class="fas fa-history me-2"></i>Voir mes Demandes
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar d'aide et informations -->
+        <div class="col-lg-4">
+            <!-- Types de services disponibles -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Services Disponibles</h6>
+                </div>
+                <div class="card-body">
+                    <div class="service-type-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-broom text-primary me-3 mt-1"></i>
+                            <div>
+                                <strong>Service de Ménage</strong>
+                                <p class="small text-muted mb-0">Nettoyage, changement de linge, produits d'entretien</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-type-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-tools text-warning me-3 mt-1"></i>
+                            <div>
+                                <strong>Maintenance Technique</strong>
+                                <p class="small text-muted mb-0">Réparations, dépannage, assistance technique</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-type-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-concierge-bell text-info me-3 mt-1"></i>
+                            <div>
+                                <strong>Service Concierge</strong>
+                                <p class="small text-muted mb-0">Réservations, informations, services personnalisés</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-type-item mb-3">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-shuttle-van text-success me-3 mt-1"></i>
+                            <div>
+                                <strong>Transport</strong>
+                                <p class="small text-muted mb-0">Navette aéroport, taxi, location de voiture</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="service-type-item">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-suitcase-rolling text-secondary me-3 mt-1"></i>
+                            <div>
+                                <strong>Service Bagages</strong>
+                                <p class="small text-muted mb-0">Stockage, transfert, assistance bagages</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations importantes -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h6 class="mb-0">Informations Importantes</h6>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Délais de Traitement</h6>
+                        <ul class="small mb-0 ps-3">
+                            <li><strong>Urgent:</strong> 15-30 minutes</li>
+                            <li><strong>Haute priorité:</strong> 1-2 heures</li>
+                            <li><strong>Normale:</strong> 2-4 heures</li>
+                            <li><strong>Basse priorité:</strong> 4-8 heures</li>
+                        </ul>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6><i class="fas fa-exclamation-triangle me-2"></i>Services Urgents</h6>
+                        <p class="small mb-0">Pour les urgences médicales ou de sécurité, contactez directement la réception au <strong>#0</strong>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact rapide -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Contact Rapide</h6>
+                </div>
+                <div class="card-body">
+                    <div class="contact-method mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-phone text-success me-3"></i>
+                            <div>
+                                <strong>Réception</strong>
+                                <br>
+                                <small class="text-muted">Extension #0</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-method mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-concierge-bell text-primary me-3"></i>
+                            <div>
+                                <strong>Service Client</strong>
+                                <br>
+                                <small class="text-muted">Extension #1</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-method">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-first-aid text-danger me-3"></i>
+                            <div>
+                                <strong>Urgences</strong>
+                                <br>
+                                <small class="text-muted">Extension #9</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmationModalLabel">Demande Envoyée</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <i class="fas fa-check-circle text-success fa-4x mb-3"></i>
+                <h4 class="text-success">Succès!</h4>
+                <p class="mb-3">Votre demande de service a été envoyée avec succès.</p>
+                <div class="request-details bg-light p-3 rounded text-start">
+                    <strong>Récapitulatif:</strong>
+                    <div id="requestSummary" class="mt-2 small"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Fermer
+                </button>
+                <a href="{% url 'services:my_service_requests' %}" class="btn btn-primary">
+                    <i class="fas fa-history me-2"></i>Voir mes Demandes
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.service-type-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.service-type-item:last-child {
+    border-bottom: none;
+}
+
+.contact-method {
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.contact-method:last-child {
+    border-bottom: none;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.service-type-item:hover {
+    background-color: #f8f9fa;
+    margin: 0 -1rem;
+    padding: 12px 1rem;
+    border-radius: 0.375rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('serviceRequestForm');
+    const confirmationModal = new bootstrap.Modal(document.getElementById('confirmationModal'));
+
+    // Gestion de la soumission du formulaire
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        // Simulation d'envoi
+        const submitButton = form.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+        
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Envoi en cours...';
+        submitButton.disabled = true;
+
+        // Récupérer les données du formulaire pour l'affichage
+        const formData = new FormData(form);
+        const requestSummary = document.getElementById('requestSummary');
+        
+        let summaryHTML = `
+            <div><strong>Chambre:</strong> ${formData.get('room_number')}</div>
+            <div><strong>Service:</strong> ${document.getElementById('service_type').options[document.getElementById('service_type').selectedIndex].text}</div>
+            <div><strong>Priorité:</strong> ${document.getElementById('priority').options[document.getElementById('priority').selectedIndex].text}</div>
+            <div><strong>Durée estimée:</strong> ${formData.get('estimated_duration')} minutes</div>
+        `;
+        
+        requestSummary.innerHTML = summaryHTML;
+
+        // Simulation délai d'envoi
+        setTimeout(() => {
+            // Réinitialiser le bouton
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+            
+            // Afficher la modal de confirmation
+            confirmationModal.show();
+            
+            // Réinitialiser le formulaire
+            form.reset();
+            
+        }, 2000);
+    });
+
+    // Aide contextuelle pour la description
+    const descriptionField = document.getElementById('description');
+    const serviceTypeSelect = document.getElementById('service_type');
+    
+    serviceTypeSelect.addEventListener('change', function() {
+        const examples = {
+            'housekeeping': 'Ex: Changement de draps, produits de toilette, nettoyage supplémentaire...',
+            'maintenance': 'Ex: Problème de climatisation, télévision, Wi-Fi, plomberie...',
+            'concierge': 'Ex: Réservation restaurant, informations touristiques, service de pressing...',
+            'transport': 'Ex: Navette aéroport, taxi, itinéraire, informations transports...',
+            'luggage': 'Ex: Stockage bagages, transfert vers une autre chambre, emballage...',
+            'other': 'Ex: Décrivez précisément le service dont vous avez besoin...'
+        };
+        
+        descriptionField.placeholder = examples[this.value] || 'Décrivez en détail le service dont vous avez besoin...';
+    });
+
+    // Validation en temps réel
+    const requiredFields = form.querySelectorAll('[required]');
+    requiredFields.forEach(field => {
+        field.addEventListener('blur', function() {
+            if (!this.value) {
+                this.classList.add('is-invalid');
+            } else {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+    });
+
+    // Auto-remplissage pour la démo
+    document.getElementById('room_number').value = '301';
+    document.getElementById('guest_name').value = 'Jean Dupont';
+    document.getElementById('guest_phone').value = '+33 6 12 34 56 78';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+<header class="bg-white shadow-sm border-bottom">
+    <div class="container-fluid py-3">
+        <div class="row align-items-center">
+            <div class="col">
+                <h1 class="h3 mb-0 text-gray-800">
+                    <i class="fas {% block header_icon %}fa-tachometer-alt{% endblock %} me-2"></i>
+                    {% block header_title %}Tableau de Bord{% endblock %}
+                </h1>
+            </div>
+            <div class="col-auto">
+                <span class="badge bg-primary">
+                    <i class="fas fa-clock me-1"></i>
+                    <span id="current-time">{{ current_time }}</span>
+                </span>
+            </div>
+        </div>
+    </div>
+</header>

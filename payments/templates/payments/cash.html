@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement en Espèces - Hôtel Sénégalais{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-money-bill-wave me-2"></i>Paiement en Espèces
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Informations de paiement -->
+                    <div class="alert alert-info">
+                        <h6 class="alert-heading">Détails de la réservation</h6>
+                        <p class="mb-1"><strong>Montant à payer:</strong> {{ payment.amount }} XOF</p>
+                        <p class="mb-1"><strong>Chambre:</strong> {{ payment.reservation.room.room_number }}</p>
+                        <p class="mb-0"><strong>Arrivée:</strong> {{ payment.reservation.check_in|date:"d/m/Y" }}</p>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-info-circle me-1"></i>Important
+                        </h6>
+                        <p class="mb-2">En choisissant le paiement en espèces, vous vous engagez à :</p>
+                        <ul class="mb-0">
+                            <li>Payer le montant total à votre arrivée à l'hôtel</li>
+                            <li>Présenter une pièce d'identité valide</li>
+                            <li>Respecter les horaires d'arrivée (à partir de 14h)</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {{ form.agreement }}
+                                <label class="form-check-label fw-bold" for="{{ form.agreement.id_for_label }}">
+                                    Je comprends et j'accepte les conditions de paiement en espèces
+                                </label>
+                            </div>
+                            {% if form.agreement.errors %}
+                            <div class="text-danger small">{{ form.agreement.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="hotel-info alert alert-primary">
+                            <h6 class="alert-heading">
+                                <i class="fas fa-hotel me-1"></i>Hôtel Sénégalais
+                            </h6>
+                            <p class="mb-1"><strong>Adresse:</strong> Rue de la Corniche, Dakar</p>
+                            <p class="mb-1"><strong>Téléphone:</strong> +221 33 849 50 00</p>
+                            <p class="mb-0"><strong>Horaires:</strong> Réception 24h/24</p>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check me-2"></i>Confirmer la réservation
+                            </button>
+                            <a href="{% url 'payments:payment_method' payment.reservation.id %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Changer de méthode
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

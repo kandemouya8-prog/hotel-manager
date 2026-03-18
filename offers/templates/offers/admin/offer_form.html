@@ -1,0 +1,345 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de Bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'offers:dashboard_offer_list' %}">Offres Spéciales</a></li>
+<li class="breadcrumb-item active">{{ title }}</li>
+{% endblock %}
+
+{% block page_title %}<i class="fas fa-{{ submit_icon }} me-2"></i>{{ title }}{% endblock %}
+
+{% block page_subtitle %}{% if offer %}Modification de l'offre "{{ offer.title }}"{% else %}Créez une nouvelle offre promotionnelle{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Informations de l'offre
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                        <p class="mb-0">{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <!-- Titre et Description -->
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.title.id_for_label }}" class="form-label">
+                                Titre de l'offre <span class="text-danger">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.title.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">
+                                Description <span class="text-danger">*</span>
+                            </label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.description.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image -->
+                        <div class="col-md-12 mb-3">
+                            <label for="{{ form.image.id_for_label }}" class="form-label">
+                                Image promotionnelle
+                            </label>
+                            {% if offer and offer.image %}
+                            <div class="mb-2">
+                                <img src="{{ offer.image.url }}" alt="Image actuelle" class="img-thumbnail" style="max-height: 200px;">
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" name="image-clear" id="image-clear">
+                                    <label class="form-check-label" for="image-clear">
+                                        Supprimer l'image actuelle
+                                    </label>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {{ form.image }}
+                            {% if form.image.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.image.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Format recommandé : 800x400px. Formats acceptés : JPG, PNG, WebP.
+                            </div>
+                        </div>
+
+                        <!-- Type et Réduction -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.offer_type.id_for_label }}" class="form-label">
+                                Type d'offre <span class="text-danger">*</span>
+                            </label>
+                            {{ form.offer_type }}
+                            {% if form.offer_type.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.offer_type.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.discount_type.id_for_label }}" class="form-label">
+                                Type de réduction <span class="text-danger">*</span>
+                            </label>
+                            {{ form.discount_type }}
+                            {% if form.discount_type.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.discount_type.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.discount_value.id_for_label }}" class="form-label">
+                                Valeur de la réduction <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                {{ form.discount_value }}
+                                <span class="input-group-text">
+                                    {% if form.discount_type.value == 'percentage' %}%{% else %} XOF{% endif %}
+                                </span>
+                            </div>
+                            {% if form.discount_value.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.discount_value.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.priority.id_for_label }}" class="form-label">
+                                Priorité d'affichage
+                            </label>
+                            {{ form.priority }}
+                            {% if form.priority.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.priority.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                1 (faible) à 10 (élevée). Les offres avec priorité élevée s'affichent en premier.
+                            </div>
+                        </div>
+
+                        <!-- Période de validité -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.start_date.id_for_label }}" class="form-label">
+                                Date de début <span class="text-danger">*</span>
+                            </label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.start_date.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.end_date.id_for_label }}" class="form-label">
+                                Date de fin <span class="text-danger">*</span>
+                            </label>
+                            {{ form.end_date }}
+                            {% if form.end_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.end_date.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Conditions de séjour -->
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.min_stay_days.id_for_label }}" class="form-label">
+                                Nuits minimum
+                            </label>
+                            {{ form.min_stay_days }}
+                            {% if form.min_stay_days.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.min_stay_days.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.max_stay_days.id_for_label }}" class="form-label">
+                                Nuits maximum
+                            </label>
+                            {{ form.max_stay_days }}
+                            {% if form.max_stay_days.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.max_stay_days.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-4 mb-3">
+                            <label for="{{ form.advance_booking_days.id_for_label }}" class="form-label">
+                                Réservation à l'avance (jours)
+                            </label>
+                            {{ form.advance_booking_days }}
+                            {% if form.advance_booking_days.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.advance_booking_days.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Limitations -->
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.max_uses_per_client.id_for_label }}" class="form-label">
+                                Utilisations max par client
+                            </label>
+                            {{ form.max_uses_per_client }}
+                            {% if form.max_uses_per_client.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.max_uses_per_client.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Laissez 0 pour illimité.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                Statut <span class="text-danger">*</span>
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.status.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Champs cachés pour les conditions spéciales -->
+                        <div class="col-12 mb-3">
+                            <div class="form-check">
+                                {{ form.is_featured }}
+                                <label class="form-check-label" for="{{ form.is_featured.id_for_label }}">
+                                    Offre en vedette
+                                </label>
+                            </div>
+                            <div class="form-text">
+                                    Cette offre sera mise en avant sur la page d'accueil.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'offers:dashboard_offer_list' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Retour à la liste
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-{{ submit_icon }} me-2"></i>{{ submit_label }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Ajouter les classes Bootstrap aux champs
+    const formFields = document.querySelectorAll('input, select, textarea');
+    formFields.forEach(field => {
+        if (!field.classList.contains('form-check-input')) {
+            field.classList.add('form-control');
+        }
+    });
+
+    // Mise à jour dynamique du suffixe de la réduction
+    const discountType = document.getElementById('{{ form.discount_type.id_for_label }}');
+    const discountValue = document.getElementById('{{ form.discount_value.id_for_label }}');
+    
+    function updateDiscountSuffix() {
+        const suffix = discountType.value === 'percentage' ? '%' : ' XOF';
+        const inputGroup = discountValue.closest('.input-group');
+        const suffixSpan = inputGroup.querySelector('.input-group-text');
+        suffixSpan.textContent = suffix;
+    }
+
+    discountType.addEventListener('change', updateDiscountSuffix);
+    updateDiscountSuffix(); // Initialisation
+
+    // Validation des dates
+    const startDate = document.getElementById('{{ form.start_date.id_for_label }}');
+    const endDate = document.getElementById('{{ form.end_date.id_for_label }}');
+
+    function validateDates() {
+        if (startDate.value && endDate.value) {
+            const start = new Date(startDate.value);
+            const end = new Date(endDate.value);
+            
+            if (start >= end) {
+                endDate.setCustomValidity('La date de fin doit être postérieure à la date de début.');
+            } else {
+                endDate.setCustomValidity('');
+            }
+        }
+    }
+
+    startDate.addEventListener('change', validateDates);
+    endDate.addEventListener('change', validateDates);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Rapport Financier - Hôtel Sénégalais</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 20px; }
+        .summary { margin: 20px 0; }
+        .table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        .table th, .table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        .table th { background-color: #f5f5f5; }
+        .total { font-weight: bold; background-color: #e9ecef; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>HÔTEL SÉNÉGALAIS</h1>
+        <h2>Rapport Financier</h2>
+        <p>Période: {{ period }} | Généré le: {{ generated_at|date:"d/m/Y à H:i" }}</p>
+    </div>
+
+    <div class="summary">
+        <h3>Résumé Financier</h3>
+        <table class="table">
+            <tr>
+                <td>Total des paiements:</td>
+                <td>{{ data.total_payments }}</td>
+            </tr>
+            <tr>
+                <td>Revenu total:</td>
+                <td>{{ data.total_revenue }} XOF</td>
+            </tr>
+            <tr>
+                <td>Paiements complétés:</td>
+                <td>{{ data.completed_count }}</td>
+            </tr>
+            <tr>
+                <td>Montant complété:</td>
+                <td>{{ data.completed_amount }} XOF</td>
+            </tr>
+            <tr class="total">
+                <td>Revenu net:</td>
+                <td>{{ data.completed_amount }} XOF</td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

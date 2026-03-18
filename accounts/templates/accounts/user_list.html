@@ -1,0 +1,599 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Gestion des Utilisateurs - Administration{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- En-tête avec design amélioré -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div class="d-flex align-items-center">
+            <div class="icon-circle bg-primary me-3">
+                <i class="fas fa-users text-white"></i>
+            </div>
+            <div>
+                <h1 class="h3 mb-0 text-gray-800">Gestion des Utilisateurs</h1>
+                <p class="text-muted mb-0">Administration complète des comptes utilisateurs</p>
+            </div>
+        </div>
+        <div>
+            <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-user-plus me-2"></i>Nouvel Utilisateur
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistiques avec design moderne -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card bg-primary text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-uppercase mb-1">Total Utilisateurs</div>
+                            <div class="h2 mb-0">{{ total_users }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card bg-success text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-uppercase mb-1">Clients</div>
+                            <div class="h2 mb-0">{{ clients_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card bg-warning text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-uppercase mb-1">Personnel</div>
+                            <div class="h2 mb-0">{{ staff_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-tie fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card stats-card bg-info text-white shadow">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-uppercase mb-1">Administrateurs</div>
+                            <div class="h2 mb-0">{{ admins_count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-shield fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtres avancés -->
+    <div class="card shadow mb-4">
+        <div class="card-header bg-gradient-primary text-white py-3">
+            <h6 class="m-0 font-weight-bold">
+                <i class="fas fa-filter me-2"></i>Filtres et Recherche
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="role" class="form-label fw-bold">Rôle utilisateur</label>
+                    <select name="role" id="role" class="form-select">
+                        <option value="">Tous les rôles</option>
+                        <option value="client" {% if request.GET.role == 'client' %}selected{% endif %}>Clients</option>
+                        <option value="staff" {% if request.GET.role == 'staff' %}selected{% endif %}>Personnel</option>
+                        <option value="admin" {% if request.GET.role == 'admin' %}selected{% endif %}>Administrateurs</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="is_active" class="form-label fw-bold">Statut compte</label>
+                    <select name="is_active" id="is_active" class="form-select">
+                        <option value="">Tous</option>
+                        <option value="true" {% if request.GET.is_active == 'true' %}selected{% endif %}>Actifs</option>
+                        <option value="false" {% if request.GET.is_active == 'false' %}selected{% endif %}>Inactifs</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="search" class="form-label fw-bold">Recherche</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-search"></i></span>
+                        <input type="text" name="search" class="form-control" placeholder="Nom, email, téléphone..." 
+                               value="{{ request.GET.search }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i> Appliquer
+                    </button>
+                    <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="fas fa-times me-2"></i> Réinitialiser
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des utilisateurs avec design moderne -->
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-list me-2"></i>Liste des Utilisateurs
+                </h6>
+                <small class="text-muted">{{ users|length }} résultat{{ users|pluralize }}</small>
+            </div>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button" 
+                        id="exportDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-download me-2"></i> Exporter
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="exportDropdown">
+                    <li>
+                        <a class="dropdown-item" href="?export=pdf{% for key, value in request.GET.items %}{% if key != 'export' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-file-pdf text-danger me-2"></i> PDF
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="?export=excel{% for key, value in request.GET.items %}{% if key != 'export' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-file-excel text-success me-2"></i> Excel
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="?export=csv{% for key, value in request.GET.items %}{% if key != 'export' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            <i class="fas fa-file-csv text-info me-2"></i> CSV
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            {% if users %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0" id="usersTable">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Utilisateur</th>
+                                <th>Contact</th>
+                                <th>Rôle</th>
+                                <th>Statut</th>
+                                <th>Inscription</th>
+                                <th>Dernière activité</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                                <tr class="user-row {% if not user.is_active %}table-warning{% endif %} {% if user == request.user %}table-info{% endif %}">
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm me-3">
+                                                {% if user.profile_picture %}
+                                                    <img src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name }}" 
+                                                         class="rounded-circle img-thumbnail">
+                                                {% else %}
+                                                    <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center">
+                                                        <i class="fas fa-user text-white"></i>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-1">{{ user.get_full_name }}</h6>
+                                                {% if user == request.user %}
+                                                    <span class="badge bg-primary">Vous</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-sm">
+                                            <div class="fw-bold">{{ user.email }}</div>
+                                            <div class="text-muted">{{ user.phone_number|default:"Non renseigné" }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="role-badge">
+                                            {% if user.is_superuser %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-crown me-1"></i>Admin
+                                                </span>
+                                            {% elif user.is_staff %}
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="fas fa-user-tie me-1"></i>Personnel
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-user me-1"></i>Client
+                                                </span>
+                                            {% endif %}
+                                            <div class="text-xs text-muted mt-1">{{ user.get_user_type_display }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">
+                                                <i class="fas fa-check-circle me-1"></i> Actif
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                <i class="fas fa-times-circle me-1"></i> Inactif
+                                            </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="text-sm">
+                                            <div>{{ user.date_joined|date:"d/m/Y" }}</div>
+                                            <div class="text-muted">{{ user.date_joined|timesince }}</div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="text-sm">
+                                            {% if user.last_login %}
+                                                <div>{{ user.last_login|date:"d/m/Y H:i" }}</div>
+                                                <div class="text-muted">{{ user.last_login|timesince }}</div>
+                                            {% else %}
+                                                <span class="text-muted fst-italic">Jamais</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a href="{% url 'accounts:user_detail' user.pk %}" 
+                                            class="btn btn-sm btn-outline-primary" 
+                                            data-bs-toggle="tooltip" title="Voir le profil">
+                                                <i class="fas fa-eye"></i>
+                                            </a>
+                                            <a href="{% url 'accounts:user_edit' user.pk %}" 
+                                            class="btn btn-sm btn-outline-warning"
+                                            data-bs-toggle="tooltip" title="Modifier">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            {% if user != request.user %}
+                                                <form method="post" 
+                                                    action="{% url 'accounts:user_delete' user.pk %}" 
+                                                    class="d-inline"
+                                                    onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer {{ user.get_full_name }} ? Cette action est irréversible.');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" 
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            title="Supprimer">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            {% else %}
+                                                <button class="btn btn-sm btn-outline-secondary" disabled
+                                                        title="Action non autorisée">
+                                                    <i class="fas fa-ban"></i>
+                                                </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination améliorée -->
+                {% if is_paginated %}
+                    <div class="card-footer bg-white">
+                        <nav aria-label="Navigation des pages">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            <i class="fas fa-angle-double-left"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            <i class="fas fa-angle-left"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+
+                                {% for num in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == num %}
+                                        <li class="page-item active">
+                                            <span class="page-link">{{ num }}</span>
+                                        </li>
+                                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                                {{ num }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            <i class="fas fa-angle-right"></i>
+                                        </a>
+                                    </li>
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                                            <i class="fas fa-angle-double-right"></i>
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                            <div class="text-center mt-2">
+                                <small class="text-muted">
+                                    Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                                    • {{ page_obj.paginator.count }} utilisateur(s) au total
+                                </small>
+                            </div>
+                        </nav>
+                    </div>
+                {% endif %}
+            {% else %}
+                <!-- État vide amélioré -->
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucun utilisateur trouvé</h4>
+                        <p class="text-muted mb-4">Aucun utilisateur ne correspond à vos critères de recherche.</p>
+                        <a href="{% url 'accounts:user_create' %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Créer le premier utilisateur
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal de suppression unique -->
+<!-- Modal de suppression -->
+<div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteUserModalLabel">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Confirmer la suppression
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer l'utilisateur <strong id="delete-user-name"></strong> ?</p>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention :</strong> Cette action est irréversible. 
+                    Toutes les données associées à cet utilisateur seront perdues.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Annuler
+                </button>
+                <form id="delete-user-form" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Supprimer définitivement
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion de la suppression - Version SIMPLIFIÉE et GARANTIE
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('=== INITIALISATION SUPPRESSION ===');
+        
+        // Écouter les clics sur les boutons de suppression
+        document.addEventListener('click', function(e) {
+            if (e.target.closest('.delete-user-btn')) {
+                e.preventDefault();
+                
+                const button = e.target.closest('.delete-user-btn');
+                const userId = button.getAttribute('data-user-id');
+                const userName = button.getAttribute('data-user-name');
+                
+                console.log('Suppression demandée:', userName, 'ID:', userId);
+                
+                // Mettre à jour le nom dans la modal
+                document.getElementById('delete-user-name').textContent = userName;
+                
+                // Mettre à jour l'action du formulaire avec l'URL correcte
+                const deleteUrl = "{% url 'accounts:user_delete' 0 %}".replace('0', userId);
+                document.getElementById('delete-user-form').action = deleteUrl;
+                
+                console.log('URL de suppression:', deleteUrl);
+                
+                // Afficher la modal
+                const deleteModal = new bootstrap.Modal(document.getElementById('deleteUserModal'));
+                deleteModal.show();
+            }
+        });
+        
+        // Debug: Afficher le nombre de boutons trouvés
+        const deleteButtons = document.querySelectorAll('.delete-user-btn');
+        console.log('Boutons suppression trouvés:', deleteButtons.length);
+    }); 
+
+    // Initialisation DataTable
+    $('#usersTable').DataTable({
+        "paging": false,
+        "searching": false,
+        "info": false,
+        "ordering": true,
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.10.25/i18n/French.json"
+        },
+        "columnDefs": [
+            { "orderable": false, "targets": [6] }
+        ]
+    });
+
+    // Auto-submit des filtres
+    $('#role, #is_active').change(function() {
+        if ($(this).val()) {
+            $('form').submit();
+        }
+    });
+
+    // Fonctionnalité d'export
+    $('.export-link').click(function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const exportType = $(this).data('type');
+        const currentUrl = new URL(window.location.href);
+        const params = new URLSearchParams(currentUrl.search);
+        
+        params.delete('page');
+        params.set('export', exportType);
+        
+        const exportUrl = currentUrl.origin + currentUrl.pathname + '?' + params.toString();
+        window.location.href = exportUrl;
+        
+        const dropdown = new bootstrap.Dropdown(document.getElementById('exportDropdown'));
+        dropdown.hide();
+    });
+
+    // Animation au survol des lignes
+    $('.user-row').hover(
+        function() {
+            $(this).addClass('highlight-row');
+        },
+        function() {
+            $(this).removeClass('highlight-row');
+        }
+    );
+    
+    console.log('JavaScript chargé - Boutons suppression:', deleteButtons.length);
+});
+</script>
+
+<style>
+/* Styles modernes et professionnels */
+.stats-card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease;
+}
+
+.stats-card:hover {
+    transform: translateY(-5px);
+}
+
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-sm {
+    width: 45px;
+    height: 45px;
+}
+
+.avatar-placeholder {
+    width: 45px;
+    height: 45px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.user-row {
+    transition: all 0.3s ease;
+}
+
+.highlight-row {
+    background-color: #f8f9fa !important;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.role-badge .text-xs {
+    font-size: 0.7rem;
+}
+
+.empty-state {
+    padding: 3rem 1rem;
+}
+
+.badge {
+    font-size: 0.75em;
+    font-weight: 600;
+    padding: 0.5em 0.8em;
+}
+
+.table th {
+    background-color: #f8f9fc;
+    font-weight: 600;
+    color: #495057;
+    border-bottom: 2px solid #e3e6f0;
+    padding: 1rem 0.75rem;
+}
+
+.table td {
+    padding: 1rem 0.75rem;
+    vertical-align: middle;
+}
+
+.btn-group .btn {
+    border-radius: 8px;
+    margin: 0 2px;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+}
+
+.card-header {
+    border-bottom: 1px solid #e3e6f0;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .stats-card .h2 {
+        font-size: 1.5rem;
+    }
+    
+    .btn-group {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .btn-group .btn {
+        margin: 2px 0;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,19 @@
+# .gitignore
+# Python
+__pycache__/
+*.pyc
+
+# Environnement virtuel
+venv/
+.env
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# VS Code
+.vscode/
+
+# Logs
+*.log

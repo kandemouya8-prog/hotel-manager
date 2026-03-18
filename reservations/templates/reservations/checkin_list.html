@@ -1,0 +1,205 @@
+{% extends 'accounts/reception_base.html' %}
+{% load static %}
+
+{% block title %}Arrivées - Check-in - Réception{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'reservations:checkin_list' %}">Arrivées</a></li>
+<li class="breadcrumb-item active">Check-in</li>
+{% endblock %}
+
+{% block page_title %}Gestion des Arrivées - Check-in{% endblock %}
+
+{% block page_subtitle %}Interface réception - Accueil des nouveaux clients{% endblock %}
+
+{% block content %}
+<!-- Alertes d'information -->
+<div class="alert alert-info border-0 shadow-sm mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-sign-in-alt fa-2x me-3 text-info"></i>
+        <div>
+            <h6 class="alert-heading mb-1">Gestion des Arrivées</h6>
+            <p class="mb-0">Accueillez les clients qui arrivent à l'hôtel aujourd'hui.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques rapides -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stat-card border-left-success">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-success font-weight-bold">Arrivées Aujourd'hui</div>
+                        <div class="stat-number text-success">{{ arrivals.count }}</div>
+                        <small class="text-muted">Clients à accueillir</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-sign-in-alt fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-left-primary">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-primary font-weight-bold">Déjà Check-in</div>
+                        <div class="stat-number text-primary">{{ checked_in_count }}</div>
+                        <small class="text-muted">Clients arrivés</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-bed fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card border-left-warning">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <div class="text-warning font-weight-bold">En Attente</div>
+                        <div class="stat-number text-warning">{{ pending_count }}</div>
+                        <small class="text-muted">Check-in à faire</small>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liste des arrivées -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-transparent py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-semibold text-primary">
+            <i class="fas fa-sign-in-alt me-2"></i>Liste des Arrivées du Jour
+            <span class="badge bg-success ms-2">{{ arrivals.count }}</span>
+        </h6>
+        <div class="text-muted small">
+            <i class="fas fa-calendar-day me-1"></i>{{ today|date:"d/m/Y" }}
+        </div>
+    </div>
+    <div class="card-body p-0">
+        {% if arrivals %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Client</th>
+                        <th>Chambre</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th class="text-center">Nuitées</th>
+                        <th class="text-center">Statut</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in arrivals %}
+                    <tr class="hover-shadow">
+                        <td class="ps-4">
+                            <div class="fw-semibold">{{ reservation.client.get_full_name }}</div>
+                            <div class="text-muted small">
+                                <i class="fas fa-phone me-1"></i>{{ reservation.client.phone_number }}
+                            </div>
+                            <div class="text-muted small">
+                                <i class="fas fa-envelope me-1"></i>{{ reservation.client.email }}
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">Chambre {{ reservation.room.number }}</div>
+                            <div class="text-muted small">{{ reservation.room.room_type.name }}</div>
+                            <span class="badge bg-light text-dark border">{{ reservation.room.get_room_type_display }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ reservation.check_in|date:"d/m/Y" }}</div>
+                            <small class="text-muted">À partir de 14:00</small>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ reservation.check_out|date:"d/m/Y" }}</div>
+                            <small class="text-muted">Avant 12:00</small>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2">
+                                {{ reservation.nights_count }} nuit{{ reservation.nights_count|pluralize:"s" }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {% if reservation.status == 'checked_in' %}
+                            <span class="badge bg-success rounded-pill px-3 py-2">
+                                <i class="fas fa-check-circle me-1"></i>Déjà Check-in
+                            </span>
+                            {% else %}
+                            <span class="badge bg-warning rounded-pill px-3 py-2">
+                                <i class="fas fa-clock me-1"></i>En Attente
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-4">
+                            {% if reservation.status != 'checked_in' %}
+                            <a href="{% url 'reservations:checkin_reservation' reservation.id %}" 
+                               class="btn btn-success btn-sm"
+                               data-bs-toggle="tooltip" title="Effectuer le check-in">
+                                <i class="fas fa-sign-in-alt me-1"></i>Check-in
+                            </a>
+                            {% else %}
+                            <span class="text-muted small">Déjà effectué</span>
+                            {% endif %}
+                            <a href="{% url 'reservations:reservation_detail' reservation.id %}" 
+                               class="btn btn-outline-primary btn-sm ms-1"
+                               data-bs-toggle="tooltip" title="Voir détails">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-check fa-4x text-muted mb-3 opacity-50"></i>
+            <h5 class="text-muted">Aucune arrivée prévue aujourd'hui</h5>
+            <p class="text-muted mb-4">Aucun client n'arrive à l'hôtel aujourd'hui.</p>
+            <a href="{% url 'accounts:reception_dashboard' %}" class="btn btn-primary me-2">
+                <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+            </a>
+            <a href="{% url 'reservations:reservation_create_reception' %}" class="btn btn-success">
+                <i class="fas fa-plus me-2"></i>Nouvelle Réservation
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser les tooltips Bootstrap
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+
+        // Confirmation pour le check-in
+        document.querySelectorAll('.btn-success').forEach(button => {
+            if (button.textContent.includes('Check-in')) {
+                button.addEventListener('click', function(e) {
+                    if (!confirm('Êtes-vous sûr de vouloir effectuer le check-in de ce client ?')) {
+                        e.preventDefault();
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

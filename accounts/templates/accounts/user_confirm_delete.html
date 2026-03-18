@@ -1,0 +1,242 @@
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Supprimer l'utilisateur - Confirmation{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <!-- Page Heading -->
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800 text-center w-100">
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    Confirmation de suppression
+                </h1>
+            </div>
+
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-warning">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-trash me-1"></i>
+                        Supprimer l'utilisateur
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="fas fa-user-slash fa-4x text-warning mb-3"></i>
+                        <h4 class="text-gray-800">Êtes-vous absolument sûr ?</h4>
+                    </div>
+
+                    <!-- Informations de l'utilisateur -->
+                    <div class="alert alert-info">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-user me-2"></i>{{ user.get_full_name }}
+                        </h5>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Email:</strong><br>
+                                {{ user.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Téléphone:</strong><br>
+                                {{ user.phone_number }}
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-6">
+                                <strong>Type:</strong><br>
+                                <span class="badge badge-primary">{{ user.get_user_type_display }}</span>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Inscrit le:</strong><br>
+                                {{ user.date_joined|date:"d/m/Y" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Avertissements -->
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Cette action ne peut pas être annulée !
+                        </h6>
+                        <ul class="mb-0 mt-2">
+                            <li>Toutes les données de l'utilisateur seront <strong>définitivement supprimées</strong></li>
+                            <li>L'utilisateur ne pourra plus se connecter au système</li>
+                            
+                            {% if user.user_type == 'client' %}
+                                <li>
+                                    <strong>{{ user.reservations.count }} réservation(s)</strong> associée(s) seront également supprimées
+                                </li>
+                                <li>L'historique des paiements sera perdu</li>
+                            {% elif user.user_type == 'reception' %}
+                                <li>Les actions effectuées par ce membre du personnel resteront dans l'historique</li>
+                            {% endif %}
+                            
+                            {% if user == request.user %}
+                                <li class="text-danger">
+                                    <strong>Vous ne pouvez pas supprimer votre propre compte !</strong>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+
+                    <!-- Vérification de sécurité -->
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading">Vérification de sécurité</h6>
+                        <p class="mb-2">Pour confirmer la suppression, veuillez saisir le nom complet de l'utilisateur :</p>
+                        <div class="form-group">
+                            <input type="text" id="confirmName" class="form-control" 
+                                   placeholder="Saisissez '{{ user.get_full_name }}'" 
+                                   onkeyup="checkConfirmation()">
+                            <small class="form-text text-muted">
+                                Saisissez exactement : <strong>{{ user.get_full_name }}</strong>
+                            </small>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <!-- Dans user_confirm_delete.html, remplacez cette section -->
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'accounts:user_detail' user.pk %}" class="btn btn-success btn-icon-split">
+                            <span class="icon text-white-50">
+                                <i class="fas fa-arrow-left"></i>
+                            </span>
+                            <span class="text">Annuler et retourner</span>
+                        </a>
+                        
+                        {% if user != request.user %}
+                            <form method="post" action="{% url 'accounts:user_delete' user.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" id="deleteButton" class="btn btn-danger btn-icon-split">
+                                    <span class="icon text-white-50">
+                                        <i class="fas fa-trash"></i>
+                                    </span>
+                                    <span class="text">Supprimer définitivement</span>
+                                </button>
+                            </form>
+                        {% else %}
+                            <button class="btn btn-secondary btn-icon-split" disabled>
+                                <span class="icon text-white-50">
+                                    <i class="fas fa-ban"></i>
+                                </span>
+                                <span class="text">Action interdite</span>
+                            </button>
+                        {% endif %}
+                    </div>
+
+                    {% if user == request.user %}
+                        <div class="alert alert-danger mt-3">
+                            <i class="fas fa-ban me-2"></i>
+                            <strong>Action impossible :</strong> Vous ne pouvez pas supprimer votre propre compte.
+                            Contactez un autre administrateur si nécessaire.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informations supplémentaires -->
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-1"></i>
+                        Alternatives recommandées
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border-left-warning shadow h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                                Désactiver le compte
+                                            </div>
+                                            <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                                L'utilisateur ne pourra plus se connecter mais les données seront conservées.
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-user-slash fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-left-info shadow h-100">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                                Modifier les permissions
+                                            </div>
+                                            <div class="h6 mb-0 font-weight-bold text-gray-800">
+                                                Restreindre l'accès au lieu de supprimer le compte.
+                                            </div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-user-lock fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function checkConfirmation() {
+    const input = document.getElementById('confirmName');
+    const button = document.getElementById('deleteButton');
+    const requiredName = '{{ user.get_full_name }}';
+    
+    if (input.value.trim() === requiredName) {
+        button.disabled = false;
+        input.classList.remove('is-invalid');
+        input.classList.add('is-valid');
+    } else {
+        button.disabled = true;
+        input.classList.remove('is-valid');
+        input.classList.add('is-invalid');
+    }
+}
+
+$(document).ready(function() {
+    // Double confirmation avant suppression
+    $('#deleteButton').on('click', function(e) {
+        if (!confirm('Êtes-vous ABSOLUMENT sûr de vouloir supprimer définitivement cet utilisateur ?')) {
+            e.preventDefault();
+        }
+    });
+    
+    // Empêcher la soumission par Enter
+    $('#confirmName').on('keypress', function(e) {
+        if (e.which === 13) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+
+<style>
+.is-valid {
+    border-color: #28a745;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='M2.3 6.73L.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e");
+}
+
+.is-invalid {
+    border-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23dc3545' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+}
+</style>
+{% endblock %}

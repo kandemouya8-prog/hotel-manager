@@ -1,0 +1,61 @@
+<!-- services/templates/services/edit_service_category.html -->
+{% extends 'accounts/admin_base.html' %}
+{% load static %}
+
+{% block title %}Modifier la Catégorie de Service - Admin Hôtel{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'accounts:admin_dashboard' %}">Tableau de bord</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:services_dashboard' %}">Services</a></li>
+<li class="breadcrumb-item"><a href="{% url 'services:service_categories' %}">Catégories de Service</a></li>
+<li class="breadcrumb-item active">Modifier {{ category.name }}</li>
+{% endblock %}
+
+{% block page_title %}Modifier la Catégorie de Service{% endblock %}
+{% block page_subtitle %}{{ category.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h5 class="m-0 fw-bold text-dark">
+                    <i class="fas fa-edit me-2 text-primary"></i>Modifier la Catégorie
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Nom de la catégorie *</label>
+                            <input type="text" name="name" class="form-control" value="{{ category.name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Icône FontAwesome</label>
+                            <input type="text" name="icon" class="form-control" value="{{ category.icon }}" 
+                                   placeholder="Ex: fas fa-concierge-bell">
+                            <small class="text-muted">Utilisez les classes FontAwesome</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description</label>
+                        <textarea name="description" class="form-control" rows="4">{{ category.description }}</textarea>
+                    </div>
+                    
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>Enregistrer les modifications
+                        </button>
+                        <a href="{% url 'services:service_categories' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times me-2"></i>Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
